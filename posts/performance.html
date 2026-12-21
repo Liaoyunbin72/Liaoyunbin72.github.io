@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="前端性能优化的 10 个实用技巧。">
+  <title>前端性能优化的 10 个实用技巧 · 李明</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="container">
+      <a href="../index.html" class="logo">
+        <span class="logo-icon">L</span>
+        <span>李明<span style="color:var(--primary)">.</span></span>
+      </a>
+      <ul class="nav-menu" id="navMenu">
+        <li><a href="../index.html#home" class="nav-link">首页</a></li>
+        <li><a href="../index.html#about" class="nav-link">关于</a></li>
+        <li><a href="../index.html#projects" class="nav-link">作品集</a></li>
+        <li><a href="../blog.html" class="nav-link active">博客</a></li>
+        <li><a href="../index.html#contact" class="nav-link">联系</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="icon-btn" id="themeToggle" title="切换主题" aria-label="切换明暗主题"><span id="themeIcon">🌙</span></button>
+        <button class="icon-btn menu-toggle" id="menuToggle" title="菜单" aria-label="打开菜单">☰</button>
+      </div>
+    </div>
+  </nav>
+
+  <section class="section">
+    <div class="container">
+      <article class="article">
+        <a href="../blog.html" class="back-link">← 返回博客</a>
+
+        <header class="article-header">
+          <div class="post-meta" style="justify-content:center;margin-bottom:16px">
+            <span class="post-tag">性能</span>
+            <span>2026-05-28</span>
+          </div>
+          <h1>前端性能优化的 10 个实用技巧</h1>
+          <div class="article-meta">
+            <span>✍️ 李明</span>
+            <span>⏱ 6 分钟阅读</span>
+          </div>
+        </header>
+
+        <div class="article-cover thumb-3">🚀</div>
+
+        <div class="article-body">
+          <p>性能是用户体验的基石。一个加载缓慢的网站会让用户流失。本文总结了我在实际项目中验证有效的 10 个性能优化技巧。</p>
+
+          <h2>1. 压缩和优化图片</h2>
+          <p>图片往往占据页面体积的大头。使用 WebP 格式、设置合适的分辨率、启用懒加载，能显著减少首屏加载时间。</p>
+
+          <h2>2. 启用浏览器缓存</h2>
+          <p>通过 Cache-Control 和 ETag 让静态资源被浏览器缓存，避免重复请求。</p>
+
+          <h2>3. 使用 CDN 加速</h2>
+          <p>把静态资源分发到离用户更近的节点，降低网络延迟。GitHub Pages 本身就自带全球 CDN 加速。</p>
+
+          <h2>4. 代码分割（Code Splitting）</h2>
+          <p>按需加载 JS 模块，避免一次性加载整个应用：</p>
+          <pre><code>const HeavyComponent = lazy(() =&gt; import('./HeavyComponent'));</code></pre>
+
+          <h2>5. 减少重排与重绘</h2>
+          <p>批量修改 DOM，使用 transform 和 opacity 实现动画，因为它们只触发合成层。</p>
+
+          <h2>6. 使用 HTTP/2 或 HTTP/3</h2>
+          <p>多路复用能显著提升并发请求效率，减少连接开销。</p>
+
+          <h2>7. 优化字体加载</h2>
+          <p>使用 font-display: swap 避免字体阻塞渲染，优先使用系统字体栈。</p>
+
+          <h2>8. 移除未使用的代码</h2>
+          <p>借助 Tree Shaking 和打包分析工具，剔除无用的依赖和代码。</p>
+
+          <h2>9. 预加载关键资源</h2>
+          <p>对首屏关键的 CSS、字体等资源使用 preload，提前发起请求。</p>
+
+          <h2>10. 持续监控性能</h2>
+          <p>使用 Lighthouse、Web Vitals 等工具定期检测，让优化有据可依。</p>
+
+          <blockquote>性能优化不是一次性工作，而是一种持续的习惯。每次发布前问一句：还能更快吗？</blockquote>
+
+          <h2>总结</h2>
+          <p>性能优化需要从加载、渲染、网络等多个维度入手。先测量，再优化，用数据说话，才能取得事半功倍的效果。</p>
+        </div>
+
+        <nav class="article-nav">
+          <a href="react-hooks.html">← 上一篇</a>
+          <a href="github-pages.html">下一篇：搭建免费个人博客 →</a>
+        </nav>
+      </article>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <p>© <span id="year"></span> 李明 · 用 ❤️ 与 GitHub Pages 构建</p>
+    </div>
+  </footer>
+
+  <button class="to-top" id="toTop" title="回到顶部" aria-label="回到顶部">↑</button>
+  <script src="../assets/js/main.js"></script>
+</body>
+</html>

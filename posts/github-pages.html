@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="如何用 GitHub Pages 搭建免费个人博客。">
+  <title>如何用 GitHub Pages 搭建免费个人博客 · 李明</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="container">
+      <a href="../index.html" class="logo">
+        <span class="logo-icon">L</span>
+        <span>李明<span style="color:var(--primary)">.</span></span>
+      </a>
+      <ul class="nav-menu" id="navMenu">
+        <li><a href="../index.html#home" class="nav-link">首页</a></li>
+        <li><a href="../index.html#about" class="nav-link">关于</a></li>
+        <li><a href="../index.html#projects" class="nav-link">作品集</a></li>
+        <li><a href="../blog.html" class="nav-link active">博客</a></li>
+        <li><a href="../index.html#contact" class="nav-link">联系</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="icon-btn" id="themeToggle" title="切换主题" aria-label="切换明暗主题"><span id="themeIcon">🌙</span></button>
+        <button class="icon-btn menu-toggle" id="menuToggle" title="菜单" aria-label="打开菜单">☰</button>
+      </div>
+    </div>
+  </nav>
+
+  <section class="section">
+    <div class="container">
+      <article class="article">
+        <a href="../blog.html" class="back-link">← 返回博客</a>
+
+        <header class="article-header">
+          <div class="post-meta" style="justify-content:center;margin-bottom:16px">
+            <span class="post-tag">随笔</span>
+            <span>2026-05-10</span>
+          </div>
+          <h1>如何用 GitHub Pages 搭建免费个人博客</h1>
+          <div class="article-meta">
+            <span>✍️ 李明</span>
+            <span>⏱ 4 分钟阅读</span>
+          </div>
+        </header>
+
+        <div class="article-cover thumb-4">🌱</div>
+
+        <div class="article-body">
+          <p>拥有一个属于自己的个人网站，是很多开发者的梦想。GitHub Pages 让这件事变得零成本、超简单。本文将手把手带你完成搭建。</p>
+
+          <h2>GitHub Pages 是什么？</h2>
+          <p>它是 GitHub 提供的静态网站托管服务，完全免费，支持自定义域名和 HTTPS，还自带全球 CDN 加速。你只需要把 HTML、CSS、JavaScript 文件放进仓库，就能获得一个可访问的网站。</p>
+
+          <h2>第一步：创建仓库</h2>
+          <p>新建一个仓库，名称必须是 <code>你的用户名.github.io</code>，例如 <code>zhangsan.github.io</code>。选择 Public，勾选初始化 README。</p>
+
+          <h2>第二步：添加网站内容</h2>
+          <p>把你的 HTML 文件上传到仓库根目录，确保有一个 <code>index.html</code> 作为首页。提交后，GitHub 会自动部署。</p>
+
+          <h2>第三步：开启 Pages 服务</h2>
+          <p>进入仓库 Settings → Pages，Source 选择「Deploy from a branch」，分支选 main，目录选 / (root)，保存即可。</p>
+
+          <h2>第四步：访问你的网站</h2>
+          <p>等待几分钟后，访问 <code>https://你的用户名.github.io</code>，就能看到你的站点了。</p>
+
+          <blockquote>小技巧：每次 git push 后网站会自动更新，真正做到「提交即部署」。</blockquote>
+
+          <h2>进阶：绑定自定义域名</h2>
+          <p>如果你有自己的域名，在仓库根目录创建 CNAME 文件写入域名，并在域名服务商处配置 CNAME 解析指向 <code>用户名.github.io</code>，就能用专属域名访问了。</p>
+
+          <h2>总结</h2>
+          <p>GitHub Pages 是搭建个人博客的绝佳选择：免费、稳定、易维护。现在就开始，把你的想法分享给全世界吧！</p>
+        </div>
+
+        <nav class="article-nav">
+          <a href="performance.html">← 上一篇</a>
+          <a href="../blog.html">返回博客 →</a>
+        </nav>
+      </article>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <p>© <span id="year"></span> 李明 · 用 ❤️ 与 GitHub Pages 构建</p>
+    </div>
+  </footer>
+
+  <button class="to-top" id="toTop" title="回到顶部" aria-label="回到顶部">↑</button>
+  <script src="../assets/js/main.js"></script>
+</body>
+</html>
