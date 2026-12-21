@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="李明的个人博客与作品集 —— 记录技术探索，分享前端开发经验。">
+  <title>李明 · 个人博客与作品集</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+  <!-- ============ 导航栏 ============ -->
+  <nav class="navbar">
+    <div class="container">
+      <a href="index.html" class="logo">
+        <span class="logo-icon">L</span>
+        <span>李明<span style="color:var(--primary)">.</span></span>
+      </a>
+
+      <ul class="nav-menu" id="navMenu">
+        <li><a href="#home" class="nav-link active">首页</a></li>
+        <li><a href="#about" class="nav-link">关于</a></li>
+        <li><a href="#projects" class="nav-link">作品集</a></li>
+        <li><a href="blog.html" class="nav-link">博客</a></li>
+        <li><a href="#contact" class="nav-link">联系</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button class="icon-btn" id="themeToggle" title="切换主题" aria-label="切换明暗主题">
+          <span id="themeIcon">🌙</span>
+        </button>
+        <button class="icon-btn menu-toggle" id="menuToggle" title="菜单" aria-label="打开菜单">
+          ☰
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ============ Hero 区 ============ -->
+  <section class="hero" id="home">
+    <div class="container">
+      <div class="hero-content">
+        <div class="hero-badge">
+          <span class="badge-dot"></span>
+          欢迎来到我的个人空间
+        </div>
+        <h1 class="hero-title">
+          你好，我是李明<br>
+          一名 <span class="typing gradient-text" id="typing"></span><span class="typing-cursor"></span>
+        </h1>
+        <p class="hero-desc">
+          热爱技术，专注前端开发。喜欢把复杂的问题简单化，用代码创造优雅的产品。
+          这里记录我的学习心得、技术探索与项目实践。
+        </p>
+        <div class="hero-buttons">
+          <a href="#projects" class="btn btn-primary">查看作品集 →</a>
+          <a href="blog.html" class="btn btn-outline">阅读博客</a>
+        </div>
+        <div class="hero-social">
+          <a href="https://github.com" target="_blank" rel="noopener" title="GitHub">⬤</a>
+          <a href="#" target="_blank" rel="noopener" title="掘金">✦</a>
+          <a href="#" target="_blank" rel="noopener" title="邮箱">✉</a>
+          <a href="#" target="_blank" rel="noopener" title="知乎">◈</a>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="hero-visual-inner">
+          <div class="hero-avatar">LM</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 关于我 ============ -->
+  <section class="section section-soft" id="about">
+    <div class="container">
+      <h2 class="section-title">关于<span class="gradient-text">我</span></h2>
+      <p class="section-subtitle">一点点自我介绍，希望能认识你</p>
+
+      <div class="about-grid">
+        <div class="about-text reveal">
+          <h3>用代码构建有意义的东西 👋</h3>
+          <p>
+            我是一名有 5 年经验的前端工程师，专注于 Web 应用开发与现代前端工程化。
+            喜欢钻研技术原理，也热衷于把设计稿变成流畅、精美的用户体验。
+          </p>
+          <p>
+            工作之余，我会写博客记录学习过程，也参与一些开源项目。
+            我相信持续分享是最好的学习方式，欢迎与我交流探讨。
+          </p>
+          <div class="skill-tags">
+            <span class="skill-tag">JavaScript</span>
+            <span class="skill-tag">TypeScript</span>
+            <span class="skill-tag">React</span>
+            <span class="skill-tag">Vue.js</span>
+            <span class="skill-tag">Node.js</span>
+            <span class="skill-tag">CSS / Tailwind</span>
+            <span class="skill-tag">Python</span>
+            <span class="skill-tag">Git</span>
+          </div>
+        </div>
+
+        <div class="reveal">
+          <div class="about-stats">
+            <div class="stat-item">
+              <div class="stat-number">5+</div>
+              <div class="stat-label">年开发经验</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-number">30+</div>
+              <div class="stat-label">完成项目</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-number">50+</div>
+              <div class="stat-label">技术文章</div>
+            </div>
+          </div>
+          <div style="margin-top:24px;padding:24px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius)">
+            <h3 style="font-size:1.1rem;margin-bottom:12px;">🎯 目前在做</h3>
+            <p style="color:var(--text-muted);font-size:0.95rem;">
+              专注于 Design System 建设与前端性能优化，探索 AI 辅助开发的更多可能。
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 作品集 ============ -->
+  <section class="section" id="projects">
+    <div class="container">
+      <h2 class="section-title">精选<span class="gradient-text">作品</span></h2>
+      <p class="section-subtitle">一些我参与和主导的项目，展示我的能力与热情</p>
+
+      <div class="projects-grid">
+        <!-- 项目 1 -->
+        <article class="project-card reveal">
+          <div class="project-thumb thumb-1">📊</div>
+          <div class="project-body">
+            <h3 class="project-title">数据分析可视化平台</h3>
+            <p class="project-desc">基于 React 与 ECharts 构建的企业级数据看板，支持实时数据监控与多维分析。</p>
+            <div class="project-tech">
+              <span class="tech-label">React</span>
+              <span class="tech-label">TypeScript</span>
+              <span class="tech-label">ECharts</span>
+            </div>
+            <div class="project-links">
+              <a href="#">在线演示 ↗</a>
+              <a href="https://github.com" target="_blank" rel="noopener">源码 ↗</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 项目 2 -->
+        <article class="project-card reveal">
+          <div class="project-thumb thumb-2">🛒</div>
+          <div class="project-body">
+            <h3 class="project-title">电商商城系统</h3>
+            <p class="project-desc">全栈电商解决方案，包含商品管理、购物车、支付集成与订单追踪功能。</p>
+            <div class="project-tech">
+              <span class="tech-label">Vue3</span>
+              <span class="tech-label">Node.js</span>
+              <span class="tech-label">MySQL</span>
+            </div>
+            <div class="project-links">
+              <a href="#">在线演示 ↗</a>
+              <a href="https://github.com" target="_blank" rel="noopener">源码 ↗</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 项目 3 -->
+        <article class="project-card reveal">
+          <div class="project-thumb thumb-3">📝</div>
+          <div class="project-body">
+            <h3 class="project-title">Markdown 笔记应用</h3>
+            <p class="project-desc">支持实时预览、本地存储与多端同步的轻量级笔记工具，界面简洁优雅。</p>
+            <div class="project-tech">
+              <span class="tech-label">React</span>
+              <span class="tech-label">IndexedDB</span>
+              <span class="tech-label">PWA</span>
+            </div>
+            <div class="project-links">
+              <a href="#">在线演示 ↗</a>
+              <a href="https://github.com" target="_blank" rel="noopener">源码 ↗</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 项目 4 -->
+        <article class="project-card reveal">
+          <div class="project-thumb thumb-4">🤖</div>
+          <div class="project-body">
+            <h3 class="project-title">AI 聊天助手</h3>
+            <p class="project-desc">集成大语言模型的智能对话应用，支持流式输出与多轮上下文记忆。</p>
+            <div class="project-tech">
+              <span class="tech-label">Next.js</span>
+              <span class="tech-label">OpenAI</span>
+              <span class="tech-label">Tailwind</span>
+            </div>
+            <div class="project-links">
+              <a href="#">在线演示 ↗</a>
+              <a href="https://github.com" target="_blank" rel="noopener">源码 ↗</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 项目 5 -->
+        <article class="project-card reveal">
+          <div class="project-thumb thumb-5">🎵</div>
+          <div class="project-body">
+            <h3 class="project-title">在线音乐播放器</h3>
+            <p class="project-desc">拥有流畅动画与歌词同步的网页播放器，支持歌单管理与个性化推荐。</p>
+            <div class="project-tech">
+              <span class="tech-label">JavaScript</span>
+              <span class="tech-label">Web Audio</span>
+              <span class="tech-label">CSS</span>
+            </div>
+            <div class="project-links">
+              <a href="#">在线演示 ↗</a>
+              <a href="https://github.com" target="_blank" rel="noopener">源码 ↗</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 项目 6 -->
+        <article class="project-card reveal">
+          <div class="project-thumb thumb-6">🧩</div>
+          <div class="project-body">
+            <h3 class="project-title">组件库设计系统</h3>
+            <p class="project-desc">包含 50+ 通用组件的 UI 组件库，配套完整文档与设计规范。</p>
+            <div class="project-tech">
+              <span class="tech-label">React</span>
+              <span class="tech-label">Storybook</span>
+              <span class="tech-label">Sass</span>
+            </div>
+            <div class="project-links">
+              <a href="#">在线演示 ↗</a>
+              <a href="https://github.com" target="_blank" rel="noopener">源码 ↗</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 最新文章 ============ -->
+  <section class="section section-soft" id="latest-posts">
+    <div class="container">
+      <h2 class="section-title">最新<span class="gradient-text">文章</span></h2>
+      <p class="section-subtitle">记录技术学习与思考，全部文章请访问博客页面</p>
+
+      <div class="posts-grid">
+        <article class="post-card reveal">
+          <div class="post-cover thumb-1">⚛️</div>
+          <div class="post-body">
+            <div class="post-meta">
+              <span class="post-tag">前端</span>
+              <span>2026-06-15</span>
+              <span>· 8 分钟阅读</span>
+            </div>
+            <h3 class="post-title">深入理解 React Hooks：从入门到实践</h3>
+            <p class="post-excerpt">Hooks 彻底改变了 React 的开发方式。本文从原理出发，带你掌握 useState、useEffect 的核心机制与最佳实践。</p>
+            <a href="posts/react-hooks.html" class="post-readmore">阅读全文 →</a>
+          </div>
+        </article>
+
+        <article class="post-card reveal">
+          <div class="post-cover thumb-3">🚀</div>
+          <div class="post-body">
+            <div class="post-meta">
+              <span class="post-tag">性能</span>
+              <span>2026-05-28</span>
+              <span>· 6 分钟阅读</span>
+            </div>
+            <h3 class="post-title">前端性能优化的 10 个实用技巧</h3>
+            <p class="post-excerpt">从资源加载到渲染优化，总结我在实际项目中验证有效的性能优化方法，帮你打造更快的网站。</p>
+            <a href="posts/performance.html" class="post-readmore">阅读全文 →</a>
+          </div>
+        </article>
+
+        <article class="post-card reveal">
+          <div class="post-cover thumb-4">🌱</div>
+          <div class="post-body">
+            <div class="post-meta">
+              <span class="post-tag">随笔</span>
+              <span>2026-05-10</span>
+              <span>· 4 分钟阅读</span>
+            </div>
+            <h3 class="post-title">如何用 GitHub Pages 搭建免费个人博客</h3>
+            <p class="post-excerpt">零成本拥有自己的个人站点。手把手教你从创建仓库到自定义域名，一步步搭建专属博客。</p>
+            <a href="posts/github-pages.html" class="post-readmore">阅读全文 →</a>
+          </div>
+        </article>
+      </div>
+
+      <div style="text-align:center;margin-top:48px">
+        <a href="blog.html" class="btn btn-outline">查看全部文章 →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 联系我 ============ -->
+  <section class="section" id="contact">
+    <div class="container">
+      <div class="contact-box reveal">
+        <h2>让我们一起创造点什么 ✨</h2>
+        <p>有想法、有项目，或者只是想打个招呼？欢迎随时联系我。</p>
+        <a href="mailto:hello@example.com" class="btn btn-white">✉ 发送邮件</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 页脚 ============ -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-social">
+        <a href="https://github.com" target="_blank" rel="noopener" title="GitHub">⬤</a>
+        <a href="#" title="掘金">✦</a>
+        <a href="#" title="邮箱">✉</a>
+        <a href="#" title="知乎">◈</a>
+      </div>
+      <p>© <span id="year"></span> 李明 · 用 ❤️ 与 GitHub Pages 构建</p>
+    </div>
+  </footer>
+
+  <!-- 回到顶部 -->
+  <button class="to-top" id="toTop" title="回到顶部" aria-label="回到顶部">↑</button>
+
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
