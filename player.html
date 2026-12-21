@@ -383,6 +383,34 @@
     .btn-mini:hover { transform: translateY(-1px); }
     .btn-mini:disabled, .pl-add select:disabled { opacity: 0.45; cursor: not-allowed; }
 
+    .import-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px dashed var(--primary);
+      background: transparent;
+      color: var(--primary);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background var(--transition), transform var(--transition);
+    }
+    .import-btn:hover {
+      background: rgba(99, 102, 241, 0.1);
+      transform: translateY(-1px);
+    }
+    .import-note {
+      margin: 7px 2px 0;
+      font-size: 0.7rem;
+      line-height: 1.5;
+      color: var(--text-light);
+    }
+
     .pl-footer {
       display: flex;
       justify-content: space-between;
@@ -580,6 +608,12 @@
               <select id="addSelect" aria-label="选择要添加的曲目"></select>
               <button class="btn-mini" id="addBtn" type="button">＋ 加入</button>
             </div>
+            <button class="import-btn" id="importBtn" type="button">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              导入本地歌曲
+            </button>
+            <input type="file" id="localFileInput" accept="audio/*" multiple hidden>
+            <p class="import-note">导入的歌曲仅在当前浏览器播放，刷新后需重新导入</p>
             <div class="pl-footer">
               <button class="link-btn" id="clearBtn" type="button">清空歌单</button>
               <span class="pl-hint">可拖动或 ↑↓ 调整顺序</span>
@@ -706,8 +740,12 @@
         return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
       });
     }
+    /* 用户导入的本地曲目（仅存于内存，刷新后失效） */
+    var localTracks = [];
+
     function findTrack(id) {
       for (var i = 0; i < TRACKS.length; i++) if (TRACKS[i].id === id) return TRACKS[i];
+      for (var j = 0; j < localTracks.length; j++) if (localTracks[j].id === id) return localTracks[j];
       return null;
     }
 
@@ -733,6 +771,7 @@
         volumeEl = $('volume'), muteBtn = $('muteBtn'), lyricsBox = $('lyricsBox'),
         playlistEl = $('playlist'), plCount = $('plCount'), addSelect = $('addSelect'),
         addBtn = $('addBtn'), clearBtn = $('clearBtn'), recList = $('recList'),
+        importBtn = $('importBtn'), localFileInput = $('localFileInput'),
         canvas = $('viz'), toastEl = $('toast');
 
     var ctx = canvas.getContext('2d');
@@ -1155,6 +1194,112 @@
       var t = findTrack(id);
       toast('已加入歌单：' + (t ? t.title : ''));
     });
+
+    /* ---------- 导入本地歌曲 ---------- */
+    var PALETTES = [
+      ['#6366f1', '#8b5cf6'], ['#06b6d4', '#22c55e'], ['#ec4899', '#f97316'],
+      ['#f59e0b', '#d97706'], ['#3b82f6', '#6366f1'], ['#10b981', '#06b6d4'],
+      ['#a855f7', '#ec4899'], ['#ef4444', '#f97316']
+    ];
+    var localSeq = 0;
+
+    // 从文件名解析歌名与歌手：支持 "歌手 - 歌名" 格式
+    function parseFileName(name) {
+      var base = name.replace(/\.[^.]+$/, '').trim();
+      var parts = base.split(/\s+-\s+/);
+      if (parts.length >= 2) {
+        return { artist: parts[0].trim(), title: parts.slice(1).join(' - ').trim() };
+      }
+      return { artist: '本地音乐', title: base || '未命名歌曲' };
+    }
+
+    // 异步探测音频时长
+    function probeDuration(url, cb) {
+      var probe = new Audio();
+      probe.preload = 'metadata';
+      var done = false;
+      function finish(d) {
+        if (done) return;
+        done = true;
+        cb(isFinite(d) && d > 0 ? d : 0);
+      }
+      probe.onloadedmetadata = function () { finish(probe.duration); };
+      probe.onerror = function () { finish(0); };
+      probe.src = url;
+      setTimeout(function () { finish(0); }, 6000); // 兜底超时
+    }
+
+    importBtn.addEventListener('click', function () { localFileInput.click(); });
+
+    localFileInput.addEventListener('change', function () {
+      var files = Array.prototype.slice.call(localFileInput.value ? localFileInput.files : []);
+      if (!files.length) return;
+      var audioFiles = files.filter(function (f) {
+        return /^audio\//.test(f.type) || /\.(mp3|wav|ogg|m4a|aac|flac|webm)$/i.test(f.name);
+      });
+      if (!audioFiles.length) { toast('没有识别到音频文件'); localFileInput.value = ''; return; }
+
+      toast('正在导入 ' + audioFiles.length + ' 首歌曲…');
+      var imported = [];
+      var pending = audioFiles.length;
+
+      audioFiles.forEach(function (file, fi) {
+        var url = URL.createObjectURL(file);
+        var meta = parseFileName(file.name);
+        probeDuration(url, function (dur) {
+          var id = 'local-' + (Date.now()) + '-' + (localSeq++);
+          var palette = PALETTES[Math.floor(Math.random() * PALETTES.length)];
+          var title = meta.title;
+          var track = {
+            id: id,
+            title: title,
+            artist: meta.artist,
+            album: '本地导入',
+            src: url,
+            duration: dur || 0,
+            colors: palette,
+            tags: ['本地', '我的音乐'],
+            local: true,
+            lyrics: [
+              { t: 0, text: '♪ ' + title },
+              { t: 2, text: '本地导入 · 暂无歌词' },
+              { t: 6, text: '享受音乐吧' }
+            ]
+          };
+          localTracks.push(track);
+          playlist.push(id);
+          imported.push(track);
+          pending--;
+          if (pending === 0) finishImport(imported);
+        });
+      });
+
+      function finishImport(list) {
+        // 按导入顺序播放第一首
+        list.sort(function (a, b) { return a.id.localeCompare(b.id); });
+        savePlaylist();
+        renderPlaylist();
+        renderRecs();
+        if (list.length) {
+          loadTrack(list[0].id, true);
+          toast('已导入 ' + list.length + ' 首，开始播放');
+        }
+        localFileInput.value = '';
+      }
+    });
+
+    // 移除本地曲目时释放 blob URL
+    var _origRemove = removeTrack;
+    removeTrack = function (idx) {
+      var id = playlist[idx];
+      var t = findTrack(id);
+      if (t && t.local && t.src && t.src.indexOf('blob:') === 0) {
+        try { URL.revokeObjectURL(t.src); } catch (e) {}
+        var li = localTracks.indexOf(t);
+        if (li >= 0) localTracks.splice(li, 1);
+      }
+      _origRemove(idx);
+    };
 
     clearBtn.addEventListener('click', function () {
       if (!playlist.length) { toast('歌单已经是空的'); return; }
