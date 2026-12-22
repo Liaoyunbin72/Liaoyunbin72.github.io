@@ -1,14 +1,14 @@
 /* ============================================================
- * cloud-sync.js —— 五年级速成宝典 · LeanCloud 云同步适配器
+ * cloud-sync.js —— 五年级速成宝典 · 腾讯云开发 CloudBase 云同步适配器
  * ------------------------------------------------------------
  * 设计要点：
  *   1) 本地优先：所有数据仍以 localStorage 为准，断网/未登录照常做题；
- *   2) 无外部 SDK 依赖：直接调用 LeanCloud REST API（国内版 / 国际版通用，
- *      只需在面板里填应用凭证页给出的 App ID、App Key 与服务器地址）；
+ *   2) 无外部 SDK 依赖：直接调用 CloudBase HTTP API（文档型数据库 + 用户名密码登录），
+ *      只需填「环境 ID」即可对接，不引入额外 CDN 脚本；
  *   3) 自动同步：拦截 localStorage 写入 → 防抖上传；页面打开/登录成功 →
  *      拉取云端并与本地按时间戳合并，避免多设备或清缓存后丢失进度；
- *   4) 安全：前端只使用 App ID + App Key + sessionToken，绝不接触 Master Key；
- *      每条进度记录带 ACL，仅创建者本人可读写。
+ *   4) 安全：前端只使用登录换取的 access_token（2 小时有效，失效后提示重登），
+ *      绝不接触腾讯云 SecretId/SecretKey；集合权限设为「仅创建者可读写」。
  * 暴露 window.PlatformCloud，供调试与手动调用。
  * ============================================================ */
 (function (global) {
@@ -21,10 +21,8 @@
   const SUBJECTS = ['chinese', 'math', 'english'];
 
   const DEFAULT_CONFIG = {
-    appId: '',
-    appKey: '',
-    server: 'https://us-api.leancloud.app', // 国际版默认；国内版填控制台显示的服务器地址
-    className: 'LPProgress'
+    env: '',                 // CloudBase 环境 ID，如 cloud1-xxxxx
+    collection: 'lp_progress' // 文档型数据库集合名
   };
 
   const state = {
@@ -46,64 +44,87 @@
     try { localStorage.setItem(key, JSON.stringify(obj)); return true; }
     catch (e) { return false; }
   }
-  function stripSlash(s) { return String(s || '').replace(/\/+$/, ''); }
-  function isConfigured() {
-    const c = state.config;
-    return !!(c && c.appId && c.appKey && c.server);
-  }
+  function isConfigured() { return !!(state.config && state.config.env); }
   function isLoggedIn() {
-    return !!(state.session && state.session.sessionToken && state.session.objectId);
+    return !!(state.session && state.session.access_token && state.session.uid);
   }
-  function apiBase() {
-    return stripSlash(state.config.server) + '/1.1';
+  function gateway() {
+    return 'https://' + state.config.env.trim() + '.api.tcloudbasegateway.com';
   }
-  function lcHeaders(withSession) {
-    const h = {
-      'X-LC-Id': state.config.appId,
-      'X-LC-Key': state.config.appKey,
+  function docBase() {
+    return gateway() + '/v1/database/instances/(default)/databases/(default)/collections/'
+      + encodeURIComponent(state.config.collection || DEFAULT_CONFIG.collection) + '/documents';
+  }
+  function authHeaders() {
+    return {
+      'Authorization': (state.session.token_type || 'Bearer') + ' ' + state.session.access_token,
       'Content-Type': 'application/json',
       'Accept': 'application/json'
     };
-    if (withSession && isLoggedIn()) h['X-LC-Session'] = state.session.sessionToken;
-    return h;
   }
 
-  // ---------- LeanCloud REST 请求 ----------
-  function request(method, path, body, withSession) {
-    if (!isConfigured()) return Promise.reject(new Error('尚未配置 LeanCloud 应用凭证'));
-    const opt = { method, headers: lcHeaders(withSession) };
+  // ---------- EJSON 反序列化（CloudBase 响应强制 Strict EJSON） ----------
+  function fromEJSON(v) {
+    if (v == null || typeof v !== 'object') return v;
+    if (Array.isArray(v)) return v.map(fromEJSON);
+    const keys = Object.keys(v);
+    if (keys.length === 1) {
+      const k = keys[0];
+      if (k === '$numberInt' || k === '$numberLong' || k === '$numberDouble') return Number(v[k]);
+      if (k === '$oid') return String(v[k]);
+      if (k === '$date') {
+        const d = v[k];
+        return typeof d === 'object' && d.$numberLong ? Number(d.$numberLong) : (typeof d === 'string' ? Date.parse(d) : d);
+      }
+      if (k === '$boolean') return !!v[k];
+    }
+    const out = {};
+    keys.forEach(function (k) { out[k] = fromEJSON(v[k]); });
+    return out;
+  }
+
+  // ---------- CloudBase HTTP API 请求 ----------
+  function request(method, url, body, withAuth) {
+    if (!isConfigured()) return Promise.reject(new Error('尚未配置 CloudBase 环境 ID'));
+    const headers = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
+    if (withAuth) {
+      if (!isLoggedIn()) return Promise.reject(new Error('尚未登录'));
+      Object.assign(headers, authHeaders());
+    }
+    const opt = { method: method, headers: headers };
     if (body !== undefined) opt.body = JSON.stringify(body);
-    return fetch(apiBase() + path, opt).then(function (res) {
+    return fetch(url, opt).then(function (res) {
       return res.text().then(function (text) {
         let data = {};
         try { data = text ? JSON.parse(text) : {}; }
-        catch (e) { data = { error: text }; }
+        catch (e) { data = { message: text }; }
         if (!res.ok) {
-          const err = new Error(data.error || ('HTTP ' + res.status));
+          const err = new Error(data.message || data.code || ('HTTP ' + res.status));
           err.status = res.status;
           err.code = data.code;
           throw err;
         }
-        return data;
+        return fromEJSON(data);
       });
     });
   }
 
-  function register(username, password) {
-    return request('POST', '/users', { username: username, password: password }, false)
-      .then(function (u) {
-        state.session = { objectId: u.objectId, username: u.username, sessionToken: u.sessionToken };
-        writeJSON(SESSION_KEY, state.session);
-        return state.session;
-      });
-  }
   function login(username, password) {
-    return request('POST', '/login', { username: username, password: password }, false)
-      .then(function (u) {
-        state.session = { objectId: u.objectId, username: u.username, sessionToken: u.sessionToken };
-        writeJSON(SESSION_KEY, state.session);
-        return state.session;
-      });
+    // CloudBase 用户名密码登录：POST /auth/v1/signin
+    return request('POST', gateway() + '/auth/v1/signin', {
+      username: username, password: password
+    }, false).then(function (u) {
+      if (!u.access_token) throw new Error('登录响应缺少 access_token');
+      state.session = {
+        username: username,
+        uid: u.sub || username,
+        token_type: u.token_type || 'Bearer',
+        access_token: u.access_token,
+        refresh_token: u.refresh_token || null
+      };
+      writeJSON(SESSION_KEY, state.session);
+      return state.session;
+    });
   }
   function logout() {
     state.session = null;
@@ -170,22 +191,18 @@
   }
 
   function fetchRemote() {
-    const where = encodeURIComponent(JSON.stringify({ owner: state.session.objectId }));
-    return request('GET', '/classes/' + encodeURIComponent(state.config.className) + '?where=' + where + '&limit=1', undefined, true)
-      .then(function (res) { return (res.results && res.results[0]) || null; });
+    const query = encodeURIComponent(JSON.stringify({ _cloudUid: state.session.uid }));
+    return request('GET', docBase() + '?query=' + query + '&limit=1', undefined, true)
+      .then(function (res) { return (res.list && res.list[0]) || null; });
   }
   function createRemote(snapshot) {
-    const acl = {};
-    acl[state.session.objectId] = { read: true, write: true };
-    return request('POST', '/classes/' + encodeURIComponent(state.config.className), {
-      owner: state.session.objectId,
-      acl: acl,
-      state: snapshot
+    return request('POST', docBase(), {
+      data: [{ _cloudUid: state.session.uid, username: state.session.username, state: snapshot }]
     }, true);
   }
-  function updateRemote(objectId, snapshot) {
-    return request('PUT', '/classes/' + encodeURIComponent(state.config.className) + '/' + encodeURIComponent(objectId), {
-      state: snapshot
+  function updateRemote(docId, snapshot) {
+    return request('PUT', docBase() + '/' + encodeURIComponent(docId), {
+      data: { state: snapshot }
     }, true);
   }
 
@@ -198,7 +215,7 @@
   function pullAndMerge() {
     if (!isConfigured() || !isLoggedIn()) return Promise.resolve(false);
     return fetchRemote().then(function (record) {
-      if (!record) return false; // 云端暂无记录，等待首次上传
+      if (!record) return false;
       const local = localSnapshot();
       const merged = mergeStates(local, record.state);
       if (merged.changed) {
@@ -223,7 +240,7 @@
           global.dispatchEvent(new CustomEvent('platform:state'));
         }
       }
-      if (record && record.objectId) return updateRemote(record.objectId, snapshot);
+      if (record && record._id) return updateRemote(record._id, snapshot);
       return createRemote(snapshot);
     }).then(function () {
       state.lastSyncAt = Date.now();
@@ -244,7 +261,7 @@
   }
 
   function syncNow() {
-    if (!isConfigured()) { setStatus('idle', '请先配置 LeanCloud 应用凭证'); return Promise.resolve(false); }
+    if (!isConfigured()) { setStatus('idle', '请先配置 CloudBase 环境 ID'); return Promise.resolve(false); }
     if (!isLoggedIn()) { setStatus('idle', '请先登录'); return Promise.resolve(false); }
     if (state.busy) { state.dirty = true; return Promise.resolve(false); }
     state.busy = true;
@@ -258,21 +275,19 @@
       .then(function (ok) {
         state.busy = false;
         if (state.dirty) { state.dirty = false; return syncNow(); }
-        if (ok && !refreshViewsIfNeeded(pullChanged)) return ok;
+        refreshViewsIfNeeded(ok && pullChanged);
         return ok;
       });
   }
 
   function handleError(err) {
     const msg = err && err.message ? String(err.message) : String(err);
-    if (err && (err.status === 401 || err.status === 403 || err.code === 211)) {
-      state.session = null;
-      try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+    if (err && (err.status === 401 || /DATABASE_PERMISSION_DENIED|access_token|token.*expired/i.test(msg))) {
       setStatus('error', '登录已失效，请重新登录（本机数据未丢失）');
     } else if (!navigator.onLine || /Failed to fetch|NetworkError|TypeError/i.test(msg)) {
       setStatus('offline', '当前离线，进度已保存在本机，联网后自动补传');
-    } else if (/Class.*not exist|Cannot find class|404/i.test(msg) && err && err.status === 404) {
-      setStatus('error', '云端尚未创建 LPProgress 数据表，请在 LeanCloud 控制台新建该 Class');
+    } else if (err && err.status === 404 && /COLLECTION_NOT_EXIST|not exist/i.test(msg + ' ' + (err.code || ''))) {
+      setStatus('error', '云端尚未创建 ' + (state.config.collection || DEFAULT_CONFIG.collection) + ' 集合，请在 CloudBase 控制台新建');
     } else {
       setStatus('error', '同步失败：' + msg.slice(0, 90));
     }
@@ -325,9 +340,6 @@
     '#lpCloudPanel button.primary{flex:1;border:none;border-radius:10px;padding:8px 10px;background:#0984e3;color:#fff;font-weight:700;font-size:13px;cursor:pointer}',
     '#lpCloudPanel button.ghost{flex:1;border:1px solid #dfe3f0;border-radius:10px;padding:8px 10px;background:#fff;color:#2b2d42;font-weight:700;font-size:13px;cursor:pointer}',
     '#lpCloudPanel .hint{font-size:11.5px;color:#8a8fa3;margin-top:10px;border-top:1px dashed #e8e9f3;padding-top:8px}',
-    '#lpCloudPanel .tabs{display:flex;gap:6px;margin-top:10px}',
-    '#lpCloudPanel .tabs button{flex:1;border:1px solid #dfe3f0;background:#f8f9fd;border-radius:8px;padding:5px;font-size:12px;cursor:pointer;color:#6b6f83;font-weight:700}',
-    '#lpCloudPanel .tabs button.active{background:#eaf4ff;border-color:#74b9ff;color:#0984e3}',
     '#lpCloudPanel .msg{min-height:18px;margin-top:8px;font-size:12px;color:#c0392b}',
     '#lpCloudPanel .hidden{display:none}'
   ].join('');
@@ -353,25 +365,23 @@
     const panel = document.createElement('div');
     panel.id = 'lpCloudPanel';
     panel.innerHTML = [
-      '<h3>☁️ 云同步（LeanCloud）<button type="button" id="lpCloudClose">×</button></h3>',
+      '<h3>☁️ 云同步（腾讯云开发）<button type="button" id="lpCloudClose">×</button></h3>',
       '<div id="lpCloudStatus">本地模式：进度仅保存在本机</div>',
       '<div id="lpCloudConfigBox">',
-      '  <label>App ID</label><input id="lpAppId" placeholder="从 LeanCloud 应用凭证复制">',
-      '  <label>App Key</label><input id="lpAppKey" placeholder="从 LeanCloud 应用凭证复制">',
-      '  <label>服务器地址</label><input id="lpServer" placeholder="https://us-api.leancloud.app">',
+      '  <label>云开发环境 ID</label><input id="lpEnv" placeholder="如 cloud1-xxxxx">',
+      '  <label>集合名（默认 lp_progress）</label><input id="lpCollection" placeholder="lp_progress">',
       '  <div class="row"><button type="button" class="primary" id="lpSaveCfg">保存配置</button></div>',
       '</div>',
       '<div id="lpCloudAuthBox" class="hidden">',
-      '  <div class="tabs"><button type="button" id="lpTabLogin" class="active">登录</button><button type="button" id="lpTabReg">注册账号</button></div>',
-      '  <label>用户名（建议用「班级+姓名」）</label><input id="lpUser" placeholder="如 五1班_张小明">',
-      '  <label>密码</label><input id="lpPass" type="password" placeholder="至少 6 位">',
+      '  <label>学生账号（老师发放）</label><input id="lpUser" placeholder="用户名">',
+      '  <label>密码</label><input id="lpPass" type="password" placeholder="密码">',
       '  <div class="row"><button type="button" class="primary" id="lpAuthBtn">登录并同步</button></div>',
       '</div>',
       '<div id="lpCloudLoginBox" class="hidden">',
       '  <div class="row"><button type="button" class="primary" id="lpSyncBtn">立即同步</button><button type="button" class="ghost" id="lpLogoutBtn">退出登录</button></div>',
       '</div>',
       '<div class="msg" id="lpCloudMsg"></div>',
-      '<div class="hint">离线照常做题，联网后自动补传；云数据仅本人可读写。首次使用需在 LeanCloud 控制台创建 <b>LPProgress</b> 数据表。</div>'
+      '<div class="hint">离线照常做题，联网后自动补传；账号由老师统一开通，云数据仅本人可读写。首次使用需在 CloudBase 控制台开启「用户名密码登录」并新建 <b>lp_progress</b> 集合。</div>'
     ].join('');
     document.body.appendChild(fab);
     document.body.appendChild(panel);
@@ -379,33 +389,26 @@
     document.getElementById('lpCloudClose').onclick = function () { panel.classList.remove('show'); };
     document.getElementById('lpSaveCfg').onclick = function () {
       state.config = {
-        appId: document.getElementById('lpAppId').value.trim(),
-        appKey: document.getElementById('lpAppKey').value.trim(),
-        server: document.getElementById('lpServer').value.trim() || DEFAULT_CONFIG.server,
-        className: DEFAULT_CONFIG.className
+        env: document.getElementById('lpEnv').value.trim(),
+        collection: document.getElementById('lpCollection').value.trim() || DEFAULT_CONFIG.collection
       };
       writeJSON(CFG_KEY, state.config);
-      showMsg(isConfigured() ? '配置已保存，请登录或注册' : 'App ID 与 App Key 不能为空', !isConfigured());
+      showMsg(isConfigured() ? '配置已保存，请登录学生账号' : '环境 ID 不能为空', !isConfigured());
       renderUI();
     };
-    let mode = 'login';
-    const tabLogin = document.getElementById('lpTabLogin'), tabReg = document.getElementById('lpTabReg');
-    tabLogin.onclick = function () { mode = 'login'; tabLogin.classList.add('active'); tabReg.classList.remove('active'); };
-    tabReg.onclick = function () { mode = 'reg'; tabReg.classList.add('active'); tabLogin.classList.remove('active'); };
     document.getElementById('lpAuthBtn').onclick = function () {
       const u = document.getElementById('lpUser').value.trim();
       const p = document.getElementById('lpPass').value;
       if (!u || !p) { showMsg('请填写用户名和密码', true); return; }
-      showMsg(mode === 'login' ? '登录中…' : '注册中…');
-      const fn = mode === 'login' ? login : register;
-      fn(u, p).then(function () {
+      showMsg('登录中…');
+      login(u, p).then(function () {
         showMsg('登录成功，正在拉取云端进度…');
         return syncNow();
       }).then(function (ok) {
         if (ok) showMsg('同步完成，进度已与云端合并');
         renderUI();
       }).catch(function (err) {
-        showMsg(err.message || '操作失败', true);
+        showMsg(err.message || '登录失败', true);
         renderUI();
       });
     };
@@ -435,7 +438,7 @@
 
     fab.className = isLoggedIn() ? 'online' : (state.status === 'error' ? 'error' : '');
     let text = '本地模式：进度仅保存在本机';
-    if (!isConfigured()) text = '本地模式：填写 LeanCloud 凭证后开启云同步';
+    if (!isConfigured()) text = '本地模式：填写 CloudBase 环境 ID 后开启云同步';
     else if (isLoggedIn()) {
       text = '已登录：' + state.session.username;
       if (state.lastSyncAt) text += ' · 上次同步 ' + new Date(state.lastSyncAt).toLocaleTimeString('zh-CN', { hour12: false });
@@ -445,10 +448,9 @@
     statusEl.className = state.status === 'synced' ? 'synced' : (state.status === 'error' || state.status === 'offline' ? state.status : '');
 
     cfgBox.classList.toggle('hidden', isConfigured() && isLoggedIn());
-    const appId = document.getElementById('lpAppId'), appKey = document.getElementById('lpAppKey'), server = document.getElementById('lpServer');
-    if (appId && !appId.value) appId.value = state.config.appId || '';
-    if (appKey && !appKey.value) appKey.value = state.config.appKey || '';
-    if (server && !server.value) server.value = state.config.server || DEFAULT_CONFIG.server;
+    const envIn = document.getElementById('lpEnv'), collIn = document.getElementById('lpCollection');
+    if (envIn && !envIn.value) envIn.value = state.config.env || '';
+    if (collIn && !collIn.value) collIn.value = state.config.collection || DEFAULT_CONFIG.collection;
     authBox.classList.toggle('hidden', !isConfigured() || isLoggedIn());
     loginBox.classList.toggle('hidden', !isLoggedIn());
   }
@@ -458,7 +460,6 @@
     ensureUI();
     renderUI();
     if (isConfigured() && isLoggedIn()) {
-      // 页面打开即拉取云端；若合并改变了本地数据，重载一次让页面视图刷新
       pullAndMerge().then(function (changed) {
         setStatus('synced', changed ? '已拉取云端最新进度' : '已连接云端');
         state.lastSyncAt = Date.now();
@@ -478,8 +479,8 @@
       renderUI();
       return state.config;
     },
-    register, login, logout, syncNow, pullAndMerge, pushLocal,
-    fetchRemote, mergeStates, normalizeState,
+    login, logout, syncNow, pullAndMerge, pushLocal,
+    fetchRemote, mergeStates, normalizeState, fromEJSON,
     isConfigured, isLoggedIn
   };
 
