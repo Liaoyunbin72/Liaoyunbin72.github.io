@@ -24,6 +24,11 @@
     env: 'wonderful-planarian-d4b4568c9394', // CloudBase 环境 ID（体验版，ap-shanghai）
     table: 'lp_progress'                     // PostgreSQL 表名，含 owner/state/updated_at 列
   };
+  // 免费体验版只允许已加白名单的 CloudBase 托管域名直连网关；
+  // 个人站域名（github.io）受 CORS 限制，需跳转到该云同步版入口使用云同步。
+  const CLOUD_HOST = DEFAULT_CONFIG.env + '-1341934034.tcloudbaseapp.com';
+  const CLOUD_URL = 'https://' + CLOUD_HOST + '/learning-platform/';
+  function onCloudHost() { return location.hostname === CLOUD_HOST; }
 
   const state = {
     config: readJSON(CFG_KEY, DEFAULT_CONFIG),
@@ -289,7 +294,11 @@
     if (err && (err.status === 401 || /DATABASE_PERMISSION_DENIED|access_token|token.*expired/i.test(msg))) {
       setStatus('error', '登录已失效，请重新登录（本机数据未丢失）');
     } else if (!navigator.onLine || /Failed to fetch|NetworkError|TypeError/i.test(msg)) {
-      setStatus('offline', '当前离线，进度已保存在本机，联网后自动补传');
+      if (!onCloudHost()) {
+        setStatus('error', '个人站域名无法直连云端，请点下方「前往云同步版」使用云同步');
+      } else {
+        setStatus('offline', '当前离线，进度已保存在本机，联网后自动补传');
+      }
     } else if (err && err.status === 404 && /RESOURCE_NOT_FOUND|not exist|table/i.test(msg + ' ' + (err.code || ''))) {
       setStatus('error', '云端尚未创建 ' + (state.config.table || DEFAULT_CONFIG.table) + ' 表，请在 CloudBase 控制台新建');
     } else {
@@ -385,6 +394,10 @@
       '  <div class="row"><button type="button" class="primary" id="lpSyncBtn">立即同步</button><button type="button" class="ghost" id="lpLogoutBtn">退出登录</button></div>',
       '</div>',
       '<div class="msg" id="lpCloudMsg"></div>',
+      '<div id="lpCloudGuide" class="hidden" style="border-top:1px solid #eee;margin-top:8px;padding-top:8px">',
+      '  <div style="font-size:12px;line-height:1.5;color:#666;margin-bottom:6px">当前是个人站离线版，受浏览器跨域安全策略限制无法直连云端。要跨设备同步进度，请前往腾讯云开发托管的「云同步版」：</div>',
+      '  <a href="' + CLOUD_URL + '" style="display:inline-block;padding:6px 12px;background:#0b7d6b;color:#fff;border-radius:6px;text-decoration:none;font-size:12px">前往云同步版 ↗</a>',
+      '</div>',
       '<div class="hint">离线照常做题，联网后自动补传；环境已内置，账号由老师统一开通，云数据经行级权限隔离、仅本人可读写。</div>'
     ].join('');
     document.body.appendChild(fab);
@@ -401,6 +414,10 @@
       renderUI();
     };
     document.getElementById('lpAuthBtn').onclick = function () {
+      if (!onCloudHost()) {
+        showMsg('个人站域名无法直连云端，请点下方「前往云同步版」使用云同步', true);
+        return;
+      }
       const u = document.getElementById('lpUser').value.trim();
       const p = document.getElementById('lpPass').value;
       if (!u || !p) { showMsg('请填写用户名和密码', true); return; }
@@ -438,7 +455,9 @@
     const cfgBox = document.getElementById('lpCloudConfigBox');
     const authBox = document.getElementById('lpCloudAuthBox');
     const loginBox = document.getElementById('lpCloudLoginBox');
+    const guide = document.getElementById('lpCloudGuide');
     if (!fab || !statusEl) return;
+    if (guide) guide.classList.toggle('hidden', onCloudHost());
 
     fab.className = isLoggedIn() ? 'online' : (state.status === 'error' ? 'error' : '');
     let text = '本地模式：进度仅保存在本机';
@@ -463,7 +482,7 @@
   function boot() {
     ensureUI();
     renderUI();
-    if (isConfigured() && isLoggedIn()) {
+    if (onCloudHost() && isConfigured() && isLoggedIn()) {
       pullAndMerge().then(function (changed) {
         setStatus('synced', changed ? '已拉取云端最新进度' : '已连接云端');
         state.lastSyncAt = Date.now();
