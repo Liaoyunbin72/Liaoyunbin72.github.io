@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<base href="/learning-platform/">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>五年级上册数学 · 速成宝典</title>
+<style>
+:root{
+  --bg:#f5f7fb; --card:#fff; --ink:#2b2d42; --sub:#6b6f83; --line:#e8e9f3;
+  --p1:#0984e3; --p2:#74b9ff; --ok:#00b894; --okbg:#e6f9f2; --no:#e17055; --nobg:#fff0eb;
+  --gold:#f9b234; --shadow:0 8px 28px rgba(20,100,180,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:960px;margin:0 auto;padding:22px 18px 80px}
+header.hero{background:linear-gradient(135deg,#0984e3,#3d8be8 55%,#74b9ff);color:#fff;border-radius:22px;padding:28px 26px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+header.hero:after{content:" ";position:absolute;right:-40px;top:-50px;width:180px;height:180px;background:rgba(255,255,255,.10);border-radius:50%}
+.hero h1{font-size:27px;font-weight:800;letter-spacing:.5px}
+.hero p{opacity:.92;font-size:14px;margin-top:6px}
+.hero .badge{display:inline-block;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);padding:3px 12px;border-radius:20px;font-size:12px;margin-bottom:12px}
+.method{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
+.method .step{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:14px 12px}
+.method .step b{display:block;font-size:15px;margin-bottom:4px}
+.method .step span{font-size:12px;opacity:.9;line-height:1.5}
+.method .num{display:inline-flex;width:22px;height:22px;background:#fff;color:var(--p1);border-radius:50%;align-items:center;justify-content:center;font-size:13px;font-weight:800;margin-right:6px}
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 16px}
+.tab{flex:1;min-width:110px;border:none;background:#fff;color:var(--sub);padding:12px 6px;border-radius:14px;font-size:13.5px;font-weight:700;cursor:pointer;box-shadow:var(--shadow);transition:.18s}
+.tab:hover{transform:translateY(-2px)}
+.tab.on{background:var(--p1);color:#fff}
+.review-banner{display:none;width:100%;border:none;cursor:pointer;text-align:left;background:#fff4e5;color:#8a4b00;font-weight:800;font-size:14px;padding:12px 14px;border-radius:12px;margin:16px 0 -8px;box-shadow:0 4px 14px rgba(179,97,0,.12);font-family:inherit}
+.review-banner.show{display:block}
+.review-banner:active{transform:scale(.99)}
+
+.panel{display:none}
+.panel.on{display:block;animation:fade .3s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chip{border:1px solid var(--line);background:#fff;color:var(--sub);padding:7px 13px;border-radius:20px;font-size:13px;cursor:pointer;font-weight:600;transition:.15s}
+.chip:hover{border-color:var(--p2)}
+.chip.on{background:var(--p1);color:#fff;border-color:var(--p1)}
+
+.bar{height:10px;background:#eaeaf5;border-radius:10px;overflow:hidden;margin:10px 0}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--p1),var(--p2));border-radius:10px;transition:.4s}
+.row{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--sub);margin-top:6px}
+.stat{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--sub)}
+.stat b{color:var(--ink);font-size:16px}
+
+.qcard{background:var(--card);border-radius:18px;padding:22px;box-shadow:var(--shadow);margin-bottom:16px}
+.qmeta{font-size:12px;color:var(--p1);font-weight:700;margin-bottom:8px}
+.qtext{font-size:17px;font-weight:700;margin-bottom:16px}
+.opts{display:grid;gap:10px}
+.opt{border:1.5px solid var(--line);background:#fafaff;border-radius:12px;padding:12px 14px;font-size:15px;cursor:pointer;transition:.15s;text-align:left}
+.opt:hover{border-color:var(--p2);background:#f0f7ff}
+.opt.right{background:var(--okbg);border-color:var(--ok);color:#00806a;font-weight:700}
+.opt.wrong{background:var(--nobg);border-color:var(--no);color:#c0392b;font-weight:700}
+.opt.dim{opacity:.55}
+.fillin{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.fillin input{flex:1;min-width:160px;border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;font-size:15px;outline:none}
+.fillin input:focus{border-color:var(--p1)}
+.btn{border:none;background:var(--p1);color:#fff;padding:11px 20px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;transition:.15s}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:#fff;color:var(--p1);border:1.5px solid var(--p2)}
+.btn.sm{padding:8px 14px;font-size:13px}
+.actbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;justify-content:flex-end}
+.done{text-align:center;padding:40px 20px;background:#fff;border-radius:18px;box-shadow:var(--shadow)}
+.done .big{font-size:44px}
+.combo{color:var(--gold);font-weight:800}
+.explain{margin-top:14px;padding:12px 14px;background:#f0f7ff;border-left:4px solid var(--p1);border-radius:8px;font-size:13.5px;color:#33506a;display:none}
+.explain.show{display:block}
+
+#flipCard{cursor:pointer;text-align:center;min-height:220px}
+#flipCard .big{font-size:19px;font-weight:700;line-height:1.6}
+.flabel{font-size:12px;color:var(--sub);margin-bottom:16px}
+
+/* 公式大全 */
+.fgroup{background:var(--card);border-radius:18px;padding:18px 20px;box-shadow:var(--shadow);margin-bottom:16px}
+.fgroup h3{font-size:17px;margin-bottom:12px;color:var(--p1);display:flex;align-items:center;gap:8px}
+.ftable{width:100%;border-collapse:collapse;font-size:14.5px}
+.ftable td{border:1px solid var(--line);padding:9px 12px}
+.ftable td:first-child{background:#f0f7ff;font-weight:700;width:34%;color:#33506a}
+.ftable .expr{color:#c0392b;font-weight:800;font-size:15px}
+
+.tip{background:var(--card);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow);margin-bottom:14px;border-left:5px solid var(--gold)}
+.tip .t{font-size:16px;font-weight:800;margin-bottom:6px}
+.tip .c{font-size:14.5px;color:#4a4a6a;white-space:pre-line}
+.tip .u{display:inline-block;font-size:11px;background:#e8f4ff;color:var(--p1);padding:2px 9px;border-radius:12px;margin-bottom:8px;font-weight:700}
+
+.empty{text-align:center;padding:50px 20px;color:var(--sub)}
+.empty .e{font-size:44px;margin-bottom:10px}
+footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:34px}
+@media(max-width:640px){.method{grid-template-columns:1fr}.method .step{padding:10px 12px}.hero h1{font-size:22px}.tab{min-width:calc(50% - 4px);font-size:13px}.wrap{padding:14px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div style="margin:0 0 12px"><a id="backSel" href="index.html" style="display:inline-block;font-size:13px;font-weight:700;color:#0984e3;background:#fff;padding:8px 14px;border-radius:12px;box-shadow:0 4px 14px rgba(20,100,180,.10);text-decoration:none">← 返回科目选择</a></div>
+
+  <header class="hero">
+    <span class="badge">五上数学 · 全8单元 · 10页梳理+8页必背公式</span>
+    <h1>🚀 五年级数学 · 速成宝典</h1>
+    <p>公式记牢、计算练熟、错题攻克——数学拿高分就这三步。</p>
+    <div class="method">
+      <div class="step"><b><span class="num">1</span>公式先记牢</b><span>数学的核心是公式。先看「公式大全」，把面积、运算律等记清楚。</span></div>
+      <div class="step"><b><span class="num">2</span>闯关练计算</b><span>主动做题比看书有效。做错的自动进错题本，重点突破。</span></div>
+      <div class="step"><b><span class="num">3</span>口诀+翻卡</b><span>易混点用口诀记，睡前翻卡过一遍，记得牢。</span></div>
+    </div>
+  </header>
+
+    <button class="review-banner" id="reviewBanner" type="button"></button>
+  <div class="tabs">
+    <button class="tab on" data-p="quiz">🎯 闯关测验</button>
+    <button class="tab" data-p="formulas">🧮 公式大全</button>
+    <button class="tab" data-p="cards">🃏 速记卡</button>
+    <button class="tab" data-p="tips">📜 口诀秘笈</button>
+    <button class="tab" data-p="wrong">📕 错题本</button>
+  </div>
+
+  <section class="panel on" id="quiz">
+    <div class="filters" id="qFilters"></div>
+    <div class="qcard">
+      <div class="row"><div class="stat">
+        <span>进度 <b id="qProg">0/0</b></span>
+        <span>答对 <b id="qRight" style="color:var(--ok)">0</b></span>
+        <span>连对 <b class="combo" style="color:var(--gold)">0</b>🔥</span>
+      </div><button class="btn ghost sm" id="resetQ">重新开始</button></div>
+      <div class="bar"><i id="qBar"></i></div>
+      <div id="qBody"></div>
+      <div id="qFoot" style="margin-top:18px;display:none"><button class="btn" id="nextQ">下一题 →</button></div>
+    </div>
+  </section>
+
+  <section class="panel" id="formulas">
+    <div class="filters" id="fFilters"></div>
+    <div id="fList"></div>
+  </section>
+
+  <section class="panel" id="cards">
+    <div class="filters" id="cFilters"></div>
+    <div class="qcard" id="flipCard">
+      <div class="qmeta" id="cTag"></div>
+      <div class="flabel" id="cHint">点击卡片翻面看答案</div>
+      <div id="cContent"></div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap">
+      <button class="btn ghost" id="prevC">← 上一个</button>
+      <span id="cCount" style="color:var(--sub);font-size:14px"></span>
+      <button class="btn ghost" id="shuffleC">🔀 打乱</button>
+      <button class="btn" id="nextC">下一个 →</button>
+    </div>
+    <p style="text-align:center;color:var(--sub);font-size:12px;margin-top:12px">小提示：先自己在心里说出答案，再翻面对照，效果最好 💡</p>
+  </section>
+
+  <section class="panel" id="tips">
+    <div class="filters" id="tFilters"></div>
+    <div id="tList"></div>
+  </section>
+
+  <section class="panel" id="wrong">
+    <div class="row" style="margin-bottom:14px">
+      <span style="color:var(--sub);font-size:14px">错题自动收在这里，反复做直到全对 💪</span>
+      <button class="btn ghost sm" id="clearWrong">清空错题</button>
+    </div>
+    <div class="filters" id="wrongFilters">
+      <button class="chip on" data-filter="pending">未掌握</button>
+      <button class="chip" data-filter="mastered">已掌握</button>
+      <button class="chip" data-filter="all">全部</button>
+    </div>
+    <div id="wrongList"></div>
+    <div class="backupbar" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px dashed rgba(0,0,0,.12)">
+      <span style="font-size:12px;color:var(--sub);flex:1;min-width:160px">💾 换设备前先备份（含三科进度与错题）</span>
+      <button class="btn ghost sm" id="btnExport">⬇️ 导出备份</button>
+      <button class="btn ghost sm" id="btnRestore">⬆️ 恢复备份</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ===== 统一数据层 storage.js（内联，单文件离线可用）===== */
+/* ============================================================
+ * storage.js —— 龙高初小部五年级学习平台 统一数据层
+ * 三科（语文/数学/英语）共用一个 localStorage key，集中管理进度与错题。
+ * 在用户提供的原始版本基础上，做了三点适配以便对接现有宝典：
+ *   1) 错题对象额外保留 qid（题号索引或字符串ID），错题本才能回查原题渲染；
+ *   2) OLD_KEYS 改为现有宝典真实使用的 key，首次加载自动迁移旧数据；
+ *   3) 增加按 subject 统计、获取待复习错题等辅助方法（艾宾浩斯复习调度）。
+ * 暴露到 window.PlatformStore，供各科目页面调用。
+ * ============================================================ */
+(function (global) {
+  'use strict';
+
+  const DB_KEY = 'lp_longgao_platform_v2';
+  // 旧 key：升级时从这里迁移。原有宝典各科的错题/进度 key：
+  const OLD_KEYS = [
+    { key: 'wydb_wrong',      subject: 'chinese', type: 'wrong' },
+    { key: 'wydb_quiz_done',  subject: 'chinese', type: 'done'  },
+    { key: 'math_wrong',      subject: 'math',    type: 'wrong' },
+    { key: 'math_quiz_done',  subject: 'math',    type: 'done'  },
+    { key: 'eng_wrong',       subject: 'english', type: 'wrong' },
+    { key: 'eng_quiz_done',   subject: 'english', type: 'done'  },
+    // 兼容用户原注释里提到的通用旧 key
+    { key: 'wrongQuestions',  subject: 'math',    type: 'wrong' },
+    { key: 'mistakes',        subject: 'math',    type: 'wrong' },
+    { key: 'progress',        subject: 'math',    type: 'done'  },
+    { key: 'studyData',       subject: 'math',    type: 'raw'   }
+  ];
+  const SUBJECTS = ['chinese', 'math', 'english'];
+
+  const DEFAULT_STATE = {
+    version: 2,
+    subjects: {
+      chinese: { progress: 0, lastPracticeAt: null, wrong: [], done: {} },
+      math:    { progress: 0, lastPracticeAt: null, wrong: [], done: {} },
+      english: { progress: 0, lastPracticeAt: null, wrong: [], done: {} }
+    }
+  };
+
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function safeParse(s, d) { try { return JSON.parse(s) ?? d; } catch (e) { return d; } }
+  function now() { return Date.now(); }
+
+  function loadState() {
+    let raw = null;
+    try { raw = localStorage.getItem(DB_KEY); } catch (e) {}
+    if (raw) {
+      try {
+        const st = JSON.parse(raw);
+        if (st && st.version) return normalizeState(st);
+      } catch (e) { console.warn('数据损坏，使用默认值'); }
+    }
+    // 首次迁移：从旧 key 里捞数据，捞不到就用默认
+    const migrated = clone(DEFAULT_STATE);
+    OLD_KEYS.forEach(m => {
+      let v = null;
+      try { v = localStorage.getItem(m.key); } catch (e) {}
+      if (!v) return;
+      try {
+        const old = JSON.parse(v);
+        if (m.type === 'wrong') {
+          // 旧错题是「题号索引数组」或字符串ID数组
+          if (Array.isArray(old)) {
+            const s = getSubject(migrated, m.subject);
+            old.forEach((item, i) => {
+              const qid = (item && typeof item === 'object' && item.qid != null) ? item.qid
+                        : (item && typeof item === 'object' && item.id != null) ? item.id
+                        : item;
+              s.wrong.push(normalizeWrong({ qid, question: (item && item.question) || '', createdAt: now() - i }, s.wrong.length));
+            });
+          }
+        } else if (m.type === 'done') {
+          // 旧进度是 {题号:{ok,n}} 的对象
+          if (old && typeof old === 'object' && !Array.isArray(old)) {
+            const sub = getSubject(migrated, m.subject);
+            sub.done = old;
+            sub.progress = Object.values(old).filter(d => d && d.ok).length;
+          }
+        }
+        // type==='raw' 的 studyData 结构不确定，跳过以免污染
+      } catch (e) {}
+    });
+    saveState(migrated);
+    return migrated;
+  }
+
+  function normalizeState(st) {
+    SUBJECTS.forEach(s => {
+      if (!st.subjects[s]) st.subjects[s] = clone(DEFAULT_STATE.subjects[s]);
+      const obj = st.subjects[s];
+      if (!Array.isArray(obj.wrong)) obj.wrong = [];
+      if (!obj.done || typeof obj.done !== 'object') obj.done = {};
+      if (typeof obj.progress !== 'number') obj.progress = 0;
+    });
+    return st;
+  }
+
+  function saveState(state) {
+    try {
+      localStorage.setItem(DB_KEY, JSON.stringify(state));
+      try {
+        if (global && typeof global.dispatchEvent === 'function') {
+          global.dispatchEvent(new CustomEvent('platform:state'));
+        }
+      } catch (e2) {}
+      return true;
+    }
+    catch (e) { console.warn('保存失败', e); return false; }
+  }
+
+  function normalizeWrong(item, index) {
+    return {
+      id: item.id || `w_${Date.now()}_${index}`,
+      qid: item.qid != null ? item.qid : (item.wid != null ? item.wid : null), // 回查原题用
+      question: item.question || item.title || '未记录题目',
+      answer: item.answer || '',
+      userAnswer: item.userAnswer || '',
+      mastered: !!item.mastered,
+      reviewCount: item.reviewCount || 0,
+      lastReviewedAt: item.lastReviewedAt || null,
+      nextReviewAt: item.nextReviewAt || Date.now(),
+      rootCause: item.rootCause || null,
+      createdAt: item.createdAt || Date.now()
+    };
+  }
+
+  function getSubject(state, subject) {
+    return (state.subjects && state.subjects[subject]) || state.subjects.math;
+  }
+
+  // 新增/更新一条错题。按 qid 去重（未掌握的不重复加，但刷新作答信息）
+  function addWrong(subject, item) {
+    const state = loadState();
+    const s = getSubject(state, subject);
+    const incoming = normalizeWrong(item, s.wrong.length);
+    const exists = s.wrong.find(w => w.qid != null && String(w.qid) === String(incoming.qid));
+    if (exists) {
+      // 再次做错：保留掌握状态语义，刷新作答时间与用户答案
+      exists.userAnswer = incoming.userAnswer || exists.userAnswer;
+      exists.lastReviewedAt = now();
+      if (exists.mastered) { exists.mastered = false; exists.nextReviewAt = now(); }
+    } else {
+      s.wrong.unshift(incoming);
+    }
+    s.lastPracticeAt = now();
+    saveState(state);
+    return exists || incoming;
+  }
+
+  function findWrong(subject, qid) {
+    const state = loadState();
+    const s = getSubject(state, subject);
+    return s.wrong.find(w => String(w.qid) === String(qid)) || null;
+  }
+
+  // 标记已掌握：7 天后进入复习队列（艾宾浩斯）
+  function markMastered(subject, qid) {
+    const state = loadState();
+    const s = getSubject(state, subject);
+    const w = s.wrong.find(x => String(x.qid) === String(qid));
+    if (w) {
+      w.mastered = true;
+      w.lastReviewedAt = now();
+      w.reviewCount = (w.reviewCount || 0) + 1;
+      w.nextReviewAt = now() + 7 * 24 * 3600 * 1000;
+      saveState(state);
+    }
+    return w || null;
+  }
+
+  // 彻底移除一条错题（清空/纠错用）
+  function removeWrong(subject, qid) {
+    const state = loadState();
+    const s = getSubject(state, subject);
+    s.wrong = s.wrong.filter(x => String(x.qid) !== String(qid));
+    saveState(state);
+  }
+
+  // 清空某科全部错题
+  function clearWrong(subject) {
+    const state = loadState();
+    getSubject(state, subject).wrong = [];
+    saveState(state);
+  }
+
+  // 记录一次作答进度
+  function markDone(subject, qid, ok) {
+    const state = loadState();
+    const s = getSubject(state, subject);
+    const cur = s.done[qid];
+    if (!cur || !cur.ok) s.done[qid] = { ok: !!ok, n: (cur?.n || 0) + 1 };
+    else if (!ok) s.done[qid] = { ok: false, n: cur.n + 1 };
+    s.progress = Object.values(s.done).filter(d => d && d.ok).length;
+    s.lastPracticeAt = now();
+    saveState(state);
+  }
+
+  // 获取某科未掌握的错题 qid 列表（供错题本回查渲染）
+  function getActiveWrongIds(subject) {
+    const state = loadState();
+    return getSubject(state, subject).wrong.filter(w => !w.mastered).map(w => w.qid);
+  }
+
+  function getStats(subject) {
+    const state = loadState();
+    const s = getSubject(state, subject);
+    const pending = s.wrong.filter(w => !w.mastered && w.nextReviewAt <= Date.now()).length;
+    return {
+      pending,
+      total: s.wrong.length,
+      mastered: s.wrong.filter(w => w.mastered).length,
+      progress: s.progress || 0,
+      lastPracticeAt: s.lastPracticeAt
+    };
+  }
+
+  function getAllStats() {
+    const out = {};
+    SUBJECTS.forEach(s => out[s] = getStats(s));
+    return out;
+  }
+
+  function exportState() { return JSON.stringify(loadState(), null, 2); }
+
+  function importState(json) {
+    const data = typeof json === 'string' ? JSON.parse(json) : json;
+    if (!data.version) throw new Error('不是有效备份');
+    const st = normalizeState(data);
+    saveState(st);
+    return st;
+  }
+
+  global.PlatformStore = {
+    DB_KEY, OLD_KEYS, SUBJECTS,
+    loadState, saveState, normalizeState, normalizeWrong, getSubject,
+    addWrong, findWrong, markMastered, removeWrong, clearWrong, markDone,
+    getActiveWrongIds, getStats, getAllStats, exportState, importState
+  };
+
+  // 兼容浏览器控制台与旧代码直接调用（例：loadState()、getStats('math').pending）
+  global.loadState = loadState;
+  global.saveState = saveState;
+  global.getStats = getStats;
+  global.getAllStats = getAllStats;
+  global.getActiveWrongIds = getActiveWrongIds;
+  global.exportState = exportState;
+  global.importState = importState;
+})(window);
+
+</script>
+<script>
+/* ============ 数据 ============ */
+const UNITS=[
+  {id:'all',name:'全部'},
+  {id:'u1',name:'一·小数与加减'},
+  {id:'u2',name:'二·三角形'},
+  {id:'u3',name:'三·小数乘法'},
+  {id:'u4',name:'四·用字母表示数'},
+  {id:'u5',name:'五·多边形面积'},
+  {id:'u6',name:'六·位置与运动'},
+  {id:'u7',name:'七·倍数与因数'},
+  {id:'u8',name:'八·可能性'},
+];
+
+// 速记卡
+const CARDS=[
+// u1
+{u:'u1',q:'分母是10、100、1000…的分数，分别用什么小数表示？',a:'分别用一位小数、两位小数、三位小数……表示。'},
+{u:'u1',q:'小数部分的计数单位有哪些？相邻进率是多少？',a:'计数单位是1/10、1/100、1/1000…，也可写成0.1、0.01、0.001…；每相邻两个计数单位之间的进率是10。'},
+{u:'u1',q:'小数的基本性质是什么？☆',a:'小数的末尾添上"0"或去掉"0"，小数的大小不变。'},
+{u:'u1',q:'怎样比较两个小数的大小？☆',a:'先比整数部分，整数部分大的那个数就大；整数部分相同看十分位，十分位上数字大的就大；十分位相同看百分位，百分位上数字大的就大……依次比下去。'},
+{u:'u1',q:'小数加减法的计算方法？☆',a:'①小数点对齐（相同数位对齐）；②按整数加减法计算；③在得数相应位置点上小数点，末尾有0的可去掉。'},
+{u:'u1',q:'小数加减混合运算的顺序？☆',a:'与整数相同：没有括号的从左到右依次计算；有括号的先算括号里面的，再算括号外面的。'},
+{u:'u1',q:'单名数之间怎样改写？',a:'根据单位间的进率，先把低级单位前面的数写成分母是10、100、1000…的分数，再改写成小数，最后加上要改写的高级单位名称。'},
+{u:'u1',q:'复名数怎样改写成单名数？',a:'把复名数中与单名数相同的高级单位的数写在整数部分，再把低级单位的数改写成高级单位的小数，写在小数部分。'},
+{u:'u1',q:'遇到不能整除的除法怎么办？',a:'余数是几就看作几十个0.1继续分；仍有余数就看作几十个0.01继续分……最后把分得的结果合起来。'},
+// u2
+{u:'u2',q:'三角形内角和是多少？与什么有关吗？',a:'三角形内角和等于180°，与三角形的形状、大小无关。'},
+{u:'u2',q:'三角形三边有什么关系？',a:'三角形任意两边之和大于第三边（两边之差<第三边<两边之和）。判断时只要较短两条线段长度之和大于第三条即可围成。'},
+{u:'u2',q:'四边形内角和是多少？',a:'四边形内角和等于360°。'},
+{u:'u2',q:'多边形内角和公式是什么？',a:'多边形的内角和=(边数-2)×180°。如五边形=(5-2)×180°=540°。'},
+{u:'u2',q:'三角形、平行四边形、梯形各有几条高？',a:'三角形有3条高；平行四边形和梯形都有无数条高。对应的底和高相互垂直，高用虚线画并标直角符号。'},
+{u:'u2',q:'哪些图形能密铺？圆能吗？',a:'三角形、长方形、正方形、梯形等能密铺；圆等图形不能密铺。'},
+// u3
+{u:'u3',q:'小数乘整数的意义是什么？',a:'与整数乘法意义相同，都是求几个相同加数的和的简便计算。'},
+{u:'u3',q:'积的小数位数与乘数的小数位数有什么关系？☆',a:'积的小数位数等于乘数的小数位数之和。'},
+{u:'u3',q:'小数乘法的计算方法？☆',a:'先按整数乘法算出整数积，再看两个乘数共有几位小数，就从积的末位向左数出几位点上小数点；位数不够时前面添0补位；末尾有0的先点小数点再去掉0。'},
+{u:'u3',q:'积与乘数（0除外）的大小关系？',a:'乘数>1，积>另一个乘数；乘数<1，积<另一个乘数；乘数=1，积=另一个乘数。'},
+{u:'u3',q:'两个乘数分别扩大m倍和n倍，积会怎样？',a:'积扩大到原来的(m×n)倍（m、n≠0）。'},
+{u:'u3',q:'小数加减乘混合运算的顺序和运算律？',a:'运算顺序与整数相同；整数乘法的运算律对小数乘法同样适用。'},
+{u:'u3',q:'用估算判断购物钱"够不够"？',a:'判断"够"用估大法（往大了估还够就一定够）；判断"不够"用估小法。'},
+// u4
+{u:'u4',q:'用字母可以表示什么？',a:'用字母可以表示数或数量关系。'},
+{u:'u4',q:'五条运算律用字母怎么表示？☆',a:'加法交换律a+b=b+a；加法结合律(a+b)+c=a+(b+c)；乘法交换律a×b=b×a；乘法结合律(a×b)×c=a×(b×c)；乘法分配律(a+b)×c=a×c+b×c。'},
+{u:'u4',q:'正方形、长方形的面积和周长公式？☆',a:'正方形面积S=a²、周长C=4a；长方形面积S=ab、周长C=2(a+b)。'},
+{u:'u4',q:'含有字母的式子怎样简写？',a:'字母与字母相乘，乘号可记作"·"或省略；字母与数字相乘省略乘号时，数字一般写在字母前面。'},
+{u:'u4',q:'等式的性质（一）？☆',a:'等式两边都加上（或减去）同一个数，等式仍然成立。'},
+{u:'u4',q:'等式的性质（二）？☆',a:'等式两边都乘同一个数，或除以同一个不为0的数，等式仍然成立。'},
+{u:'u4',q:'怎样用字母表示规律？☆',a:'仔细观察图形，根据发现的数量关系推出规律，再用含有字母的式子表示出来。'},
+// u5
+{u:'u5',q:'平行四边形面积公式？☆',a:'平行四边形面积=底×高，S=ah；由此a=S÷h，h=S÷a。'},
+{u:'u5',q:'三角形面积公式？☆',a:'三角形面积=底×高÷2，S=ah÷2；由此a=2S÷h，h=2S÷a。'},
+{u:'u5',q:'梯形面积公式？☆',a:'梯形面积=(上底+下底)×高÷2，S=(a+b)h÷2；由此h=2S÷(a+b)。'},
+{u:'u5',q:'等底等高的平行四边形、三角形面积关系？',a:'等底等高的平行四边形面积相等，等底等高的三角形面积相等。'},
+{u:'u5',q:'公顷、平方千米与平方米的换算？☆',a:'1公顷=10000平方米；1平方千米=1000000平方米；1平方千米=100公顷。'},
+{u:'u5',q:'怎样计算组合图形的面积？☆',a:'根据已知条件把组合图形分割、添补，转化成简单的规则图形，先分别算出规则图形面积，再求组合图形面积。'},
+{u:'u5',q:'估计不规则图形面积有哪两种方法？☆',a:'①数方格法：大于半格记为1格，不够半格记为0，再相加；②近似图形法：把原图形近似看成规则图形，用面积公式估计。'},
+{u:'u5',q:'比较图形面积有哪些方法？',a:'数方格法、重叠法、拼组法、割补法等。'},
+{u:'u5',q:'解决鸡兔同笼问题有哪些方法？',a:'①逐一列表法；②估计可能范围再调整列举；③取中列表法（各取一半开始，缩小范围）。'},
+// u6
+{u:'u6',q:'用数对表示位置的顺序？',a:'先表示第几列，再表示第几行，即（列数，行数）。'},
+{u:'u6',q:'数对中两个数各表示什么？',a:'第1个数表示物体所在纵线的序号即列数，第2个数表示横线的序号即行数。'},
+{u:'u6',q:'数对相同数字表示点的位置规律？☆',a:'第1个数相同，点在同一列；第2个数相同，点在同一行。'},
+{u:'u6',q:'平移时数对怎样变化？☆',a:'水平方向平移，数对第2个数（行数）不变；竖直方向平移，第1个数（列数）不变。向右(左)平移列数加(减)格数；向上(下)平移行数加(减)格数。'},
+{u:'u6',q:'图形放大缩小时数对怎样变？☆',a:'放大到原来n倍或缩小为1/n时，各数对的行数与列数都相应扩大到n倍或缩小为1/n。'},
+// u7
+{u:'u7',q:'倍数与因数的关系？',a:'在a×b=c（a、b都是不为0的自然数）中，c是a和b的倍数，a和b是c的因数。因数和倍数相互依存，不能单独存在。'},
+{u:'u7',q:'找倍数或因数的方法？',a:'用乘法算式找；用除法算式找。'},
+{u:'u7',q:'一个数因数、倍数的个数有什么特点？',a:'因数个数有限，最小是1，最大是它本身；倍数个数无限，最小是它本身，没有最大的倍数。'},
+{u:'u7',q:'2、5、3的倍数特征？',a:'5的倍数：个位是0或5；2的倍数：个位是0、2、4、6、8；3的倍数：各数位数字之和是3的倍数。'},
+{u:'u7',q:'奇数偶数怎么分？',a:'是2的倍数的数叫偶数，不是2的倍数的数叫奇数。'},
+{u:'u7',q:'质数、合数怎么判断？☆',a:'只有1和它本身两个因数的是质数；除1和它本身外还有别的因数的是合数。看因数个数：2个是质数，3个及以上是合数。注意1既不是质数也不是合数；最小质数是2，最小合数是4。'},
+{u:'u7',q:'最大公因数、最小公倍数怎么求？☆',a:'最大公因数：几个数共有的因数中最大的，用列举法或筛法求；最小公倍数：几个数共有的倍数中最小的，用列举法求。'},
+// u8
+{u:'u8',q:'事件怎样分类？',a:'确定事件：必然事件可能性为1，不可能事件可能性为0；不确定事件（随机事件）可能性在0~1之间。'},
+{u:'u8',q:'可能性大小与什么有关？',a:'与个体数量多少有关，个体在总数中所占数量越多，出现的可能性越大；反之越小。可根据可能性大小反推物体数量多少。'},
+{u:'u8',q:'怎样提高可能性预测的准确性？',a:'试验时尽量多做几次，或汇总多人实验结果。'},
+{u:'u8',q:'怎样判断游戏是否公平？',a:'先找出事件发生的所有可能，再看代表双方的事件可能性是否相等；相等则公平，不相等则不公平。'},
+{u:'u8',q:'"多少落叶能铺满"中平均面积怎么算？',a:'把树叶分大、中、小三类，每类选一片算面积，平均面积=(大树叶面积+中树叶面积+小树叶面积)÷3。'},
+{u:'u8',q:'数方格法算树叶面积？',a:'把树叶描在边长1cm的方格纸上，数出整格数和半格数，面积=半格数÷2+整格数。'},
+// —— 必背公式汇总新增 ——
+{u:'u1',q:'小数由哪几部分组成？',a:'整数部分、小数点和小数部分三部分。'},
+{u:'u1',q:'小数点右边各数位的计数单位是什么？',a:'小数点右边依次是十分位、百分位、千分位……对应的计数单位是0.1、0.01、0.001……'},
+{u:'u1',q:'1.11中三个"1"分别表示什么？',a:'从左到右分别表示1个一（1）、1个0.1、1个0.01——同样数字在不同数位上意义不同。'},
+{u:'u1',q:'小数部分有最小的计数单位吗？整数部分有最大的吗？',a:'小数部分没有最小的计数单位，整数部分没有最大的计数单位。'},
+{u:'u1',q:'低级单位换算成高级单位的方法？',a:'利用进率写成分母是10、100、1000…的分数，再转化成小数。如36厘米=36/100米=0.36米。'},
+{u:'u2',q:'怎样验证三角形内角和是180°？',a:'把三角形的三个角撕（剪）下来拼在一起，可以拼成一个平角（180°）。'},
+{u:'u2',q:'什么叫密铺？哪些图形能密铺？',a:'用同一种图形无空隙、不重叠地铺满平面叫密铺。三角形、长方形、平行四边形、梯形、正六边形等能密铺；圆、正五边形等不能。'},
+{u:'u3',q:'小数乘小数应先怎样算？',a:'先按整数乘法算出积，再看两个乘数一共有几位小数，就从积的右边起数出几位点上小数点；位数不够在前面补0。'},
+{u:'u3',q:'小数混合运算的顺序？',a:'与整数相同：先乘除后加减，有括号先算括号；乘法交换律、结合律、分配律同样适用。'},
+{u:'u4',q:'路程、总价的字母公式？',a:'路程=速度×时间，写作s=vt；总价=单价×数量，写作c=ab。'},
+{u:'u4',q:'用a表示青蛙只数，腿数和眼睛数怎么表示？',a:'腿数4a，眼睛数2a。用字母可以表示数、数量关系、计算公式和规律。'},
+{u:'u5',q:'平行四边形面积公式是怎样推导的？',a:'通过割补、平移把平行四边形转化为长方形推导，底和高必须对应（互相垂直）。'},
+{u:'u6',q:'平移的定义和画法？',a:'平移只改变位置，不改变形状和大小。方向有上下左右，距离看对应点移动的格数（不能数图形间空格）。画法：找关键点→移关键点→连接成图。'},
+{u:'u7',q:'找因数和找倍数的方法有什么不同？',a:'找因数要一对一对地找；找倍数用这个数分别乘1、2、3……因数和倍数相互依存，必须说清"谁是谁的"。'},
+{u:'u7',q:'既是2又是5的倍数的数个位有什么特点？',a:'个位上一定是0。另外，2是唯一的偶质数。'},
+{u:'u8',q:'事件发生的可能性可以用哪些词描述？',a:'用"一定""可能""不可能"等词语描述。'},
+];
+
+// 闯关题：choice=选择题(o选项,a正确索引)；fill=填空(a为可接受的答案数组)
+const QUIZ=[
+// u1
+{u:'u1',q:'分母是100的分数，可以用几位小数表示？',o:['一位小数','两位小数','三位小数','四位小数'],a:1,e:'分母是10、100、1000…分别对应一位、两位、三位小数。'},
+{u:'u1',q:'小数部分每相邻两个计数单位之间的进率是？',o:['2','5','10','100'],a:2,e:'小数计数单位0.1、0.01、0.001…，相邻进率是10。'},
+{u:'u1',q:'小数的末尾添上"0"或去掉"0"，小数的大小怎样？',o:['变大','变小','不变','不确定'],a:2,e:'这是小数的基本性质：大小不变。'},
+{u:'u1',q:'比较3.5和3.45，正确说法是？',o:['3.5更大','3.45更大','一样大','无法比较'],a:0,e:'整数部分相同看十分位：5>4，所以3.5>3.45。'},
+{u:'u1',q:'小数加减法列竖式时，要把什么对齐？',o:['末尾对齐','小数点对齐','首位对齐','随意'],a:1,e:'小数点对齐，也就是把相同数位对齐。'},
+{u:'u1',q:'计算：0.7 + 0.35 = ?',type:'fill',a:['1.05'],e:'小数点对齐相加：0.70+0.35=1.05。'},
+{u:'u1',q:'小数加减混合运算中有括号时，应先算？',o:['从左到右','括号里面的','括号外面的','加减随意'],a:1,e:'有括号的先算括号里面的，再算括号外面的。'},
+// u2
+{u:'u2',q:'三角形的内角和是多少度？',o:['90°','180°','270°','360°'],a:1,e:'三角形内角和等于180°，与形状、大小无关。'},
+{u:'u2',q:'一个三角形两个角分别是50°和60°，第三个角是？',type:'fill',a:['70','70°'],e:'180°-50°-60°=70°。'},
+{u:'u2',q:'三角形任意两边之和与第三边的关系是？',o:['大于第三边','小于第三边','等于第三边','不确定'],a:0,e:'任意两边之和大于第三边；两边之差小于第三边。'},
+{u:'u2',q:'下列哪组线段能围成三角形？',o:['2、3、5','3、4、5','1、2、4','1、1、3'],a:1,e:'只需较短两边之和大于最长边：3+4=7>5，能围成。2+3=5不大于5，不行。'},
+{u:'u2',q:'四边形的内角和是多少度？',o:['180°','360°','540°','720°'],a:1,e:'四边形内角和等于360°。'},
+{u:'u2',q:'五边形的内角和是多少度？',o:['360°','450°','540°','720°'],a:2,e:'多边形内角和=(边数-2)×180°=(5-2)×180°=540°。'},
+{u:'u2',q:'三角形有几条高？',o:['1条','2条','3条','无数条'],a:2,e:'三角形有3条高；平行四边形和梯形有无数条高。'},
+{u:'u2',q:'下列图形中不能密铺的是？',o:['三角形','正方形','梯形','圆'],a:3,e:'三角形、长方形、正方形、梯形等能密铺；圆不能密铺。'},
+// u3
+{u:'u3',q:'小数乘整数的意义与什么相同？',o:['整数加法','整数乘法','小数除法','减法'],a:1,e:'与整数乘法意义相同，都是求几个相同加数和的简便计算。'},
+{u:'u3',q:'0.8×3的积是？',type:'fill',a:['2.4'],e:'先算8×3=24，一位小数，点上小数点得2.4。'},
+{u:'u3',q:'积的小数位数等于？',o:['乘数小数位数之和','乘数小数位数之差','较大的小数位数','较小的小数位数'],a:0,e:'积的小数位数等于乘数的小数位数之和。'},
+{u:'u3',q:'一个乘数大于1时，积与另一个不为零的乘数相比？',o:['积更大','积更小','相等','不确定'],a:0,e:'乘数>1积变大，<1积变小，=1积相等。'},
+{u:'u3',q:'一个乘数扩大10倍，另一个扩大100倍，积扩大？',o:['10倍','100倍','110倍','1000倍'],a:3,e:'积扩大到原来的m×n倍=10×100=1000倍。'},
+{u:'u3',q:'判断购物钱"够不够"时，判断"够"用？',o:['估大法','估小法','精确计算','随便估'],a:0,e:'判断够用估大法（往大估还够就一定够）；判断不够用估小法。'},
+// u4
+{u:'u4',q:'加法交换律用字母表示是？',o:['a+b=b+a','(a+b)+c=a+(b+c)','a×b=b×a','a+b+c'],a:0,e:'加法交换律：a+b=b+a。'},
+{u:'u4',q:'乘法分配律用字母表示是？',o:['a×b=b×a','(a×b)×c=a×(b×c)','(a+b)×c=a×c+b×c','a+b=b+a'],a:2,e:'乘法分配律：(a+b)×c=a×c+b×c。'},
+{u:'u4',q:'正方形的周长公式是？',o:['C=4a','C=2(a+b)','S=a²','S=ab'],a:0,e:'正方形周长C=4a，面积S=a²。'},
+{u:'u4',q:'长方形的面积公式是？',o:['S=a²','S=ab','C=4a','C=2(a+b)'],a:1,e:'长方形面积S=ab，周长C=2(a+b)。'},
+{u:'u4',q:'字母与数字相乘省略乘号时，数字一般写在字母的？',o:['前面','后面','中间','都可以'],a:0,e:'数字一般写在字母前面，如a×3写作3a。'},
+{u:'u4',q:'等式两边都除以同一个数，等式仍成立，这个数必须？',o:['不为0','是整数','是自然数','大于1'],a:0,e:'除以同一个不为0的数，等式才成立。'},
+// u5
+{u:'u5',q:'平行四边形的面积公式是？',o:['S=ah','S=ah÷2','S=(a+b)h÷2','S=ab'],a:0,e:'平行四边形面积S=ah（底×高）。'},
+{u:'u5',q:'三角形的面积公式是？',o:['S=ah','S=ah÷2','S=(a+b)h÷2','S=2ah'],a:1,e:'三角形面积S=ah÷2（底×高÷2）。'},
+{u:'u5',q:'梯形的面积公式是？',o:['S=ah','S=ah÷2','S=(a+b)h÷2','S=(a+b)h'],a:2,e:'梯形面积S=(a+b)h÷2。'},
+{u:'u5',q:'一个平行四边形底8cm、高5cm，面积是？',type:'fill',a:['40','40cm²','40平方厘米'],e:'S=ah=8×5=40（平方厘米）。'},
+{u:'u5',q:'一个三角形底6cm、高4cm，面积是？',type:'fill',a:['12','12cm²','12平方厘米'],e:'S=ah÷2=6×4÷2=12（平方厘米）。'},
+{u:'u5',q:'1公顷等于多少平方米？',o:['1000','10000','100000','1000000'],a:1,e:'1公顷=10000平方米。'},
+{u:'u5',q:'等底等高的两个三角形，面积怎样？',o:['相等','不等','一大一小','无法确定'],a:0,e:'等底等高的三角形面积相等，平行四边形也是。'},
+{u:'u5',q:'估计不规则图形面积时，大于半格的记为？',o:['0格','半格','1格','2格'],a:2,e:'数方格法：大于半格记为1格，不够半格记为0。'},
+// u6
+{u:'u6',q:'用数对表示位置时，正确的顺序是？',o:['先行后列','先列后行','随意','从右往左'],a:1,e:'先表示第几列，再表示第几行，即（列数，行数）。'},
+{u:'u6',q:'数对(3,5)中，数字5表示？',o:['第3列','第5列','第3行','第5行'],a:3,e:'第1个数是列数，第2个数是行数，所以5表示第5行。'},
+{u:'u6',q:'两个点的数对第1个数相同，说明它们？',o:['在同一行','在同一列','重合','无关'],a:1,e:'第1个数是列数，相同则在同一列。'},
+{u:'u6',q:'物体沿水平方向平移时，数对中哪个数不变？',o:['第1个数','第2个数','都变','都不变'],a:1,e:'水平平移行数（第2个数）不变；竖直平移列数（第1个数）不变。'},
+{u:'u6',q:'图形向右平移3格，数对怎样变？',o:['行数加3','行数减3','列数加3','列数减3'],a:2,e:'向右平移行数不变，列数加上平移的格数。'},
+// u7
+{u:'u7',q:'在a×b=c中，a和b是c的？',o:['倍数','因数','商','积'],a:1,e:'c是a和b的倍数，a和b是c的因数，二者相互依存。'},
+{u:'u7',q:'一个数最小的因数和最大的因数分别是？',o:['0和它本身','1和它本身','1和100','没有'],a:1,e:'因数个数有限，最小是1，最大是它本身。'},
+{u:'u7',q:'5的倍数特征是？',o:['个位是偶数','个位是0或5','各数位和是5的倍数','个位是5'],a:1,e:'个位是0或5的数是5的倍数。'},
+{u:'u7',q:'下列各数中，是3的倍数的是？',o:['124','125','126','127'],a:2,e:'1+2+6=9是3的倍数，所以126是3的倍数。'},
+{u:'u7',q:'下面说法正确的是？',o:['1是质数','最小的质数是2','最小的合数是2','1是合数'],a:1,e:'1既不是质数也不是合数；最小质数是2，最小合数是4。'},
+{u:'u7',q:'只有1和它本身两个因数的数叫？',o:['质数','合数','偶数','奇数'],a:0,e:'只有1和它本身两个因数的是质数。'},
+{u:'u7',q:'几个数共有的因数中最大的叫？',o:['最小公倍数','最大公因数','公倍数','公因数'],a:1,e:'几个数共有的因数叫公因数，其中最大的叫最大公因数。'},
+// u8
+{u:'u8',q:'必然事件的可能性是？',o:['0','0.5','1','不确定'],a:2,e:'一定发生的必然事件可能性为1；不可能事件为0。'},
+{u:'u8',q:'不确定事件（随机事件）的可能性在？',o:['等于0','等于1','0~1之间','大于1'],a:2,e:'随机事件可能发生，可能性在0~1之间。'},
+{u:'u8',q:'个体在总数中所占数量越多，出现的可能性？',o:['越大','越小','不变','为0'],a:0,e:'数量越多可能性越大，反之越小。'},
+{u:'u8',q:'判断游戏是否公平，关键看双方可能性是否？',o:['相等','不相等','为1','为0'],a:0,e:'双方可能性相等则公平，不相等则不公平。'},
+// —— 必背公式汇总新增题 ——
+{u:'u1',q:'5米8厘米等于多少米？',o:['5.8米','5.08米','5.008米','58米'],a:1,e:'8厘米=8/100米=0.08米，所以5米8厘米=5.08米，不能写成5.8米。'},
+{u:'u1',q:'小数点右边第二位是什么数位？',o:['十分位','百分位','千分位','个位'],a:1,e:'小数点右边依次是十分位、百分位、千分位，第二位是百分位。'},
+{u:'u1',q:'计算：0.3 × 0.2 = ?',type:'fill',a:['0.06'],e:'两个乘数各1位小数，共2位，3×2=6，从右数2位点小数点得0.06。'},
+{u:'u2',q:'从三角形一个顶点向对边画垂线，顶点与垂足之间的线段叫什么？',o:['高','底','中线','边'],a:0,e:'顶点到对边的垂线段叫三角形的高，这条对边叫底；三角形有3条高。'},
+{u:'u2',q:'下列哪种正多边形能单独密铺？',o:['正五边形','正六边形','正八边形','圆'],a:1,e:'正六边形能密铺；正五边形、正八边形、圆等不能密铺。'},
+{u:'u4',q:'路程=速度×时间，用字母表示为？',o:['s=vt','c=ab','s=ah','S=a²'],a:0,e:'路程s=速度v×时间t，即s=vt；c=ab是总价=单价×数量。'},
+{u:'u5',q:'一个梯形上底3、下底5、高4，面积是？',type:'fill',a:['16','16cm²','16平方厘米'],e:'S=(a+b)h÷2=(3+5)×4÷2=16。'},
+{u:'u6',q:'正方形有几条对称轴？',o:['1条','2条','4条','无数条'],a:2,e:'长方形2条、正方形4条、等腰三角形1条、圆无数条对称轴。'},
+{u:'u7',q:'既是2的倍数又是5的倍数的数，个位上一定是？',o:['2','5','0','8'],a:2,e:'既是2又是5的倍数，个位一定是0。'},
+{u:'u7',q:'下面哪个数是质数？',o:['1','2','4','9'],a:1,e:'2是质数，也是唯一的偶质数；1既不是质数也不是合数。'},
+];
+
+// 公式大全
+const FORMULAS=[
+{u:'u1',title:'小数的意义与数位',rows:[
+  ['小数的组成','整数部分 + 小数点 + 小数部分'],
+  ['分数与小数','分母10、100、1000…→一位、两位、三位小数'],
+  ['计数单位','0.1、0.01、0.001…（即1/10、1/100、1/1000…）'],
+  ['数位顺序','小数点右边依次是：十分位、百分位、千分位…'],
+  ['相邻进率','10（10个0.001=0.01，10个0.01=0.1，10个0.1=1）'],
+  ['基本性质','末尾添0或去0，大小不变'],
+  ['数位意义','同一数字在不同数位意义不同，如1.11中三个"1"分别表示1个一、1个0.1、1个0.01'],
+]},
+{u:'u1',title:'单位换算（必考）',rows:[
+  ['低级→高级','除以进率，写成分母是10、100、1000…的分数再化成小数'],
+  ['长度','1米=10分米=100厘米=1000毫米；1千米=1000米'],
+  ['质量','1吨=1000千克；1千克=1000克'],
+  ['面积','1平方米=100平方分米=10000平方厘米'],
+  ['典型例题','36厘米=36/100米=0.36米；500克=500/1000千克=0.5千克'],
+  ['位数不够补0','8克=0.008千克；5米8厘米=5.08米（不能写成5.8米）'],
+]},
+{u:'u1',title:'小数加减法与比较',rows:[
+  ['大小比较','先比整数部分；相同则从十分位起逐位比；末尾可补0对齐'],
+  ['加减法则','小数点对齐（相同数位对齐），从低位算起，按整数加减法算，最后点上小数点'],
+  ['补0','位数不够时在末尾补0'],
+  ['运算律','加法交换律、结合律同样适用，可用于简便计算'],
+]},
+{u:'u2',title:'三角形与多边形',rows:[
+  ['三角形内角和','180°（验证：撕下三个角拼成平角）'],
+  ['求第三角','180° − 另外两个角的和'],
+  ['三边关系','任意两边之和>第三边；任意两边之差<第三边'],
+  ['判断能否围成','较短两边之和>最长边即可围成'],
+  ['四边形内角和','360°'],
+  ['五边形内角和','540°'],
+  ['多边形内角和','(边数−2)×180°'],
+]},
+{u:'u2',title:'密铺（综合实践）',rows:[
+  ['密铺定义','同一种图形无空隙、不重叠地铺满平面'],
+  ['能密铺','三角形、长方形、平行四边形、梯形、正六边形等'],
+  ['不能密铺','圆、正五边形等'],
+]},
+{u:'u3',title:'小数乘法规律',rows:[
+  ['小数乘整数','把小数看成整数相乘，再根据小数位数确定积的小数点位置'],
+  ['小数乘小数','先按整数乘法算出积，再从积的右边数出几位点上小数点'],
+  ['积的小数位数','等于两个乘数的小数位数之和（如0.3×0.2=0.06）'],
+  ['位数不够','在积的前面补0'],
+  ['乘数扩大','积扩大到原来的(m×n)倍'],
+  ['乘数>1','积>另一个乘数；乘数<1，积<另一个乘数；乘数=1，积=另一个乘数'],
+]},
+{u:'u3',title:'估算与混合运算',rows:[
+  ['购物够不够','判断"够"用估大法；判断"不够"用估小法'],
+  ['混合运算顺序','与整数相同：先乘除后加减，有括号先算括号'],
+  ['运算律','乘法交换律、结合律、分配律对小数乘法同样适用'],
+]},
+{u:'u4',title:'用字母表示数',rows:[
+  ['可表示','数、数量关系、计算公式和规律'],
+  ['路程公式','s=vt（路程=速度×时间）'],
+  ['总价公式','c=ab（总价=单价×数量）'],
+  ['表示规律','a只青蛙：腿数4a，眼睛数2a'],
+  ['简写','数字×字母省略乘号时，数字写在字母前，如a×3=3a'],
+]},
+{u:'u4',title:'运算律与等式性质',rows:[
+  ['加法交换律','a+b=b+a'],
+  ['加法结合律','(a+b)+c=a+(b+c)'],
+  ['乘法交换律','a×b=b×a'],
+  ['乘法结合律','(a×b)×c=a×(b×c)'],
+  ['乘法分配律','(a+b)×c=a×c+b×c'],
+  ['正方形','面积S=a²，周长C=4a'],
+  ['长方形','面积S=ab，周长C=2(a+b)'],
+  ['等式性质（一）','两边同加减同一个数，等式成立'],
+  ['等式性质（二）','两边同乘或同除以不为0的数，等式成立'],
+]},
+{u:'u5',title:'多边形面积公式（核心）',rows:[
+  ['平行四边形','S=ah　　a=S÷h，h=S÷a（割补平移成长方形推导）'],
+  ['三角形','S=ah÷2　　a=2S÷h，h=2S÷a（两个完全相同的三角形拼成平行四边形）'],
+  ['梯形','S=(a+b)h÷2　　h=2S÷(a+b)（两个完全相同的梯形拼成平行四边形）'],
+  ['底和高','必须对应（互相垂直）'],
+  ['等底等高','平行四边形面积相等；三角形面积相等'],
+]},
+{u:'u5',title:'组合图形与面积单位',rows:[
+  ['分割法','分成几个简单图形，分别求面积再相加'],
+  ['添补法','补成大规则图形，减去补上的部分'],
+  ['1公顷','10000平方米（约边长100米的正方形场地）'],
+  ['1平方千米','1000000平方米=100公顷'],
+  ['不规则图形','数方格法：先数整格，不满一格按半格估算或拼成整格'],
+  ['鸡兔同笼','列表法（逐一列表→估计范围→取中列表）、假设法、画图法'],
+]},
+{u:'u6',title:'数对与图形运动',rows:[
+  ['数对表示','（列数，行数），列在前、行在后，如(3,5)表示第3列第5行'],
+  ['第1个数相同','在同一列；第2个数相同，在同一行'],
+  ['向右(左)平移','行数不变，列数加(减)格数'],
+  ['向上(下)平移','列数不变，行数加(减)格数'],
+  ['放大n倍/缩小1/n','行列数都扩大n倍/缩小为1/n'],
+  ['平移特点','只改变位置，不改变形状和大小；距离看对应点移动的格数'],
+  ['画平移图形','找关键点→移关键点→连接成图'],
+]},
+{u:'u6',title:'轴对称图形',rows:[
+  ['定义','对折后能完全重合，折痕所在直线是对称轴'],
+  ['长方形','2条对称轴'],
+  ['正方形','4条对称轴'],
+  ['等腰三角形','1条对称轴'],
+  ['圆','无数条对称轴'],
+  ['补画另一半','找关键点→找对称点→依次连接'],
+]},
+{u:'u7',title:'倍数与因数',rows:[
+  ['因数与倍数','a×b=c（非零自然数）→a、b是c的因数，c是a、b的倍数'],
+  ['相互依存','必须说清"谁是谁的因数/倍数"，不能单独存在'],
+  ['找因数','一对一对地找；最小1，最大是它本身'],
+  ['找倍数','用这个数分别乘1、2、3…；最小是它本身，无最大'],
+  ['2的倍数','个位是0、2、4、6、8'],
+  ['5的倍数','个位是0或5'],
+  ['3的倍数','各数位数字之和是3的倍数'],
+  ['既是2又是5的倍数','个位一定是0'],
+]},
+{u:'u7',title:'质数合数与公因数公倍数',rows:[
+  ['质数（素数）','只有1和本身两个因数，如2、3、5、7、11…'],
+  ['合数','除1和本身外还有别的因数，如4、6、8、9…'],
+  ['注意','1既非质数也非合数；2是唯一的偶质数'],
+  ['公因数','几个数公有的因数，最大的叫最大公因数（较小）'],
+  ['公倍数','几个数公有的倍数，最小的叫最小公倍数（较大）'],
+  ['方向相反','公因数"共有"且较小，公倍数"共有"且较大'],
+]},
+{u:'u8',title:'可能性',rows:[
+  ['确定事件','一定发生或一定不发生；如"太阳从东方升起"'],
+  ['不确定事件','可能发生也可能不发生；如"明天会下雨"'],
+  ['描述词','一定、可能、不可能'],
+  ['可能性大小','数量多可能性大，数量少可能性小'],
+  ['公平游戏','双方获胜的可能性相等，游戏才公平'],
+]},
+];
+
+// 口诀
+const TIPS=[
+{u:'u1',t:'小数性质口诀',c:'小数末尾添0去0，大小一点都不变。\n比较大小先看整数，再比十分、百分位。'},
+{u:'u1',t:'小数加减法三步',c:'一对齐（小数点），二计算（按整数），三点点（点上小数点，末尾0去掉）。'},
+{u:'u2',t:'三角形内角和与应用',c:'三角形内角和180°，四边形360°。\n多边形（边数-2）×180°。\n知二求一：180°-两角=第三角。'},
+{u:'u2',t:'三边关系口诀',c:'两边之和大于第三边，两边之差小于第三边。\n判断能否围成：较短两边之和 > 最长边即可。'},
+{u:'u3',t:'小数乘法要点',c:'先当整数来相乘，再数小数共几位；\n从积末位往左数，点上小数点别忘记；\n位数不够前补0，末尾有0去掉齐。'},
+{u:'u3',t:'积与乘数比大小',c:'乘数大于1积变大，小于1积变小，等于1积相等。\n判断够用估大法，判断不够用估小法。'},
+{u:'u4',t:'乘法分配律',c:'（a+b）×c = a×c + b×c，括号里的每一项都要乘。'},
+{u:'u5',t:'面积公式一家亲（重点！）',c:'平行四边形：S=ah（底×高）\n三角形：S=ah÷2（别忘÷2）\n梯形：S=(a+b)h÷2（上底加下底，乘高再÷2）\n记忆：三角形、梯形都要"÷2"，平行四边形不用。'},
+{u:'u5',t:'单位换算',c:'1公顷=10000平方米，1平方千米=100公顷=1000000平方米。\n大化小乘进率，小化大除以进率。'},
+{u:'u5',t:'鸡兔同笼三法',c:'逐一列表 → 估计范围 → 取中列表（各取一半，缩小范围）。'},
+{u:'u6',t:'数对与平移口诀',c:'数对先列后行（列，行）。\n第1个数同在同一列，第2个数同在同一行。\n左右平移行数不变，上下平移列数不变。\n右加左减列，上加下减行。'},
+{u:'u7',t:'倍数特征口诀',c:'2的倍数看个位：0、2、4、6、8；\n5的倍数看个位：0或5；\n3的倍数看数字和：能被3整除。'},
+{u:'u7',t:'质数合数记心间',c:'只有1和本身两因数——质数；还有别的因数——合数。\n1特殊：既不是质数也不是合数。\n最小质数是2，最小合数是4。'},
+{u:'u1',t:'数位顺序口诀',c:'小数点右边：十分位、百分位、千分位…\n对应计数单位：0.1、0.01、0.001…\n10个0.001=0.01，10个0.01=0.1，10个0.1=1，进率都是10。'},
+{u:'u1',t:'单位换算不出错',c:'低级换高级除以进率，写成分数再化小数。\n36厘米=36/100米=0.36米，500克=500/1000千克=0.5千克。\n位数不够要补0：5米8厘米=5.08米（不是5.8米！）。'},
+{u:'u2',t:'密铺判断',c:'能密铺：三角形、长方形、平行四边形、梯形、正六边形。\n不能密铺：圆、正五边形。\n关键：无空隙、不重叠地铺满平面。'},
+{u:'u3',t:'小数乘法算积口诀',c:'先按整数算出积，数清两乘数共几位小数；\n从积的右边数出几位，点上小数点；\n位数不够前面补0。例：0.3×0.2=0.06。'},
+{u:'u4',t:'字母表示数量关系',c:'路程=速度×时间 → s=vt\n总价=单价×数量 → c=ab\na只青蛙：腿4a条，眼睛2a只。'},
+{u:'u6',t:'轴对称对称轴条数',c:'长方形2条、正方形4条、等腰三角形1条、圆无数条。\n补另一半：找关键点→找对称点→依次连接。'},
+{u:'u7',t:'倍数特征补充',c:'既是2又是5的倍数，个位一定是0。\n2是唯一的偶质数；1既非质数也非合数。\n找因数一对一对找，找倍数乘1、2、3…'},
+{u:'u8',t:'可能性口诀',c:'一定发生可能性1，不可能发生是0；\n可能发生0到1，数量越多可能越大；\n双方相等才公平。'},
+];
+
+/* ============ 逻辑 ============ */
+const SUBJECT='math';
+const LS={q:'math_quiz_done',w:'math_wrong',f:'math_filter_'};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let state={quizList:[],qi:0,qRight:0,combo:0,answered:false,cardList:[],ci:0,filterAll:'all',filterCards:'all',filterTips:'all',filterFormulas:'all'};
+function safeParse(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
+let doneMap = PlatformStore.loadState().subjects[SUBJECT].done || {};
+let wrongIds = PlatformStore.getActiveWrongIds(SUBJECT);
+let wrongFilter = 'pending'; // 错题本筛选：pending 未掌握 / mastered 已掌握 / all 全部
+function wrongTitle(id){
+  if(typeof id==='string' && typeof findItem==='function'){const it=findItem(id);return it?it.q:'';}
+  const q=QUIZ[id];return q?q.q:'';
+}
+function unitName(id){return (UNITS.find(u=>u.id===id)||{}).name||''}
+
+function buildFilters(boxId,key,onChange){
+  const box=$('#'+boxId);
+  box.innerHTML=UNITS.map(u=>`<button class="chip ${state[key]===u.id?'on':''}" data-u="${u.id}">${u.name}</button>`).join('');
+  box.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{state[key]=b.dataset.u;localStorage.setItem(LS.f+key,state[key]);buildFilters(boxId,key,onChange);onChange();});
+}
+
+function startQuiz(){
+  state.quizList=QUIZ.map((q,i)=>({...q,id:i}));
+  if(state.filterAll!=='all')state.quizList=state.quizList.filter(q=>q.u===state.filterAll);
+  state.qi=0;state.qRight=0;state.combo=0;renderQuiz();
+}
+function renderQuiz(){
+  const total=state.quizList.length;
+  if(state.qi>=total){
+    $('#qProg').textContent=total+'/'+total;$('#qBar').style.width='100%';
+    const pendNow=PlatformStore.getStats(SUBJECT).pending;
+    const wrongRound=Math.max(0,total-state.qRight);
+    $('#qBody').innerHTML=`<div class="done"><div class="big">${(pendNow>0||wrongRound>0)?'💪':'🎉'}</div><h2 style="margin:8px 0">闯关完成！</h2><p style="color:var(--sub)">答对 <b style="color:var(--ok);font-size:20px">${state.qRight}</b> / ${total} 题</p><p style="color:var(--sub);font-size:13px;margin-top:8px">${pendNow>0?'有 '+pendNow+' 道错题还卡着，不用回到入口重来，直接去补掉这个漏洞。':(wrongRound>0?'这一轮做错了 '+wrongRound+' 题，去错题本把它们清掉。':'这一轮全部答对，太棒了！')}</p>${(pendNow>0||wrongRound>0)?'<button class="btn" id="goFixWrong" style="margin-top:14px">🔁 去补这个漏洞（'+(pendNow>0?pendNow:wrongRound)+' 题）</button>':''}</div>`;
+    $('#qFoot').style.display='none';
+    const fixBtn=$('#goFixWrong');if(fixBtn)fixBtn.onclick=()=>{wrongFilter='pending';const tab=document.querySelector('.tab[data-p="wrong"]');if(tab)tab.click();};
+    return;
+  }
+  const q=state.quizList[state.qi];
+  $('#qProg').textContent=state.qi+'/'+total;$('#qRight').textContent=state.qRight;$('.combo').textContent=state.combo;
+  $('#qBar').style.width=(state.qi/total*100)+'%';
+  state.answered=false;
+  let html=`<div class="qmeta">第 ${state.qi+1} 题 · ${unitName(q.u)} ${q.type==='fill'?'· 计算填空':''}</div><div class="qtext">${q.q}</div>`;
+  if(q.o){
+    html+=`<div class="opts">${q.o.map((o,i)=>`<button class="opt" data-i="${i}">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}</div>`;
+  }else{
+    html+=`<div class="fillin"><input type="text" id="fillAns" placeholder="输入答案（计算题可只写数字）"><button class="btn" id="checkFill">确定</button><button class="btn ghost" id="showFill">看答案</button></div>`;
+  }
+  html+=`<div class="explain" id="explain"></div>`;
+  $('#qBody').innerHTML=html;$('#qFoot').style.display='none';
+  if(q.o){$$('.opts .opt').forEach(b=>b.onclick=()=>submitAnswer(parseInt(b.dataset.i),q.o[parseInt(b.dataset.i)]));}
+  else{
+    $('#checkFill').onclick=()=>{const v=$('#fillAns').value.trim();if(!v)return;submitAnswer(isFillCorrect(v,q.a),v);};
+    $('#showFill').onclick=()=>submitAnswer(false,'');
+    $('#fillAns').onkeydown=e=>{if(e.key==='Enter'&&$('#fillAns').value.trim())submitAnswer(isFillCorrect($('#fillAns').value.trim(),q.a),$('#fillAns').value.trim());};
+  }
+}
+function isFillCorrect(v,answers){
+  const norm=s=>String(s).replace(/[\s，,。°²平方厘米cm米]/g,'').toLowerCase();
+  const nv=norm(v);
+  return answers.some(a=>norm(a)===nv);
+}
+function submitAnswer(sel,userAns){
+  if(state.answered)return;state.answered=true;
+  const q=state.quizList[state.qi];
+  const correct = q.o ? (sel===q.a) : (sel===true);
+  if(correct){state.qRight++;state.combo++;markDone(q.id,true);removeWrong(q.id);}
+  else{state.combo=0;markDone(q.id,false);addWrong(q.id,userAns);}
+  $('#qRight').textContent=state.qRight;$('.combo').textContent=state.combo;
+  if(q.o){
+    $$('.opts .opt').forEach((b,i)=>{b.classList.add('dim');if(i===q.a)b.classList.add('right');if(i===sel&&!correct)b.classList.add('wrong');});
+  }else{$('#fillAns').disabled=true;$('#checkFill').disabled=true;}
+  const ans=q.o?q.o[q.a]:q.a[0];
+  const ex=$('#explain');
+  ex.innerHTML=`<b>${correct?'✅ 答对了！':'❌ 正确答案：'+ans}</b><br>${q.e}`;
+  ex.classList.add('show');$('#qFoot').style.display='flex';
+}
+function markDone(id,ok){const c=doneMap[id];if(!c||!c.ok)doneMap[id]={ok:!!ok,n:(c?.n||0)+1};else if(!ok)doneMap[id]={ok:false,n:c.n+1};PlatformStore.markDone(SUBJECT,id,ok);}
+// 根据题干自动推断可疑根因（用于错题本定位薄弱点）
+function guessRootCause(questionText){
+  const q=questionText||'';
+  if(/分数|通分|约分|异分母/.test(q))return '分数的意义与性质';
+  if(/小数|小数点/.test(q))return '小数的意义与运算';
+  if(/方程|未知数|x=/.test(q))return '等式与方程';
+  if(/面积|周长|三角形|平行四边形|梯形/.test(q))return '平面图形面积';
+  if(/比例|比例尺|正反比例/.test(q))return '比与比例';
+  if(/因数|倍数|公因数|公倍数|质数|合数/.test(q))return '因数与倍数';
+  if(/百分数|百分率|折扣|利率/.test(q))return '百分数应用';
+  if(/体积|容积|长方体|正方体|圆柱|圆锥/.test(q))return '立体图形体积';
+  if(/可能性|概率|统计|平均数/.test(q))return '统计与可能性';
+  return '待人工确认';
+}
+function addWrong(id,userAns){
+  if(!wrongIds.includes(id))wrongIds.push(id);
+  const qt=wrongTitle(id),item={qid:id,question:qt,rootCause:guessRootCause(qt)};
+  if(userAns!=null&&userAns!=='')item.userAnswer=String(userAns);
+  PlatformStore.addWrong(SUBJECT,item);
+}
+function removeWrong(id){wrongIds=wrongIds.filter(x=>x!==id);PlatformStore.markMastered(SUBJECT,id);renderWrong();}
+
+function buildCards(){state.cardList=state.filterCards==='all'?CARDS.slice():CARDS.filter(c=>c.u===state.filterCards);state.ci=0;renderCard();}
+function renderCard(){const c=state.cardList[state.ci];if(!c)return;$('#flipCard').dataset.f='0';$('#cTag').textContent=unitName(c.u);$('#cContent').innerHTML=`<div class="big">${c.q}</div>`;$('#cHint').textContent='点击卡片翻面看答案';$('#cCount').textContent=(state.ci+1)+' / '+state.cardList.length;}
+
+function renderFormulas(){
+  const list=state.filterFormulas==='all'?FORMULAS:FORMULAS.filter(f=>f.u===state.filterFormulas);
+  $('#fList').innerHTML=list.length?list.map(f=>`
+    <div class="fgroup"><h3>📐 ${f.title}</h3><table class="ftable">${f.rows.map(r=>`<tr><td>${r[0]}</td><td class="expr">${r[1]}</td></tr>`).join('')}</table></div>
+  `).join(''):'<div class="empty"><div class="e">📭</div>暂无公式</div>';
+}
+function renderTips(){
+  const list=state.filterTips==='all'?TIPS:TIPS.filter(t=>t.u===state.filterTips);
+  $('#tList').innerHTML=list.length?list.map(t=>`<div class="tip"><span class="u">${unitName(t.u)}</span><div class="t">🔑 ${t.t}</div><div class="c">${t.c}</div></div>`).join(''):'<div class="empty"><div class="e">📭</div>暂无口诀</div>';
+}
+function escHtml(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+/* ---- Origin 先修回看（先修关系来自开源知识图谱 cn-math-taxonomy，仅内置数学直接先修）---- */
+const ORIGIN_CHAINS={
+  '分数的意义与性质':{topic:'分数的意义（五下）',pre:['认识几分之一（三上）']},
+  '小数的意义与运算':{topic:'小数的意义（四下）',pre:['认识小数（三下）']},
+  '等式与方程':{topic:'方程的意义（五上）',pre:['用字母表示数（五上）']},
+  '平面图形面积':{topic:'三角形的面积（五上）',pre:['平行四边形的面积（五上）','长方形和正方形的面积（三下）']},
+  '比与比例':{topic:'比的意义（六下）',pre:['分数除法（六上）']},
+  '因数与倍数':{topic:'因数与倍数（五下）',pre:['除数是两位数的除法（四上）','自然数（五上）']},
+  '百分数应用':{topic:'百分数的意义（六上）',pre:['分数的意义（五下）']},
+  '立体图形体积':{topic:'长方体和正方体的体积（五下）',pre:['体积单位（五下）']},
+  '统计与可能性':{topic:'可能性（五上）',pre:['分类与整理（二上）']}
+};
+function originDiagnose(rootCause){
+  const o=ORIGIN_CHAINS[rootCause];
+  if(!o)return null;
+  return {topic:o.topic,chain:o.pre.concat(o.topic)};
+}
+function originHint(rootCause){
+  const d=originDiagnose(rootCause);
+  if(!d)return '';
+  return '<p style="font-size:12px;color:#2a6cb0;margin:3px 0" title="先修关系来自 Origin (cn-math-taxonomy)">🧭 先修回看：'+escHtml(d.chain.join(' → '))+'</p>';
+}
+function renderWrong(){
+  $$('#wrongFilters .chip').forEach(b=>b.classList.toggle('on',b.dataset.filter===wrongFilter));
+  const wrongs=PlatformStore.loadState().subjects[SUBJECT].wrong||[];
+  const list=wrongs.filter(w=>wrongFilter==='all'?true:(wrongFilter==='mastered'?!!w.mastered:!w.mastered));
+  if(!list.length){
+    const msg=wrongFilter==='mastered'?'还没有已掌握的错题，继续加油～':(wrongFilter==='all'?'错题本还是空的，去闯关测一测吧～':'太棒了，现在没有待掌握的错题！');
+    $('#wrongList').innerHTML='<div class="empty"><div class="e">🌟</div><p>'+msg+'</p></div>';return;
+  }
+  $('#wrongList').innerHTML=list.map(w=>{
+    const q=QUIZ[w.qid];if(!q)return '';
+    const idx=wrongs.indexOf(w),m=!!w.mastered,ans=q.o?q.o[q.a]:q.a[0];
+    const act=m?'<button class="btn ghost sm" data-back="'+idx+'">↩ 恢复未掌握</button>':'<button class="btn ghost sm" data-rid="'+idx+'">✅ 标记已掌握</button>';
+    const ua=w.userAnswer?'<p style="font-size:12.5px;color:var(--sub);margin:3px 0">你的答案：<b style="color:#c0392b">'+escHtml(w.userAnswer)+'</b></p>':'';
+    const rc='<p style="font-size:12.5px;color:#b36100;margin:3px 0">可疑根因：'+(w.rootCause?escHtml(w.rootCause):'待人工确认')+' <button class="btn ghost sm" data-rc="'+idx+'" style="padding:2px 8px;font-size:11px;margin-left:4px">✎ 修改</button></p>';
+    return `<div class="qcard"><div class="qmeta">${unitName(q.u)}${m?' · <span style="color:var(--ok);font-weight:700">已掌握</span>':''}</div>
+    <div class="qtext">${q.q}</div>
+    <div style="font-size:14px;color:var(--ok);font-weight:700;margin-bottom:6px">✅ 正确答案：${ans}</div>
+    ${ua}${rc}${originHint(w.rootCause)}
+    <div style="font-size:12.5px;color:var(--sub);margin:2px 0">复习 ${w.reviewCount||0} 次 · ${q.e}</div>
+    <div style="text-align:right;margin-top:10px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btn ghost sm" data-retry="${idx}">🔁 再练一次</button>${act}</div></div>`;
+  }).join('');
+  $$('#wrongList [data-rid]').forEach(b=>b.onclick=()=>removeWrong(wrongs[parseInt(b.dataset.rid)].qid));
+  $$('#wrongList [data-back]').forEach(b=>b.onclick=()=>reviveWrong(wrongs[parseInt(b.dataset.back)].qid));
+  $$('#wrongList [data-retry]').forEach(b=>b.onclick=()=>retryWrong(wrongs[parseInt(b.dataset.retry)].qid));
+  $$('#wrongList [data-rc]').forEach(b=>b.onclick=()=>editRootCause(parseInt(b.dataset.rc)));
+}
+function editRootCause(wrongIdx){
+  const st=PlatformStore.loadState();
+  const w=(st.subjects[SUBJECT].wrong||[])[wrongIdx];
+  if(!w)return;
+  const nv=prompt('填写可疑根因（例如：分数的意义与性质）', w.rootCause||'');
+  if(nv===null)return;
+  const v=nv.trim();if(!v)return;
+  w.rootCause=v;
+  PlatformStore.saveState(st);
+  renderWrong();
+}
+function reviveWrong(qid){
+  PlatformStore.addWrong(SUBJECT,{qid:qid,question:wrongTitle(qid)});
+  if(!wrongIds.includes(qid))wrongIds.push(qid);
+  renderWrong();
+}
+// 把某道错题作为单题重新载入闯关区，复用现有出题/判题逻辑
+function retryWrong(qid){
+  const q=QUIZ[qid];if(!q)return;
+  state.quizList=[{...q,id:qid}];state.qi=0;state.qRight=0;state.combo=0;
+  const tab=document.querySelector('.tab[data-p="quiz"]');if(tab)tab.click();
+  renderQuiz();window.scrollTo({top:0,behavior:'smooth'});
+}
+
+$$('.tab').forEach(t=>t.onclick=()=>{$$('.tab').forEach(x=>x.classList.remove('on'));t.classList.add('on');$$('.panel').forEach(p=>p.classList.remove('on'));$('#'+t.dataset.p).classList.add('on');if(t.dataset.p==='wrong')renderWrong();window.scrollTo({top:0,behavior:'smooth'});});
+$('#resetQ').onclick=()=>{if(confirm('重新开始当前闯关？进度会清零。'))startQuiz();};
+$('#nextQ').onclick=()=>{state.qi++;renderQuiz();};
+$('#flipCard').onclick=()=>{const c=state.cardList[state.ci];if(!c)return;if($('#flipCard').dataset.f==='1'){$('#flipCard').dataset.f='0';$('#cContent').innerHTML=`<div class="big">${c.q}</div>`;$('#cHint').textContent='点击卡片翻面看答案';}else{$('#flipCard').dataset.f='1';$('#cContent').innerHTML=`<div class="big" style="font-size:16px">${c.a}</div>`;$('#cHint').textContent='再点一次返回问题';}};
+$('#prevC').onclick=()=>{state.ci=(state.ci-1+state.cardList.length)%state.cardList.length;renderCard();};
+$('#nextC').onclick=()=>{state.ci=(state.ci+1)%state.cardList.length;renderCard();};
+$('#shuffleC').onclick=()=>{state.cardList.sort(()=>Math.random()-.5);state.ci=0;renderCard();};
+$('#clearWrong').onclick=()=>{if(confirm('确定清空所有错题？')){wrongIds=[];PlatformStore.clearWrong(SUBJECT);renderWrong();}};
+
+/* ---- 数据备份 / 恢复（三科统一存储） ---- */
+function downloadBackup(){
+  try{
+    const blob=new Blob([PlatformStore.exportState()],{type:'application/json'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;
+    a.download='五年级学习数据备份_'+new Date().toISOString().slice(0,10)+'.json';
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }catch(err){alert('❌ 导出失败：'+((err&&err.message)||err));}
+}
+function restoreBackup(){
+  const input=document.createElement('input');
+  input.type='file';
+  input.accept='application/json,.json';
+  input.onchange=()=>{
+    const file=input.files&&input.files[0];
+    if(!file)return;
+    const reader=new FileReader();
+    reader.onerror=()=>alert('❌ 读取文件失败，请重试');
+    reader.onload=()=>{
+      try{
+        PlatformStore.importState(reader.result);
+        alert('✅ 已恢复，三科数据已同步，点击确定刷新页面');
+        location.reload();
+      }catch(err){
+        alert('❌ 恢复失败：'+((err&&err.message)||'文件格式不正确'));
+      }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+$('#btnExport').onclick=downloadBackup;
+$('#btnRestore').onclick=restoreBackup;
+$$('#wrongFilters .chip').forEach(b=>b.onclick=()=>{wrongFilter=b.dataset.filter;renderWrong();});
+
+function init(){
+  ['All','Cards','Tips','Formulas'].forEach(k=>{const key='filter'+k,sv=localStorage.getItem(LS.f+key);if(sv)state[key]=sv;});
+  buildFilters('qFilters','filterAll',startQuiz);
+  buildFilters('cFilters','filterCards',buildCards);
+  buildFilters('fFilters','filterFormulas',renderFormulas);
+  buildFilters('tFilters','filterTips',renderTips);
+  wrongIds=PlatformStore.getActiveWrongIds(SUBJECT);
+  startQuiz();buildCards();renderFormulas();renderTips();renderWrong();
+}
+init();
+
+/* ---- 错题主动召回：科目页顶部横幅（待复习>0 时出现，点击直达错题本） ---- */
+function renderReviewBanner(){
+  const el=document.getElementById('reviewBanner');if(!el)return;
+  const p=PlatformStore.getStats(SUBJECT).pending;
+  if(p>0){el.classList.add('show');el.innerHTML='⚠️ 有 '+p+' 道错题待复习，先去清掉 →';}
+  else el.classList.remove('show');
+}
+const reviewBannerEl=document.getElementById('reviewBanner');
+if(reviewBannerEl)reviewBannerEl.onclick=()=>{wrongFilter='pending';const t=document.querySelector('.tab[data-p="wrong"]');if(t)t.click();};
+window.addEventListener('platform:state',renderReviewBanner);
+renderReviewBanner();
+</script>
+<script>
+(function(){
+  var sc = new URLSearchParams(location.search).get('sharecode');
+  var a = document.getElementById('backSel');
+  if(a && sc) a.href = 'index.html?sharecode=' + encodeURIComponent(sc);
+})();
+</script>
+</body>
+</html>

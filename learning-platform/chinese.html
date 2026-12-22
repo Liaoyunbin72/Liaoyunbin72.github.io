@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<base href="/learning-platform/">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>五年级上册语文 · 速成宝典</title>
+<style>
+:root{
+  --bg:#f5f6fb; --card:#fff; --ink:#2b2d42; --sub:#6b6f83; --line:#e8e9f3;
+  --p1:#6c5ce7; --p2:#a29bfe; --ok:#00b894; --okbg:#e6f9f2; --no:#e17055; --nobg:#fff0eb;
+  --gold:#f9b234; --shadow:0 8px 28px rgba(80,70,160,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:960px;margin:0 auto;padding:22px 18px 80px}
+header.hero{background:linear-gradient(135deg,#6c5ce7,#8b7cf6 55%,#a29bfe);color:#fff;border-radius:22px;padding:28px 26px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+header.hero:after{content:" ";position:absolute;right:-40px;top:-50px;width:180px;height:180px;background:rgba(255,255,255,.10);border-radius:50%}
+.hero h1{font-size:27px;font-weight:800;letter-spacing:.5px}
+.hero p{opacity:.92;font-size:14px;margin-top:6px}
+.hero .badge{display:inline-block;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);padding:3px 12px;border-radius:20px;font-size:12px;margin-bottom:12px}
+.method{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
+.method .step{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:14px 12px}
+.method .step b{display:block;font-size:15px;margin-bottom:4px}
+.method .step span{font-size:12px;opacity:.9;line-height:1.5}
+.method .num{display:inline-flex;width:22px;height:22px;background:#fff;color:var(--p1);border-radius:50%;align-items:center;justify-content:center;font-size:13px;font-weight:800;margin-right:6px}
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 16px}
+.tab{flex:1;min-width:120px;border:none;background:#fff;color:var(--sub);padding:12px 8px;border-radius:14px;font-size:14px;font-weight:700;cursor:pointer;box-shadow:var(--shadow);transition:.18s}
+.tab:hover{transform:translateY(-2px)}
+.tab.on{background:var(--p1);color:#fff}
+.review-banner{display:none;width:100%;border:none;cursor:pointer;text-align:left;background:#fff4e5;color:#8a4b00;font-weight:800;font-size:14px;padding:12px 14px;border-radius:12px;margin:16px 0 -8px;box-shadow:0 4px 14px rgba(179,97,0,.12);font-family:inherit}
+.review-banner.show{display:block}
+.review-banner:active{transform:scale(.99)}
+
+.panel{display:none}
+.panel.on{display:block;animation:fade .3s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chip{border:1px solid var(--line);background:#fff;color:var(--sub);padding:7px 13px;border-radius:20px;font-size:13px;cursor:pointer;font-weight:600;transition:.15s}
+.chip:hover{border-color:var(--p2)}
+.chip.on{background:var(--p1);color:#fff;border-color:var(--p1)}
+
+.bar{height:10px;background:#eaeaf5;border-radius:10px;overflow:hidden;margin:10px 0}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--p1),var(--p2));border-radius:10px;transition:.4s}
+.row{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--sub);margin-top:6px}
+.stat{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--sub)}
+.stat b{color:var(--ink);font-size:16px}
+
+/* quiz */
+.qcard{background:var(--card);border-radius:18px;padding:22px;box-shadow:var(--shadow);margin-bottom:16px}
+.qmeta{font-size:12px;color:var(--p1);font-weight:700;margin-bottom:8px}
+.qtext{font-size:17px;font-weight:700;margin-bottom:16px}
+.opts{display:grid;gap:10px}
+.opt{border:1.5px solid var(--line);background:#fafaff;border-radius:12px;padding:12px 14px;font-size:15px;cursor:pointer;transition:.15s;text-align:left}
+.opt:hover{border-color:var(--p2);background:#f4f2ff}
+.opt.right{background:var(--okbg);border-color:var(--ok);color:#00806a;font-weight:700}
+.opt.wrong{background:var(--nobg);border-color:var(--no);color:#c0392b;font-weight:700}
+.opt.dim{opacity:.55}
+.explain{margin-top:14px;padding:12px 14px;background:#f7f7ff;border-left:4px solid var(--p1);border-radius:8px;font-size:13.5px;color:#4a4a6a;display:none}
+.explain.show{display:block}
+.fillin{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.fillin input{flex:1;min-width:180px;border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;font-size:15px;outline:none}
+.fillin input:focus{border-color:var(--p1)}
+.btn{border:none;background:var(--p1);color:#fff;padding:11px 20px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;transition:.15s}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:#fff;color:var(--p1);border:1.5px solid var(--p2)}
+.btn.sm{padding:8px 14px;font-size:13px}
+.actbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;justify-content:flex-end}
+.done{text-align:center;padding:40px 20px;background:#fff;border-radius:18px;box-shadow:var(--shadow)}
+.done .big{font-size:44px}
+.combo{color:var(--gold);font-weight:800}
+
+/* flashcard */
+.flash{perspective:1200px;height:320px;cursor:pointer;margin-bottom:16px}
+.flash-in{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.flash.flip .flip-inner{transform:rotateY(180deg)}
+.flash .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:20px;padding:26px;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.f-front{background:linear-gradient(135deg,#6c5ce7,#8b7cf6);color:#fff}
+.f-back{background:#fff;transform:rotateY(180deg);border:2px solid var(--p2)}
+.f-label{font-size:12px;opacity:.75;margin-bottom:12px;letter-spacing:1px}
+.f-q{font-size:22px;font-weight:800;line-height:1.5}
+.f-a{font-size:17px;font-weight:600;color:var(--ink);line-height:1.7}
+.flash-inner{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.flash{height:300px;perspective:1200px;cursor:pointer}
+.flash.flipped .flash-inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:20px;padding:26px;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.front{background:linear-gradient(135deg,#6c5ce7,#a29bfe);color:#fff}
+.back{background:#fff;border:2px solid var(--p2);transform:rotateY(180deg)}
+.face .lab{font-size:12px;opacity:.8;margin-bottom:10px;letter-spacing:1px}
+.face .big{font-size:19px;font-weight:800;line-height:1.6}
+.face .hint{font-size:12px;opacity:.7;margin-top:14px}
+
+/* tips */
+.tip{background:var(--card);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow);margin-bottom:14px;border-left:5px solid var(--gold)}
+.q-title{font-size:16px;font-weight:800;color:#b8860b;margin-bottom:6px}
+.tip .t{font-size:16px;font-weight:800;margin-bottom:6px;color:var(--ink)}
+.tip .c{font-size:14.5px;color:#4a4a6a;white-space:pre-line}
+.tip .u{display:inline-block;font-size:11px;background:#fff4dd;color:#b8860b;padding:2px 9px;border-radius:12px;margin-bottom:8px;font-weight:700}
+
+.empty{text-align:center;padding:50px 20px;color:var(--sub)}
+.empty .e{font-size:44px;margin-bottom:10px}
+.navbtns{display:flex;gap:10px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:34px}
+@media(max-width:640px){.method{grid-template-columns:1fr}.method .step{padding:10px 12px}.hero h1{font-size:22px}.tab{min-width:calc(50% - 4px);font-size:13px}.wrap{padding:14px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div style="margin:0 0 12px"><a id="backSel" href="index.html" style="display:inline-block;font-size:13px;font-weight:700;color:#0984e3;background:#fff;padding:8px 14px;border-radius:12px;box-shadow:0 4px 14px rgba(20,100,180,.10);text-decoration:none">← 返回科目选择</a></div>
+
+  <header class="hero">
+    <span class="badge">五上语文 · 全8单元 · 15页考点浓缩</span>
+    <h1>🚀 五年级语文 · 速成宝典</h1>
+    <p>别再一遍遍通读了！用对方法，考场上该会的全会。</p>
+    <div class="method">
+      <div class="step"><b><span class="num">1</span>先闯关找漏洞</b><span>主动回忆比反复看书有效 3 倍。先做题，暴露不会的。</span></div>
+      <div class="step"><b><span class="num">2</span>只攻错题+口诀</b><span>会的跳过，把时间全花在错题和口诀上（二八法则）。</span></div>
+      <div class="step"><b><span class="num">3</span>每天翻卡 10 分钟</b><span>睡前用速记卡过一遍，分散复习记得牢。</span></div>
+    </div>
+  </header>
+
+    <button class="review-banner" id="reviewBanner" type="button"></button>
+  <div class="tabs">
+    <button class="tab on" data-p="quiz">🎯 闯关测验</button>
+    <button class="tab" data-p="cards">🃏 速记卡</button>
+    <button class="tab" data-p="tips">📜 口诀秘笈</button>
+    <button class="tab" data-p="wrong">📕 错题本</button>
+  </div>
+
+  <!-- 闯关 -->
+  <section class="panel on" id="quiz">
+    <div class="filters" id="qFilters"></div>
+    <div class="qcard">
+      <div class="row"><div class="stat">
+        <span>进度 <b id="qProg">0/0</b></span>
+        <span>答对 <b id="qRight" style="color:var(--ok)">0</b></span>
+        <span>连对 <b class="combo" style="color:var(--gold)">0</b>🔥</span>
+      </div><button class="btn ghost sm" id="resetQ">重新开始</button></div>
+      <div class="bar"><i id="qBar"></i></div>
+      <div id="qBody"></div>
+      <div id="qFoot" style="margin-top:18px;display:none">
+        <button class="btn" id="nextQ">下一题 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 速记卡 -->
+  <section class="panel" id="cards">
+    <div class="filters" id="cFilters"></div>
+    <div class="qcard" id="flipCard" style="cursor:pointer;text-align:center;min-height:220px">
+      <div class="qmeta" id="cTag"></div>
+      <div style="font-size:13px;color:var(--sub);margin-bottom:18px" id="cHint">点击卡片翻面看答案</div>
+      <div id="cContent" style="font-size:19px;font-weight:700;padding:14px 6px"></div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap">
+      <button class="btn ghost" id="prevC">← 上一个</button>
+      <span id="cCount" style="color:var(--sub);font-size:14px"></span>
+      <button class="btn ghost" id="shuffleC">🔀 打乱</button>
+      <button class="btn" id="nextC">下一个 →</button>
+    </div>
+    <p style="text-align:center;color:var(--sub);font-size:12px;margin-top:12px">小提示：先自己想出答案，再翻面对照，效果最好 💡</p>
+  </section>
+
+  <!-- 口诀 -->
+  <section class="panel" id="tips">
+    <div class="filters" id="tFilters"></div>
+    <div id="tList"></div>
+  </section>
+
+  <!-- 错题本 -->
+  <section class="panel" id="wrong">
+    <div class="row" style="margin-bottom:14px">
+      <span style="color:var(--sub);font-size:14px">错题会自动收进这里，反复做直到全对 💪</span>
+      <button class="btn ghost sm" id="clearWrong">清空错题</button>
+    </div>
+    <div class="filters" id="wrongFilters">
+      <button class="chip on" data-filter="pending">未掌握</button>
+      <button class="chip" data-filter="mastered">已掌握</button>
+      <button class="chip" data-filter="all">全部</button>
+    </div>
+    <div id="wrongList"></div>
+    <div class="backupbar" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px dashed rgba(0,0,0,.12)">
+      <span style="font-size:12px;color:var(--sub);flex:1;min-width:160px">💾 换设备前先备份（含三科进度与错题）</span>
+      <button class="btn ghost sm" id="btnExport">⬇️ 导出备份</button>
+      <button class="btn ghost sm" id="btnRestore">⬆️ 恢复备份</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ===== 统一数据层 storage.js（内联，单文件离线可用）===== */
+/* ============================================================
+ * storage.js —— 龙高初小部五年级学习平台 统一数据层
+ * 三科（语文/数学/英语）共用一个 localStorage key，集中管理进度与错题。
+ * 在用户提供的原始版本基础上，做了三点适配以便对接现有宝典：
+ *   1) 错题对象额外保留 qid（题号索引或字符串ID），错题本才能回查原题渲染；
+ *   2) OLD_KEYS 改为现有宝典真实使用的 key，首次加载自动迁移旧数据；
+ *   3) 增加按 subject 统计、获取待复习错题等辅助方法（艾宾浩斯复习调度）。
+ * 暴露到 window.PlatformStore，供各科目页面调用。
+ * ============================================================ */
+(function (global) {
+  'use strict';
+
+  const DB_KEY = 'lp_longgao_platform_v2';
+  // 旧 key：升级时从这里迁移。原有宝典各科的错题/进度 key：
+  const OLD_KEYS = [
+    { key: 'wydb_wrong',      subject: 'chinese', type: 'wrong' },
+    { key: 'wydb_quiz_done',  subject: 'chinese', type: 'done'  },
+    { key: 'math_wrong',      subject: 'math',    type: 'wrong' },
+    { key: 'math_quiz_done',  subject: 'math',    type: 'done'  },
+    { key: 'eng_wrong',       subject: 'english', type: 'wrong' },
+    { key: 'eng_quiz_done',   subject: 'english', type: 'done'  },
+    // 兼容用户原注释里提到的通用旧 key
+    { key: 'wrongQuestions',  subject: 'math',    type: 'wrong' },
+    { key: 'mistakes',        subject: 'math',    type: 'wrong' },
+    { key: 'progress',        subject: 'math',    type: 'done'  },
+    { key: 'studyData',       subject: 'math',    type: 'raw'   }
+  ];
+  const SUBJECTS = ['chinese', 'math', 'english'];
+
+  const DEFAULT_STATE = {
+    version: 2,
+    subjects: {
+      chinese: { progress: 0, lastPracticeAt: null, wrong: [], done: {} },
+      math:    { progress: 0, lastPracticeAt: null, wrong: [], done: {} },
+      english: { progress: 0, lastPracticeAt: null, wrong: [], done: {} }
+    }
+  };
+
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function safeParse(s, d) { try { return JSON.parse(s) ?? d; } catch (e) { return d; } }
+  function now() { return Date.now(); }
+
+  function loadState() {
+    let raw = null;
+    try { raw = localStorage.getItem(DB_KEY); } catch (e) {}
+    if (raw) {
+      try {
+        const st = JSON.parse(raw);
+        if (st && st.version) return normalizeState(st);
+      } catch (e) { console.warn('数据损坏，使用默认值'); }
+    }
+    // 首次迁移：从旧 key 里捞数据，捞不到就用默认
+    const migrated = clone(DEFAULT_STATE);
+    OLD_KEYS.forEach(m => {
+      let v = null;
+      try { v = localStorage.getItem(m.key); } catch (e) {}
+      if (!v) return;
+      try {
+        const old = JSON.parse(v);
+        if (m.type === 'wrong') {
+          // 旧错题是「题号索引数组」或字符串ID数组
+          if (Array.isArray(old)) {
+            const s = getSubject(migrated, m.subject);
+            old.forEach((item, i) => {
+              const qid = (item && typeof item === 'object' && item.qid != null) ? item.qid
+                        : (item && typeof item === 'object' && item.id != null) ? item.id
+                        : item;
+              s.wrong.push(normalizeWrong({ qid, question: (item && item.question) || '', createdAt: now() - i }, s.wrong.length));
+            });
+          }
+        } else if (m.type === 'done') {
+          // 旧进度是 {题号:{ok,n}} 的对象
+          if (old && typeof old === 'object' && !Array.isArray(old)) {
+            const sub = getSubject(migrated, m.subject);
+            sub.done = old;
+            sub.progress = Object.values(old).filter(d => d && d.ok).length;
+          }
+        }
+        // type==='raw' 的 studyData 结构不确定，跳过以免污染
+      } catch (e) {}
+    });
+    saveState(migrated);
+    return migrated;
+  }
+
+  function normalizeState(st) {
+    SUBJECTS.forEach(s => {
+      if (!st.subjects[s]) st.subjects[s] = clone(DEFAULT_STATE.subjects[s]);
+      const obj = st.subjects[s];
+      if (!Array.isArray(obj.wrong)) obj.wrong = [];
+      if (!obj.done || typeof obj.done !== 'object') obj.done = {};
+      if (typeof obj.progress !== 'number') obj.progress = 0;
+    });
+    return st;
+  }
+
+  function saveState(state) {
+    try {
+      localStorage.setItem(DB_KEY, JSON.stringify(state));
+      try {
+        if (global && typeof global.dispatchEvent === 'function') {
+          global.dispatchEvent(new CustomEvent('platform:state'));
+        }
+      } catch (e2) {}
+      return true;
+    }
+    catch (e) { console.warn('保存失败', e); return false; }
+  }
+
+  function normalizeWrong(item, index) {
+    return {
+      id: item.id || `w_${Date.now()}_${index}`,
+      qid: item.qid != null ? item.qid : (item.wid != null ? item.wid : null), // 回查原题用
+      question: item.question || item.title || '未记录题目',
+      answer: item.answer || '',
+      userAnswer: item.userAnswer || '',
+      mastered: !!item.mastered,
+      reviewCount: item.reviewCount || 0,
+      lastReviewedAt: item.lastReviewedAt || null,
+      nextReviewAt: item.nextReviewAt || Date.now(),
+      rootCause: item.rootCause || null,
+      createdAt: item.createdAt || Date.now()
+    };
+  }
+
+  function getSubject(state, subject) {
+    return (state.subjects && state.subjects[subject]) || state.subjects.math;
+  }
+
+  // 新增/更新一条错题。按 qid 去重（未掌握的不重复加，但刷新作答信息）
+  function addWrong(subject, item) {
+    const state = loadState();
+    const s = getSubject(state, subject);
+    const incoming = normalizeWrong(item, s.wrong.length);
+    const exists = s.wrong.find(w => w.qid != null && String(w.qid) === String(incoming.qid));
+    if (exists) {
+      // 再次做错：保留掌握状态语义，刷新作答时间与用户答案
+      exists.userAnswer = incoming.userAnswer || exists.userAnswer;
+      exists.lastReviewedAt = now();
+      if (exists.mastered) { exists.mastered = false; exists.nextReviewAt = now(); }
+    } else {
+      s.wrong.unshift(incoming);
+    }
+    s.lastPracticeAt = now();
+    saveState(state);
+    return exists || incoming;
+  }
+
+  function findWrong(subject, qid) {
+    const state = loadState();
+    const s = getSubject(state, subject);
+    return s.wrong.find(w => String(w.qid) === String(qid)) || null;
+  }
+
+  // 标记已掌握：7 天后进入复习队列（艾宾浩斯）
+  function markMastered(subject, qid) {
+    const state = loadState();
+    const s = getSubject(state, subject);
+    const w = s.wrong.find(x => String(x.qid) === String(qid));
+    if (w) {
+      w.mastered = true;
+      w.lastReviewedAt = now();
+      w.reviewCount = (w.reviewCount || 0) + 1;
+      w.nextReviewAt = now() + 7 * 24 * 3600 * 1000;
+      saveState(state);
+    }
+    return w || null;
+  }
+
+  // 彻底移除一条错题（清空/纠错用）
+  function removeWrong(subject, qid) {
+    const state = loadState();
+    const s = getSubject(state, subject);
+    s.wrong = s.wrong.filter(x => String(x.qid) !== String(qid));
+    saveState(state);
+  }
+
+  // 清空某科全部错题
+  function clearWrong(subject) {
+    const state = loadState();
+    getSubject(state, subject).wrong = [];
+    saveState(state);
+  }
+
+  // 记录一次作答进度
+  function markDone(subject, qid, ok) {
+    const state = loadState();
+    const s = getSubject(state, subject);
+    const cur = s.done[qid];
+    if (!cur || !cur.ok) s.done[qid] = { ok: !!ok, n: (cur?.n || 0) + 1 };
+    else if (!ok) s.done[qid] = { ok: false, n: cur.n + 1 };
+    s.progress = Object.values(s.done).filter(d => d && d.ok).length;
+    s.lastPracticeAt = now();
+    saveState(state);
+  }
+
+  // 获取某科未掌握的错题 qid 列表（供错题本回查渲染）
+  function getActiveWrongIds(subject) {
+    const state = loadState();
+    return getSubject(state, subject).wrong.filter(w => !w.mastered).map(w => w.qid);
+  }
+
+  function getStats(subject) {
+    const state = loadState();
+    const s = getSubject(state, subject);
+    const pending = s.wrong.filter(w => !w.mastered && w.nextReviewAt <= Date.now()).length;
+    return {
+      pending,
+      total: s.wrong.length,
+      mastered: s.wrong.filter(w => w.mastered).length,
+      progress: s.progress || 0,
+      lastPracticeAt: s.lastPracticeAt
+    };
+  }
+
+  function getAllStats() {
+    const out = {};
+    SUBJECTS.forEach(s => out[s] = getStats(s));
+    return out;
+  }
+
+  function exportState() { return JSON.stringify(loadState(), null, 2); }
+
+  function importState(json) {
+    const data = typeof json === 'string' ? JSON.parse(json) : json;
+    if (!data.version) throw new Error('不是有效备份');
+    const st = normalizeState(data);
+    saveState(st);
+    return st;
+  }
+
+  global.PlatformStore = {
+    DB_KEY, OLD_KEYS, SUBJECTS,
+    loadState, saveState, normalizeState, normalizeWrong, getSubject,
+    addWrong, findWrong, markMastered, removeWrong, clearWrong, markDone,
+    getActiveWrongIds, getStats, getAllStats, exportState, importState
+  };
+
+  // 兼容浏览器控制台与旧代码直接调用（例：loadState()、getStats('math').pending）
+  global.loadState = loadState;
+  global.saveState = saveState;
+  global.getStats = getStats;
+  global.getAllStats = getAllStats;
+  global.getActiveWrongIds = getActiveWrongIds;
+  global.exportState = exportState;
+  global.importState = importState;
+})(window);
+
+</script>
+<script>
+/* ===================== 数据 ===================== */
+const UNITS=[
+  {id:'all',name:'全部'},
+  {id:'u1',name:'第一单元·万物有情'},
+  {id:'u2',name:'第二单元·阅读提速'},
+  {id:'u3',name:'第三单元·民间故事'},
+  {id:'u4',name:'第四单元·爱国情怀'},
+  {id:'u5',name:'第五单元·说明文'},
+  {id:'u6',name:'第六单元·舐犊情深'},
+  {id:'u7',name:'第七单元·四季之美'},
+  {id:'u8',name:'第八单元·读书明智'},
+];
+
+// 速记卡：q=问题/提示, a=答案
+const CARDS=[
+// 第一单元
+{u:'u1',q:'《桂花雨》的作者是谁？用什么写作手法？',a:'琦君；借物抒情。回忆童年"摇花乐""桂花雨"，表达对故乡、亲人的思念和对童年的怀念。'},
+{u:'u1',q:'《桂花雨》里两个"浸"字分别什么意思？',a:'句①：桂花香气浓郁，向四周弥漫，村子像泡在香气里。句②：桂花常年香在人们心里，不受空间、季节约束，香甜了四季和生活。'},
+{u:'u1',q:'母亲说"家乡的桂花更香"真的因为香味吗？',a:'不是。桂花本身没区别，母亲比的不是香味浓淡，而是感情深浅。桂花代表家乡，表达母亲对家乡和亲人的思念。'},
+{u:'u1',q:'《落花生》作者？笔名？什么文体？',a:'许地山，笔名落华生；叙事散文。'},
+{u:'u1',q:'《落花生》按什么顺序写了哪四件事？重点写什么？',a:'事情发展顺序：种花生→收花生→吃花生→议花生。重点写"议花生"。'},
+{u:'u1',q:'《落花生》说明了什么道理？什么写作方法？',a:'道理："人要做有用的人，不要做只讲体面，而对别人没有好处的人。"写作方法：借物喻人。'},
+{u:'u1',q:'歌颂奉献的诗句？',a:'落红不是无情物，化作春泥更护花。'},
+{u:'u1',q:'《珍珠鸟》作者？中心句是什么？',a:'冯骥才。中心句："信赖，往往创造出美好的境界。"情感变化：害怕人→信赖人。"小家伙"反复出现表达喜爱呵护。'},
+// 第二单元
+{u:'u2',q:'《冀中的地道战》歌颂了什么？',a:'歌颂我国人民在斗争中表现出的顽强斗志和无穷无尽的智慧。'},
+{u:'u2',q:'地道战成功的三个关键？',a:'①党的领导下人民群众发挥智慧创造新斗争方式；②地道设计精巧、易守难攻；③中国人民保家卫国的勇气和力量（智慧的源泉）。'},
+{u:'u2',q:'《将相和》根据什么改写？"将""相"各指谁？',a:'根据汉代司马迁《史记·廉颇蔺相如列传》改写。"将"=廉颇，"相"=蔺相如，"和"=和好。发生在战国时期。'},
+{u:'u2',q:'《将相和》三个小故事？',a:'完璧归赵、渑池会面、负荆请罪。写出将相由"不和"到"和"。'},
+{u:'u2',q:'将相和好的实质原因？',a:'共同的爱国思想和认识：将相和，国家则安；将相不和，国家则危。'},
+{u:'u2',q:'蔺相如、廉颇各有啥品质？',a:'蔺相如：有勇有谋、不畏强暴、以国家利益为重、顾大局识大体。廉颇：作战勇猛、耿直爽快、勇于改过。'},
+{u:'u2',q:'成语对号：卧薪尝胆、纸上谈兵、三顾茅庐、指鹿为马、围魏救赵、望梅止渴',a:'勾践、赵括、刘备、赵高、孙膑、曹操。'},
+{u:'u2',q:'《什么比猎豹的速度更快》说明方法？速度从慢到快排序？',a:'列数字、作比较。人→鸵鸟→猎豹→游隼→喷气式飞机→火箭→流星体→光。最快的是光。'},
+{u:'u2',q:'"诺曼底号"遇难记作者？代表作？',a:'法国作家维克多·雨果。代表作《巴黎圣母院》《悲惨世界》。歌颂哈尔威船长忠于职守、舍己为人。'},
+{u:'u2',q:'"他把六十一人中的自己忘了"体现什么？',a:'哈尔威船长心系他人、忠于职守，把自己的安危置之度外的崇高精神。'},
+{u:'u2',q:'四篇课文对应的提高阅读速度方法？',a:'《冀中的地道战》：集中注意力、不回读；《将相和》：连词成句地读；《什么比猎豹的速度更快》：借助关键语句读；《"诺曼底号"遇难记》：带着问题读。'},
+{u:'u2',q:'三句惜时名言？',a:'陶渊明：盛年不重来，一日难再晨。及时当勉励，岁月不待人。岳飞：莫等闲，白了少年头，空悲切。毛主席：多少事，从来急；天地转，光阴迫。一万年太久，只争朝夕。'},
+// 第三单元
+{u:'u3',q:'《猎人海力布》讲什么？赞美什么？',a:'民间故事。热心善良的猎人海力布为救乡亲们，不惜牺牲自己变成石头。赞美他热心助人、舍己救人的高贵品质。'},
+{u:'u3',q:'《牛郎织女（一）》谁整理？讲什么？',a:'叶圣陶整理。牛郎从小遭哥嫂虐待，与老牛相依为命，在老牛帮助下与织女相识结为夫妻。表达勤劳善良的劳动人民对美好生活的追求向往。'},
+{u:'u3',q:'《牛郎织女（二）》哪天相会？歌颂什么？',a:'每年农历七月初七相会。歌颂劳动人民反对压迫、争取自由幸福的精神。'},
+{u:'u3',q:'本单元人物品质连线',a:'海力布：热心助人舍己救人；牛郎：勤劳能干心地善良；织女：美丽善良心灵手巧；老牛：善解人意知恩图报；王母娘娘：残暴专横心狠手辣；哥嫂：冷酷无情自私虚伪。'},
+{u:'u3',q:'中国古代四大民间故事？',a:'《牛郎织女》《梁山伯与祝英台》《孟姜女哭长城》《白蛇传》。'},
+{u:'u3',q:'《乞巧》作者？朝代？写什么节日？',a:'唐代林杰，写七夕节。"七夕今宵看碧霄，牵牛织女渡河桥"写鹊桥相会；"家家乞巧望秋月，穿尽红丝几万条"写乞巧情景。另有秦观《鹊桥仙》。'},
+// 第四单元
+{u:'u4',q:'《示儿》作者？表达什么？',a:'宋代爱国诗人陆游的绝笔诗，以遗嘱口吻，表达对南宋统治者屈辱求和的愤慨和对收复失地、统一祖国的渴望。'},
+{u:'u4',q:'《示儿》的遗憾、遗愿、遗嘱？',a:'遗憾：但悲不见九州同。遗愿：王师北定中原日。遗嘱：家祭无忘告乃翁。'},
+{u:'u4',q:'《题临安邸》作者？"暖风""游人"指什么？',a:'宋代林升，题写在临安旅店墙壁。"暖风"既指春风，又指淫靡之风；"游人"指忘了国难、苟且偷安的南宋权贵。'},
+{u:'u4',q:'《己亥杂诗》作者？"风雷""万马齐喑"？',a:'清代龚自珍。"风雷"指新兴社会力量、尖锐猛烈的变革；"万马齐喑"比喻人们沉默不语、不敢发表意见。'},
+{u:'u4',q:'爱国诗句（三首各一句）？',a:'陆游：王师北定中原日，家祭无忘告乃翁。林升：山外青山楼外楼，西湖歌舞几时休。龚自珍：我劝天公重抖擞，不拘一格降人才。另：人生自古谁无死，留取丹心照汗青。'},
+{u:'u4',q:'《少年中国说》作者？用什么修辞？',a:'近代政治家、文学家梁启超的散文。运用排比、象征。'},
+{u:'u4',q:'少年中国与中国少年的关系？',a:'建设少年中国之责任在中国少年，少年中国的灿烂前程需要中国少年来开创，二者前程、命运紧密相连。'},
+{u:'u4',q:'《少年中国说》象征配对',a:'红日初升→灿烂前程；河出伏流→发展不可估量；潜龙腾渊→突然崛起；乳虎啸谷→巨大声威；鹰隼试翼→冲天气势；奇花初胎→美好未来；干将发硎→奋发有为。'},
+// 第五单元
+{u:'u5',q:'《太阳》是什么文？写了太阳哪三个特点？',a:'说明文。距离地球远、体积大、温度高，以及太阳和人类的密切关系，激起探索大自然奥秘的兴趣。'},
+{u:'u5',q:'"约""差不多"能删吗？为什么？',a:'不能删。它们有大概、不确定的意思，体现说明文语言的准确性、科学性、严谨性。删去后句意与实际不符。'},
+{u:'u5',q:'《金字塔》什么形式？写了什么特点？',a:'说明文，采用非连续性文本形式，图文结合。展现金字塔历史悠久、规模宏大、工艺高超，表现古埃及人的非凡智慧与高超工艺。'},
+{u:'u5',q:'世界最大的金字塔？建于何时？四大文明古国？',a:'胡夫金字塔，建于公元前2600年左右。四大文明古国：古巴比伦、古埃及、古印度、中国。'},
+{u:'u5',q:'五种说明方法及标志词？',a:'举例子（例如、比如）通俗易懂；列数字（具体数字）准确具体；打比方（好像、仿佛、像）生动形象；作比较（比、相对于）突出特征；分类别（分为几类）。'},
+{u:'u5',q:'多义词"姿态"的两种意思造句',a:'姿势样子：桂花树的样子笨笨的，不像梅树那样有姿态。态度气度：大家以全新的姿态迎接新年的到来。'},
+{u:'u5',q:'多义词"温和/新鲜/骄傲/体面"各两义',a:'温和：气候（海南气候温和）/性格（老师很温和）。新鲜：没变质（吃新鲜的）/新奇（会用电脑不是新鲜事）/空气洁净（空气新鲜）。骄傲：炫耀（别骄傲）/自豪（为英雄父亲骄傲）。体面：光荣（当科学家体面）/好看（长得体面）。'},
+{u:'u5',q:'褒义/贬义动物成语归类',a:'褒义：卧虎藏龙、龙飞凤舞、凤毛麟角、如虎添翼、龙马精神、鹤立鸡群、鱼跃龙门、一马当先。贬义：鼠目寸光、抱头鼠窜、狼心狗肺、狼狈为奸、狡兔三窟、呆若木鸡、虾兵蟹将、黔驴技穷。'},
+// 第六单元
+{u:'u6',q:'《慈母情深》作者？讲什么事？',a:'梁晓声。家境极端贫困下，母亲毫不犹豫给"我"钱买《青年近卫军》，体现母亲对子女无私的爱和"我"对母亲的爱与感激。'},
+{u:'u6',q:'三个"我的母亲"、四个"立刻"是什么修辞？作用？',a:'都是反复。三个"我的母亲"通过动作、神态描写表现母亲辛苦疲惫和惊讶；四个"立刻"表明母亲动作快节奏快，突出不辞辛苦、争分夺秒。'},
+{u:'u6',q:'"鼻子一酸"的原因？',a:'觉得家里困难、母亲工作不易，自己还要钱买书，心里愧疚、感激。'},
+{u:'u6',q:'《父爱之舟》作者？顺序？手法？',a:'吴冠中。按时间顺序，采用倒叙手法，以梦的形式呈现往事。表现父亲无微不至深沉的爱和作者的无限感激思念。'},
+{u:'u6',q:'《父爱之舟》为什么取这个题目？',a:'实指姑爹的小渔船，虚指父亲的爱。此舟反复出现是全文线索，承载父亲对"我"的爱和期望，也承载"我"对父亲的感激思念。'},
+{u:'u6',q:'《航天员写给孩子的信》作者？',a:'航天员刘洋出征前写给孩子们的信。抒发对孩子的牵挂不舍，讲述履行使命、报效祖国的坚定选择，寄望孝敬长辈、心怀梦想、养成好习惯，彰显舍小家为大家的责任担当。'},
+{u:'u6',q:'《游子吟》作者？体现母爱、歌颂母爱的句子？',a:'唐代孟郊。细节体现：临行密密缝，意恐迟迟归。直接歌颂：谁言寸草心，报得三春晖。'},
+{u:'u6',q:'结尾作用的四种情况？',a:'A照应题目点明主题；B首尾呼应总结全文；C照应开头饱含深情；D意味深长引人深思。'},
+// 第七单元
+{u:'u7',q:'《山居秋暝》作者？字？表达什么？',a:'唐代王维，字摩诘。描写秋雨后山中清幽风光和村民淳朴风尚，表达寄情山水田园、对闲适无忧无虑生活的向往。'},
+{u:'u7',q:'《山居秋暝》名句归类',a:'诗中有画：明月松间照，清泉石上流。以动衬静：竹喧归浣女，莲动下渔舟。喜爱山间美景、归隐：随意春芳歇，王孙自可留。'},
+{u:'u7',q:'《枫桥夜泊》作者？写什么情感？',a:'唐代张继。描写秋天夜泊枫桥的江边景色，勾勒意境凄清的秋江夜泊图，表达孤寂、忧愁。"月落乌啼霜满天，江枫渔火对愁眠"写旅途愁绪。'},
+{u:'u7',q:'《早春呈水部张十八员外》作者？名句？',a:'唐代韩愈。写长安早春，表达赞美喜爱。比喻句：天街小雨润如酥，草色遥看近却无。喜爱早春：最是一年春好处，绝胜烟柳满皇都。另：竹外桃花三两枝，春江水暖鸭先知。'},
+{u:'u7',q:'《第一场雪》顺序？特点？',a:'时间顺序：下雪前（阴云密布）→下雪时（漫天飞舞）→下雪后（粉妆玉砌）。雪来得快、下得大、景色美。由"瑞雪兆丰年"联想，表达喜爱雪景、期盼丰收。'},
+{u:'u7',q:'《白鹭》作者？三幅画面？首尾句？',a:'郭沫若，原名郭开贞。三幅画：白鹭水田钓鱼图、枝头独立图、空中低飞图。开头"白鹭是一首精巧的诗"，结尾"白鹭实在是一首诗，一首韵在骨子里的散文诗"，首尾呼应。'},
+{u:'u7',q:'写白鹭的诗句？',a:'两个黄鹂鸣翠柳，一行白鹭上青天。西塞山前白鹭飞，桃花流水鳜鱼肥。'},
+{u:'u7',q:'俗语与成语对应（一）',a:'鼻子都气歪了→气急败坏；盼星星盼月亮→望眼欲穿；前怕狼后怕虎→畏首畏尾；鸡蛋里挑骨头→吹毛求疵；此地无银三百两→欲盖弥彰；绣花枕头稻草芯→外强中干。'},
+{u:'u7',q:'俗语与成语对应（二）',a:'打开天窗说亮话→直言不讳；吃水不忘挖井人→饮水思源；做一天和尚撞一天钟→得过且过；赶鸭子上架→强人所难；屋漏偏逢连夜雨→祸不单行；搬起石头砸自己的脚→自作自受。'},
+// 第八单元
+{u:'u8',q:'《古人谈读书》第一则出自哪？态度和方法？',a:'出自《论语》，记录孔子及弟子言行。学习态度：诚实待学、谦虚好学、学而不厌、勤奋好学；学习方法：默而识之、学思结合。'},
+{u:'u8',q:'《论语》名言归类',a:'勤勉：我非生而知之者，好古，敏以求之者也。谦虚：敏而好学，不耻下问。学思结合：吾尝终日不食，终夜不寝，以思，无益，不如学也。实事求是：知之为知之，不知为不知，是知也。进取：学如不及，犹恐失之。持之以恒：默而识之，学而不厌，诲人不倦。'},
+{u:'u8',q:'朱熹"读书三到"是什么？哪个最重要？',a:'心到、眼到、口到，心到最重要。原因："心不在此，则眼不看仔细，心眼既不专一，却只漫浪诵读，决不能记，记亦不能久也。"读书要专心致志。'},
+{u:'u8',q:'文言字词：知、敏、好、识、厌、诲、急',a:'知=同"智"智慧；敏=聪敏（敏以求之=勤勉）；好=喜好；识=记住；厌=满足；诲=教诲；不耻=以…为耻；下问=向地位学问不如自己的人请教；余尝谓=说；漫浪=随意；心到最急=要紧重要。'},
+{u:'u8',q:'《忆读书》作者？原名？表达了什么？',a:'冰心，原名谢婉莹。按时间顺序回忆读书经历、经验、选书标准和方法。表达"读书是我生命中最大的快乐""读书好，多读书，读好书"。'},
+{u:'u8',q:'"读书好，多读书，读好书"三层意思？',a:'开卷有益；博览群书；读对身心发展有益的书。是本文的中心句。'},
+{u:'u8',q:'《圆明园的毁灭》表达了什么？写昔日辉煌的作用？',a:'表达对祖国灿烂文化的无限热爱、对侵略者野蛮行径的无比愤慨，激发不忘国耻、振兴中华的责任感。写辉煌是为衬托侵略者滔天罪行和我国饱受的屈辱苦难，增强责任感使命感。'},
+{u:'u8',q:'圆明三园？从哪三方面写辉煌？',a:'圆明园、绮春园、长春园。第二至四自然段从布局、建筑风格、收藏的珍贵文物三方面介绍。'},
+{u:'u8',q:'《梅兰芳蓄须》讲了什么？体现什么？',a:'抗战时期，京剧表演艺术家梅兰芳为拒绝给日本人演戏，藏身租界、避居香港、蓄须明志、卖房度日、打针装病，直到胜利才剃须登台。体现强烈爱国之情和崇高民族气节。'},
+{u:'u8',q:'京剧四大行当？梅兰芳唱哪个？代表作？',a:'生、旦、净、丑。梅兰芳唱旦角，代表作《霸王别姬》《贵妃醉酒》。'},
+{u:'u8',q:'褒义/贬义成语',a:'褒义：足智多谋、呕心沥血、兴高采烈、举世闻名。贬义：臭名远扬、诡计多端、得意忘形、处心积虑。'},
+{u:'u8',q:'太平景象/乱世景象成语',a:'太平：太平盛世、国泰民安、丰衣足食、安居乐业、政通人和、人寿年丰、夜不闭户、路不拾遗。乱世：多事之秋、兵荒马乱、流离失所、生灵涂炭、家破人亡、哀鸿遍野、民不聊生、内忧外患。'},
+{u:'u8',q:'《走遍天下书为侣》作者？把书比作什么？',a:'英国女作家尤安·艾肯。以假设开篇，把书比作朋友、家、故地，分享反复读一本书的方法，表达"书常读常新"及对书的热爱珍视。'},
+{u:'u8',q:'《九成宫醴泉铭》谁的作品？《观书有感》名句？',a:'初唐书法家欧阳询，楷书用笔工整、笔力刚劲。朱熹《观书有感》：问渠那得清如许？为有源头活水来。'},
+];
+
+// 闯关题
+const QUIZ=[
+{u:'u1',q:'《桂花雨》的作者是？',o:['琦君','许地山','冯骥才','梁晓声'],a:0,e:'琦君，课文用借物抒情的手法，表达对故乡和童年的怀念。'},
+{u:'u1',q:'《桂花雨》主要运用的写作手法是？',o:['借物喻人','借物抒情','借景抒情','对比'],a:1,e:'《桂花雨》借桂花抒发思乡念亲之情，是借物抒情；《落花生》才是借物喻人。'},
+{u:'u1',q:'《落花生》的作者笔名是？',o:['落华生','鲁迅','冰心','老舍'],a:0,e:'许地山，笔名落华生。'},
+{u:'u1',q:'《落花生》按事情发展顺序，重点写的是？',o:['种花生','收花生','吃花生','议花生'],a:3,e:'四件事：种→收→吃→议，重点写"议花生"，由此悟出做人的道理。'},
+{u:'u1',q:'"人要做有用的人，不要做只讲体面……"出自哪篇？',o:['《桂花雨》','《落花生》','《珍珠鸟》','《白鹭》'],a:1,e:'出自《落花生》，借花生说明做人道理，是借物喻人。'},
+{u:'u1',q:'《珍珠鸟》的中心句是？',o:['信赖，往往创造出美好的境界','落红不是无情物','人要做有用的人','桂花再香也比不上家乡的'],a:0,e:'"信赖，往往创造出美好的境界"是全文中心句。'},
+{u:'u1',q:'"落红不是无情物，化作春泥更护花"歌颂的是？',o:['思乡','奉献','爱国','惜时'],a:1,e:'龚自珍诗句，歌颂默默奉献精神。'},
+{u:'u2',q:'《将相和》中"将"和"相"分别指？',o:['廉颇、蔺相如','蔺相如、廉颇','赵王、秦王','项羽、刘邦'],a:0,e:'"将"指廉颇，"相"指蔺相如，"和"是和好。'},
+{u:'u2',q:'《将相和》改写自哪部史书？',o:['《史记》','《汉书》','《资治通鉴》','《左传》'],a:0,e:'根据汉代司马迁《史记·廉颇蔺相如列传》改写。'},
+{u:'u2',q:'下列哪个不是《将相和》中的故事？',o:['完璧归赵','渑池会面','负荆请罪','卧薪尝胆'],a:3,e:'三个小故事是完璧归赵、渑池会面、负荆请罪；卧薪尝胆的主人公是勾践。'},
+{u:'u2',q:'"纸上谈兵"对应的历史人物是？',o:['赵括','刘备','孙膑','曹操'],a:0,e:'纸上谈兵—赵括；三顾茅庐—刘备；围魏救赵—孙膑；望梅止渴—曹操。'},
+{u:'u2',q:'《什么比猎豹的速度更快》中速度最快的是？',o:['猎豹','火箭','流星体','光'],a:3,e:'由慢到快：人、鸵鸟、猎豹、游隼、喷气式飞机、火箭、流星体、光。光最快。'},
+{u:'u2',q:'"诺曼底号"遇难记的作者是？',o:['雨果','托尔斯泰','高尔基','巴尔扎克'],a:0,e:'法国作家维克多·雨果，代表作《巴黎圣母院》《悲惨世界》。'},
+{u:'u2',q:'《冀中的地道战》对应的提高阅读速度方法是？',o:['带着问题读','集中注意力、不回读','借助关键语句读','连词成句地读'],a:1,e:'《冀》—集中注意力不回读；《将》—连词成句；《什》—借助关键语句；《诺》—带着问题读。'},
+{u:'u2',q:'"莫等闲，白了少年头，空悲切"是谁的名言？',o:['陶渊明','岳飞','毛泽东','朱熹'],a:1,e:'岳飞《满江红》。陶渊明："盛年不重来，一日难再晨。"'},
+{u:'u3',q:'《猎人海力布》的体裁是？',o:['神话','民间故事','寓言','童话'],a:1,e:'是一则民间故事，赞美海力布热心助人、舍己救人。'},
+{u:'u3',q:'《牛郎织女（一）》由谁整理？',o:['叶圣陶','冰心','老舍','郭沫若'],a:0,e:'由叶圣陶整理。'},
+{u:'u3',q:'牛郎织女每年农历哪天相会？',o:['七月初七','八月十五','正月十五','五月初五'],a:0,e:'每年农历七月初七（七夕）相会。'},
+{u:'u3',q:'下列哪个不属于中国古代四大民间故事？',o:['《牛郎织女》','《白蛇传》','《西游记》','《孟姜女哭长城》'],a:2,e:'四大民间故事：牛郎织女、梁山伯与祝英台、孟姜女哭长城、白蛇传。'},
+{u:'u3',q:'《乞巧》描写的是哪个传统节日？',o:['春节','七夕','中秋','清明'],a:1,e:'唐代林杰《乞巧》描写七夕节盛况。'},
+{u:'u4',q:'《示儿》的作者及体裁是？',o:['陆游·绝笔诗','林升·题壁诗','龚自珍·杂诗','苏轼·词'],a:0,e:'陆游的绝笔诗，以遗嘱口吻表达收复失地的渴望。'},
+{u:'u4',q:'"王师北定中原日，家祭无忘告乃翁"是陆游的？',o:['遗憾','遗愿和遗嘱','写景','抒情'],a:1,e:'这是遗愿和遗嘱；遗憾是"但悲不见九州同"。'},
+{u:'u4',q:'《题临安邸》中"游人"实际指？',o:['普通游客','南宋权贵','读书人','外国使节'],a:1,e:'"游人"指忘了国难、苟且偷安、寻欢作乐的南宋权贵。'},
+{u:'u4',q:'《己亥杂诗》的作者是哪个朝代？',o:['唐','宋','清','明'],a:2,e:'清代诗人龚自珍。'},
+{u:'u4',q:'《少年中国说》的作者是？',o:['梁启超','康有为','鲁迅','李大钊'],a:0,e:'近代政治家、文学家梁启超，运用排比、象征手法。'},
+{u:'u4',q:'"潜龙腾渊，鳞爪飞扬"象征少年中国的？',o:['灿烂前程','突然崛起','巨大声威','美好未来'],a:1,e:'潜龙腾渊→突然崛起；红日初升→灿烂前程；乳虎啸谷→巨大声威。'},
+{u:'u4',q:'"人生自古谁无死，留取丹心照汗青"表达？',o:['思乡','爱国','奉献','惜时'],a:1,e:'文天祥的爱国诗句。'},
+{u:'u5',q:'《太阳》中"约有一亿五千万千米"用的说明方法是？',o:['举例子','列数字','打比方','作比较'],a:1,e:'有具体数字就是列数字。'},
+{u:'u5',q:'"太阳是个大火球"用了什么说明方法？',o:['打比方','列数字','分类别','举例子'],a:0,e:'"是……火球"把太阳比作火球，是打比方。'},
+{u:'u5',q:'"约""差不多"能否删去？',o:['能，更简洁','不能，体现语言准确严谨','能，意思不变','无所谓'],a:1,e:'不能删，体现说明文语言准确性、科学性、严谨性。'},
+{u:'u5',q:'世界四大文明古国不包括？',o:['古巴比伦','古埃及','古印度','古罗马'],a:3,e:'四大文明古国：古巴比伦、古埃及、古印度、中国。'},
+{u:'u5',q:'"如虎添翼"按感情色彩属于？',o:['褒义词','贬义词','中性词','都不是'],a:0,e:'如虎添翼、龙马精神、鹤立鸡群等都是褒义；鼠目寸光、狼狈为奸是贬义。'},
+{u:'u5',q:'"骄傲"表示"自豪"的造句是？',o:['他骄傲得尾巴翘上天','我为有一个英雄父亲而骄傲','骄傲使人落后','别骄傲自满'],a:1,e:'"为英雄父亲骄傲"表示自豪；其余表示炫耀。'},
+{u:'u6',q:'《慈母情深》的作者是？',o:['梁晓声','吴冠中','冰心','刘洋'],a:0,e:'梁晓声。母亲毫不犹豫给钱买《青年近卫军》。'},
+{u:'u6',q:'"背直起来了，我的母亲……"连用三个"我的母亲"是？',o:['排比','反复','设问','夸张'],a:1,e:'反复修辞，通过动作神态描写表现母亲辛苦疲惫和惊讶。'},
+{u:'u6',q:'《父爱之舟》采用的手法与顺序是？',o:['顺叙、插叙','倒叙、时间顺序','倒叙、空间顺序','顺叙、时间顺序'],a:1,e:'按时间顺序，采用倒叙手法，以梦的形式呈现往事。'},
+{u:'u6',q:'"父爱之舟"实指什么？',o:['小船（姑爹的小渔船）','轮船','作者的梦想','父亲的汽车'],a:0,e:'实指姑爹的小渔船，虚指父亲的爱，是全文线索。'},
+{u:'u6',q:'"谁言寸草心，报得三春晖"出自？',o:['《游子吟》','《示儿》','《乞巧》','《观书有感》'],a:0,e:'唐代孟郊《游子吟》，直接歌颂母爱伟大无私。'},
+{u:'u7',q:'《山居秋暝》的作者及其字是？',o:['王维，字摩诘','张继，字懿孙','韩愈，字退之','李白，字太白'],a:0,e:'唐代王维，字摩诘。'},
+{u:'u7',q:'"明月松间照，清泉石上流"体现？',o:['以动衬静','诗中有画',' directly抒情','借物喻人'],a:1,e:'体现"诗中有画，画中有诗"；"竹喧归浣女，莲动下渔舟"才是以动衬静。'},
+{u:'u7',q:'《枫桥夜泊》表达的情感是？',o:['喜悦','孤寂忧愁','思乡','爱国'],a:1,e:'描绘秋江夜泊图，表达旅途孤寂、忧愁。'},
+{u:'u7',q:'"天街小雨润如酥，草色遥看近却无"的作者是？',o:['王维','张继','韩愈','杜甫'],a:2,e:'唐代韩愈《早春呈水部张十八员外》，描写早春。'},
+{u:'u7',q:'《第一场雪》的写作顺序是？',o:['空间顺序','时间顺序','事情发展','由整体到部分'],a:1,e:'按时间顺序：下雪前→下雪时→下雪后。'},
+{u:'u7',q:'《白鹭》的作者是？',o:['郭沫若','叶圣陶','老舍','巴金'],a:0,e:'郭沫若，原名郭开贞。寓情于物的散文。'},
+{u:'u7',q:'"鼻子都气歪了"对应的成语是？',o:['望眼欲穿','气急败坏','畏首畏尾','吹毛求疵'],a:1,e:'气急败坏。盼星星盼月亮→望眼欲穿；前怕狼后怕虎→畏首畏尾。'},
+{u:'u7',q:'"搬起石头砸自己的脚"对应成语？',o:['祸不单行','自作自受','强人所难','饮水思源'],a:1,e:'自作自受。屋漏偏逢连夜雨→祸不单行；赶鸭子上架→强人所难。'},
+{u:'u8',q:'《古人谈读书》第一则名言出自？',o:['《论语》','《孟子》','《道德经》','《庄子》'],a:0,e:'出自《论语》，记录孔子及其弟子言行。'},
+{u:'u8',q:'朱熹"读书三到"中最重要的是？',o:['心到','眼到','口到','手到'],a:0,e:'心到最重要。"心不在此，则眼不看仔细……"'},
+{u:'u8',q:'"知之为知之，不知为不知，是知也"中"知"意思是？',o:['知道','同"智"，智慧','知识','认识'],a:1,e:'最后一个"知"同"智"，读zhì，意思是智慧。'},
+{u:'u8',q:'《忆读书》的作者原名是？',o:['谢婉莹','沈德鸿','李尧棠','周树人'],a:0,e:'冰心，原名谢婉莹。'},
+{u:'u8',q:'"读书好，多读书，读好书"是《忆读书》的？',o:['中心句','过渡句','总起句','结尾句'],a:0,e:'是本文中心句，含三层意思：开卷有益、博览群书、读有益的书。'},
+{u:'u8',q:'圆明园由哪三园组成？',o:['圆明园、绮春园、长春园','圆明园、颐和园、畅春园','圆明园、万寿园、长春园'],a:0,e:'圆明三园：圆明园、绮春园、长春园。'},
+{u:'u8',q:'《梅兰芳蓄须》中梅兰芳唱哪个行当？',o:['生','旦','净','丑'],a:1,e:'京剧四大行当生旦净丑，梅兰芳唱旦角，代表作《霸王别姬》《贵妃醉酒》。'},
+{u:'u8',q:'"问渠那得清如许？为有源头活水来"出自？',o:['《观书有感》','《乞巧》','《示儿》','《己亥杂诗》'],a:0,e:'宋代朱熹《观书有感》，说明不断学习才能有新境界。'},
+{u:'u8',q:'下列哪组全是太平景象成语？',o:['兵荒马乱、流离失所','太平盛世、国泰民安','多事之秋、民不聊生','家破人亡、哀鸿遍野'],a:1,e:'太平盛世、国泰民安、丰衣足食、安居乐业等都是太平景象。'},
+];
+
+// 记忆口诀
+const TIPS=[
+{u:'u1',t:'第一单元作者一句话记',c:'琦君桂花思故乡，落华生（许地山）花生教做人，冯骥才的珍珠鸟——信赖创造好境界。'},
+{u:'u1',t:'《落花生》四步曲',c:'种花生 → 收花生 → 吃花生 → 议花生。\n口诀：种、收、吃、议，"议"是重点。\n手法别混淆：桂花雨=借物抒情，落花生=借物喻人。'},
+{u:'u2',t:'将相和三故事',c:'完璧归赵 → 渑池会面 → 负荆请罪\n口诀：完璧、渑池、负荆请。\n"将"是廉颇（武），"相"是蔺相如（文）。'},
+{u:'u2',t:'成语人物配对',c:'卧薪尝胆—勾践　纸上谈兵—赵括　三顾茅庐—刘备\n指鹿为马—赵高　围魏救赵—孙膑　望梅止渴—曹操\n完璧归赵—蔺相如　负荆请罪—廉颇'},
+{u:'u2',t:'速度排序（由慢到快）',c:'人 → 鸵鸟 → 猎豹 → 游隼 → 喷气式飞机 → 火箭 → 流星体 → 光\n口诀：人鸵猎隼，机箭星光，光最快。'},
+{u:'u2',t:'阅读提速四法',c:'《冀中的地道战》—集中注意力，不回读\n《将相和》—连词成句地读\n《什么比猎豹的速度更快》—借助关键语句读\n《"诺曼底号"遇难记》—带着问题读'},
+{u:'u2',t:'惜时名言三连',c:'陶渊明：盛年不重来，一日难再晨\n岳飞：莫等闲，白了少年头，空悲切\n毛泽东：一万年太久，只争朝夕'},
+{u:'u3',t:'四大民间故事',c:'《牛郎织女》《梁山伯与祝英台》《孟姜女哭长城》《白蛇传》\n口诀：牛、梁、孟、白。'},
+{u:'u3',t:'人物品质一副对联式',c:'海力布—热心助人舍己救人；牛郎—勤劳善良；织女—美丽手巧\n老牛—知恩图报；王母—残暴专横；哥嫂—冷酷自私'},
+{u:'u4',t:'爱国三首诗',c:'陆游《示儿》：王师北定中原日，家祭无忘告乃翁（遗愿遗嘱）\n林升《题临安邸》：山外青山楼外楼，西湖歌舞几时休（讽刺）\n龚自珍《己亥杂诗》：我劝天公重抖擞，不拘一格降人才（盼人才）'},
+{u:'u4',t:'少年中国说象征配对',c:'红日初升→灿烂前程　河出伏流→不可估量\n潜龙腾渊→突然崛起　乳虎啸谷→巨大声威\n鹰隼试翼→冲天气势　奇花初胎→美好未来\n干将发硎→奋发有为'},
+{u:'u5',t:'五种说明方法+标志词',c:'举例子—例如、比如（通俗）\n列数字—具体数字（准确）\n打比方—好像、仿佛、像（生动）\n作比较—比、相对于（突出）\n分类别—分为几类\n口诀：举列打作分。'},
+{u:'u5',t:'四大文明古国',c:'古巴比伦、古埃及、古印度、中国\n口诀：巴、埃、印、中。'},
+{u:'u5',t:'动物成语分褒贬',c:'褒义（夸人）：卧虎藏龙、龙飞凤舞、凤毛麟角、如虎添翼、龙马精神、鹤立鸡群、鱼跃龙门、一马当先\n贬义（骂人）：鼠目寸光、抱头鼠窜、狼心狗肺、狼狈为奸、狡兔三窟、呆若木鸡、虾兵蟹将、黔驴技穷'},
+{u:'u6',t:'《慈母情深》两个反复',c:'三个"我的母亲"→动作神态，辛苦疲惫\n四个"立刻"→动作快，争分夺秒\n都是"反复"修辞。"鼻子一酸"=愧疚+感激。'},
+{u:'u6',t:'《父爱之舟》线索',c:'实指姑爹的小渔船，虚指父亲的爱。\n场景串记：卖茧、买枇杷、住旅店、逛庙会、背上学、凑学费、铺床、摇船、考学、缝棉被。'},
+{u:'u7',t:'古诗词三首作者',c:'王维《山居秋暝》—明月松间照（诗中有画）\n张继《枫桥夜泊》—江枫渔火对愁眠（孤寂忧愁）\n韩愈《早春》—草色遥看近却无（早春喜爱）'},
+{u:'u7',t:'《白鹭》三幅画+首尾',c:'水田钓鱼图、枝头独立图、空中低飞图\n开头：白鹭是一首精巧的诗\n结尾：一首韵在骨子里的散文诗（首尾呼应）'},
+{u:'u7',t:'俗语成语配对口诀',c:'气歪鼻子—气急败坏　盼星星—望眼欲穿　前怕狼后怕虎—畏首畏尾\n挑骨头—吹毛求疵　此地无银—欲盖弥彰　稻草芯—外强中干\n开窗说话—直言不讳　吃水挖井—饮水思源　和尚撞钟—得过且过\n赶鸭上架—强人所难　屋漏连雨—祸不单行　砸自己脚—自作自受'},
+{u:'u8',t:'读书三到+读书好',c:'朱熹三到：心到、眼到、口到（心到最急）\n冰心：读书好（开卷有益）、多读书（博览群书）、读好书（读有益的书）'},
+{u:'u8',t:'太平 vs 乱世成语',c:'太平：太平盛世、国泰民安、丰衣足食、安居乐业、政通人和、人寿年丰、夜不闭户、路不拾遗\n乱世：多事之秋、兵荒马乱、流离失所、生灵涂炭、家破人亡、哀鸿遍野、民不聊生、内忧外患'},
+{u:'u8',t:'文言实词速记',c:'知=智（智慧）　敏=聪敏/勤勉　好=喜好　识=记住\n厌=满足　诲=教诲　谓=说　漫浪=随意　急=要紧\n不耻=以…为耻　下问=向不如自己的人请教'},
+];
+
+/* ===================== 状态与逻辑 ===================== */
+const SUBJECT='chinese';
+const LS={q:'wydb_quiz_done',w:'wydb_wrong',f:'wydb_filter'};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let state={
+  quizList:[], qi:0, qRight:0, combo:0, answered:false,
+  cardList:[], ci:0,
+  filterAll:'all', filterCards:'all', filterTips:'all'
+};
+function safeParse(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
+let doneMap = PlatformStore.loadState().subjects[SUBJECT].done || {};
+let wrongIds = PlatformStore.getActiveWrongIds(SUBJECT);
+let wrongFilter = 'pending'; // 错题本筛选：pending 未掌握 / mastered 已掌握 / all 全部
+function wrongTitle(id){
+  if(typeof id==='string' && typeof findItem==='function'){const it=findItem(id);return it?it.q:'';}
+  const q=QUIZ[id];return q?q.q:'';
+}
+
+function unitName(id){return (UNITS.find(u=>u.id===id)||{}).name||''}
+
+function buildFilters(boxId, key, onChange){
+  const box=$('#'+boxId);
+  box.innerHTML=UNITS.map(u=>`<button class="chip ${state[key]===u.id?'on':''}" data-u="${u.id}">${u.name}</button>`).join('');
+  box.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{
+    state[key]=b.dataset.u; localStorage.setItem(LS.f+'_'+key,state[key]);
+    buildFilters(boxId,key,onChange); onChange();
+  });
+}
+
+/* ---- 闯关 ---- */
+function startQuiz(){
+  state.quizList=state.filterAll==='all'?QUIZ.map((q,i)=>({...q,id:i})):QUIZ.map((q,i)=>({...q,id:i})).filter(q=>q.u===state.filterAll);
+  state.qi=0; state.qRight=0; state.combo=0;
+  renderQuiz();
+}
+function renderQuiz(){
+  const total=state.quizList.length;
+  if(state.qi>=total){
+    $('#qProg').textContent=`${total}/${total}`;
+    $('#qBar').style.width='100%';
+    const pendNow=PlatformStore.getStats(SUBJECT).pending;
+    const wrongRound=Math.max(0,total-state.qRight);
+    $('#qBody').innerHTML=`<div class="done"><div class="big">${(pendNow>0||wrongRound>0)?'💪':'🎉'}</div><h2 style="margin:8px 0">闯关完成！</h2><p style="color:var(--sub)">答对 <b style="color:var(--ok);font-size:20px">${state.qRight}</b> / ${total} 题</p><p style="color:var(--sub);font-size:13px;margin-top:8px">${pendNow>0?'有 '+pendNow+' 道错题还卡着，不用回到入口重来，直接去补掉这个漏洞。':(wrongRound>0?'这一轮做错了 '+wrongRound+' 题，去错题本把它们清掉。':'这一轮全部答对，太棒了！')}</p>${(pendNow>0||wrongRound>0)?'<button class="btn" id="goFixWrong" style="margin-top:14px">🔁 去补这个漏洞（'+(pendNow>0?pendNow:wrongRound)+' 题）</button>':''}</div>`;
+    $('#qFoot').style.display='none';
+    const fixBtn=$('#goFixWrong');if(fixBtn)fixBtn.onclick=()=>{wrongFilter='pending';const tab=document.querySelector('.tab[data-p="wrong"]');if(tab)tab.click();};
+    return;
+  }
+  const q=state.quizList[state.qi];
+  $('#qProg').textContent=`${state.qi}/${total}`;
+  $('#qRight').textContent=state.qRight;
+  $('.combo').textContent=state.combo;
+  $('#qBar').style.width=(state.qi/total*100)+'%';
+  state.answered=false;
+  let html=`<div class="qmeta">第 ${state.qi+1} 题 · ${unitName(q.u)}</div><div class="qtext">${q.q}</div>`;
+  if(q.o){
+    html+=`<div class="opts">${q.o.map((o,i)=>`<button class="opt" data-i="${i}">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}</div>`;
+  }else{
+    html+=`<div class="fillin"><input type="text" id="fillAns" placeholder="输入答案，或点下方看解析"><button class="btn" id="checkFill">确定</button><button class="btn ghost" id="showFill">看答案</button></div>`;
+  }
+  html+=`<div class="explain" id="explain"></div>`;
+  $('#qBody').innerHTML=html;
+  $('#qFoot').style.display='none';
+
+  if(q.o){
+    $$('.opts .opt').forEach(b=>b.onclick=()=>judge(parseInt(b.dataset.i),q.o[parseInt(b.dataset.i)]));
+  }else{
+    $('#checkFill').onclick=()=>{
+      const v=$('#fillAns').value.trim();
+      if(!v)return;
+      const ok=isFillCorrect(v,q.a);
+      judge(ok?q.a:null, v);
+    };
+    $('#showFill').onclick=()=>judge(null,q.a);
+  }
+}
+function isFillCorrect(v,ans){
+  const norm=s=>s.replace(/[，。、；：""''\s]/g,'');
+  const a=norm(ans), x=norm(v);
+  return a.includes(x)||x.includes(a)||a===x;
+}
+function judge(sel,userAns){
+  if(state.answered)return; state.answered=true;
+  const q=state.quizList[state.qi];
+  const correct = sel===q.a;
+  if(sel!==null && correct){state.qRight++;state.combo++;markDone(q.id,true);removeWrong(q.id);}
+  else{state.combo=0;markDone(q.id,false);if(sel!==null||!q.o)addWrong(q.id,userAns);}
+  $('#qRight').textContent=state.qRight; $('.combo').textContent=state.combo;
+  if(q.o){
+    $$('.opts .opt').forEach((b,i)=>{
+      b.classList.add('dim');
+      if(i===q.a)b.classList.add('right');
+      if(i===sel && sel!==q.a)b.classList.add('wrong');
+    });
+  }else{
+    $('#fillAns').disabled=true; $('#checkFill').disabled=true;
+  }
+  const ex=$('#explain');
+  ex.innerHTML=`<b>${correct?'✅ 答对了！':'❌ 正确答案：'+(q.o?q.o[q.a]:q.a)}</b><br>${q.e}`;
+  ex.classList.add('show');
+  $('#qFoot').style.display='flex';
+}
+function markDone(id,ok){
+  const cur=doneMap[id];
+  if(!cur||!cur.ok) doneMap[id]={ok:!!ok,n:(cur?.n||0)+1};
+  else if(!ok) doneMap[id]={ok:false,n:cur.n+1};
+  PlatformStore.markDone(SUBJECT,id,ok);
+}
+// 根据题干自动推断可疑根因（用于错题本定位薄弱点）
+function guessRootCause(questionText){
+  const q=questionText||'';
+  if(/作者|笔名|出自|作家|文学家/.test(q))return '文学常识与作者';
+  if(/写作手法|借物|修辞|比喻|拟人|表达/.test(q))return '写作手法与表达';
+  if(/中心|主旨|思想|感情|精神|告诉|道理/.test(q))return '中心思想与情感';
+  if(/古诗|诗句|落红|默写|填空/.test(q))return '古诗文名句积累';
+  if(/成语|词语|意思|近义|反义/.test(q))return '词语理解与运用';
+  if(/顺序|事情发展|哪件事|重点写/.test(q))return '文章结构与顺序';
+  if(/历史|史书|人物|故事|改写自/.test(q))return '课文内容与出处';
+  return '待人工确认';
+}
+function addWrong(id,userAns){
+  if(!wrongIds.includes(id))wrongIds.push(id);
+  const qt=wrongTitle(id),item={qid:id,question:qt,rootCause:guessRootCause(qt)};
+  if(userAns!=null&&userAns!=='')item.userAnswer=String(userAns);
+  PlatformStore.addWrong(SUBJECT,item);
+}
+function removeWrong(id){wrongIds=wrongIds.filter(x=>x!==id);PlatformStore.markMastered(SUBJECT,id);renderWrong();}
+
+/* ---- 速记卡 ---- */
+function buildCards(){
+  state.cardList=state.filterCards==='all'?CARDS.slice():CARDS.filter(c=>c.u===state.filterCards);
+  state.ci=0; renderCard();
+}
+function renderCard(){
+  const c=state.cardList[state.ci];
+  if(!c)return;
+  $('#flipCard').classList.remove('flipped');
+  $('#cTag').textContent=unitName(c.u);
+  $('#cContent').innerHTML=`<div class="big">${c.q}</div>`;
+  $('#cCount').textContent=`${state.ci+1} / ${state.cardList.length}`;
+  $('#cHint').textContent='点击卡片翻面看答案';
+}
+
+/* ---- 口诀 ---- */
+function renderTips(){
+  const list=state.filterTips==='all'?TIPS:TIPS.filter(t=>t.u===state.filterTips);
+  $('#tList').innerHTML=list.length?list.map(t=>`
+    <div class="tip"><div class="u">${unitName(t.u)}</div><div class="t">🔑 ${t.t}</div><div class="c">${t.c}</div></div>
+  `).join(''):'<div class="empty"><div class="e">📭</div>暂无口诀</div>';
+}
+
+/* ---- 错题本 ---- */
+function escHtml(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function renderWrong(){
+  $$('#wrongFilters .chip').forEach(b=>b.classList.toggle('on',b.dataset.filter===wrongFilter));
+  const wrongs=PlatformStore.loadState().subjects[SUBJECT].wrong||[];
+  const list=wrongs.filter(w=>wrongFilter==='all'?true:(wrongFilter==='mastered'?!!w.mastered:!w.mastered));
+  if(!list.length){
+    const msg=wrongFilter==='mastered'?'还没有已掌握的错题，继续加油～':(wrongFilter==='all'?'错题本还是空的，去闯关测一测吧～':'太棒了，现在没有待掌握的错题！');
+    $('#wrongList').innerHTML='<div class="empty"><div class="e">🌟</div><p>'+msg+'</p></div>';return;
+  }
+  $('#wrongList').innerHTML=list.map(w=>{
+    const q=QUIZ[w.qid];if(!q)return '';
+    const idx=wrongs.indexOf(w),m=!!w.mastered,ans=q.o?q.o[q.a]:q.a;
+    const act=m?'<button class="btn ghost sm" data-back="'+idx+'">↩ 恢复未掌握</button>':'<button class="btn ghost sm" data-rid="'+idx+'">✅ 标记已掌握</button>';
+    const ua=w.userAnswer?'<p style="font-size:12.5px;color:var(--sub);margin:3px 0">你的答案：<b style="color:#c0392b">'+escHtml(w.userAnswer)+'</b></p>':'';
+    const rc='<p style="font-size:12.5px;color:#b36100;margin:3px 0">可疑根因：'+(w.rootCause?escHtml(w.rootCause):'待人工确认')+' <button class="btn ghost sm" data-rc="'+idx+'" style="padding:2px 8px;font-size:11px;margin-left:4px">✎ 修改</button></p>';
+    return `<div class="qcard"><div class="qmeta">${unitName(q.u)}${m?' · <span style="color:var(--ok);font-weight:700">已掌握</span>':''}</div>
+    <div class="qtext">${q.q}</div>
+    <div style="font-size:14px;color:var(--ok);font-weight:700;margin-bottom:6px">✅ 正确答案：${ans}</div>
+    ${ua}${rc}
+    <div style="font-size:12.5px;color:var(--sub);margin:2px 0">复习 ${w.reviewCount||0} 次 · ${q.e}</div>
+    <div style="text-align:right;margin-top:10px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btn ghost sm" data-retry="${idx}">🔁 再练一次</button>${act}</div></div>`;
+  }).join('');
+  $$('#wrongList [data-rid]').forEach(b=>b.onclick=()=>removeWrong(wrongs[parseInt(b.dataset.rid)].qid));
+  $$('#wrongList [data-back]').forEach(b=>b.onclick=()=>reviveWrong(wrongs[parseInt(b.dataset.back)].qid));
+  $$('#wrongList [data-retry]').forEach(b=>b.onclick=()=>retryWrong(wrongs[parseInt(b.dataset.retry)].qid));
+  $$('#wrongList [data-rc]').forEach(b=>b.onclick=()=>editRootCause(parseInt(b.dataset.rc)));
+}
+function editRootCause(wrongIdx){
+  const st=PlatformStore.loadState();
+  const w=(st.subjects[SUBJECT].wrong||[])[wrongIdx];
+  if(!w)return;
+  const nv=prompt('填写可疑根因', w.rootCause||'');
+  if(nv===null)return;
+  const v=nv.trim();if(!v)return;
+  w.rootCause=v;
+  PlatformStore.saveState(st);
+  renderWrong();
+}
+function reviveWrong(qid){
+  PlatformStore.addWrong(SUBJECT,{qid:qid,question:wrongTitle(qid)});
+  if(!wrongIds.includes(qid))wrongIds.push(qid);
+  renderWrong();
+}
+// 把某道错题作为单题重新载入闯关区，复用现有出题/判题逻辑
+function retryWrong(qid){
+  const q=QUIZ[qid];if(!q)return;
+  state.quizList=[{...q,id:qid}];state.qi=0;state.qRight=0;state.combo=0;
+  const tab=document.querySelector('.tab[data-p="quiz"]');if(tab)tab.click();
+  renderQuiz();window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ---- 事件 ---- */
+$$('.tab').forEach(t=>t.onclick=()=>{
+  $$('.tab').forEach(x=>x.classList.remove('on'));t.classList.add('on');
+  $$('.panel').forEach(p=>p.classList.remove('on'));
+  $('#'+t.dataset.p).classList.add('on');
+  if(t.dataset.p==='wrong')renderWrong();
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+$('#resetQ').onclick=()=>{if(confirm('重新开始当前闯关？进度会清零。'))startQuiz();};
+$('#nextQ').onclick=()=>{state.qi++;renderQuiz();};
+$('#flipCard').onclick=()=>{
+  const c=state.cardList[state.ci];if(!c)return;
+  const flipped=$('#flipCard').classList.toggle('flipped');
+  if(flipped){$('#cContent').innerHTML=`<div class="big" style="font-size:17px">${c.a}</div>`;$('#cHint').textContent='再点一次返回问题';}
+  else{$('#cContent').innerHTML=`<div class="big">${c.q}</div>`;$('#cHint').textContent='点击卡片翻面看答案';}
+};
+$('#prevC').onclick=()=>{state.ci=(state.ci-1+state.cardList.length)%state.cardList.length;renderCard();};
+$('#nextC').onclick=()=>{state.ci=(state.ci+1)%state.cardList.length;renderCard();};
+$('#shuffleC').onclick=()=>{state.cardList.sort(()=>Math.random()-.5);state.ci=0;renderCard();};
+$('#clearWrong').onclick=()=>{if(confirm('确定清空所有错题？')){wrongIds=[];PlatformStore.clearWrong(SUBJECT);renderWrong();}};
+
+/* ---- 数据备份 / 恢复（三科统一存储） ---- */
+function downloadBackup(){
+  try{
+    const blob=new Blob([PlatformStore.exportState()],{type:'application/json'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;
+    a.download='五年级学习数据备份_'+new Date().toISOString().slice(0,10)+'.json';
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }catch(err){alert('❌ 导出失败：'+((err&&err.message)||err));}
+}
+function restoreBackup(){
+  const input=document.createElement('input');
+  input.type='file';
+  input.accept='application/json,.json';
+  input.onchange=()=>{
+    const file=input.files&&input.files[0];
+    if(!file)return;
+    const reader=new FileReader();
+    reader.onerror=()=>alert('❌ 读取文件失败，请重试');
+    reader.onload=()=>{
+      try{
+        PlatformStore.importState(reader.result);
+        alert('✅ 已恢复，三科数据已同步，点击确定刷新页面');
+        location.reload();
+      }catch(err){
+        alert('❌ 恢复失败：'+((err&&err.message)||'文件格式不正确'));
+      }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+$('#btnExport').onclick=downloadBackup;
+$('#btnRestore').onclick=restoreBackup;
+$$('#wrongFilters .chip').forEach(b=>b.onclick=()=>{wrongFilter=b.dataset.filter;renderWrong();});
+
+/* ---- 初始化 ---- */
+function init(){
+  // 恢复上次筛选
+  ['All','Cards','Tips'].forEach(k=>{
+    const key='filter'+k;
+    const saved=localStorage.getItem(LS.f+'_'+key);
+    if(saved)state[key]=saved;
+  });
+  buildFilters('qFilters','filterAll',startQuiz);
+  buildFilters('cFilters','filterCards',buildCards);
+  buildFilters('tFilters','filterTips',renderTips);
+  wrongIds=PlatformStore.getActiveWrongIds(SUBJECT);
+  startQuiz(); buildCards(); renderTips(); renderWrong();
+}
+init();
+
+/* ---- 错题主动召回：科目页顶部横幅（待复习>0 时出现，点击直达错题本） ---- */
+function renderReviewBanner(){
+  const el=document.getElementById('reviewBanner');if(!el)return;
+  const p=PlatformStore.getStats(SUBJECT).pending;
+  if(p>0){el.classList.add('show');el.innerHTML='⚠️ 有 '+p+' 道错题待复习，先去清掉 →';}
+  else el.classList.remove('show');
+}
+const reviewBannerEl=document.getElementById('reviewBanner');
+if(reviewBannerEl)reviewBannerEl.onclick=()=>{wrongFilter='pending';const t=document.querySelector('.tab[data-p="wrong"]');if(t)t.click();};
+window.addEventListener('platform:state',renderReviewBanner);
+renderReviewBanner();
+</script>
+<script>
+(function(){
+  var sc = new URLSearchParams(location.search).get('sharecode');
+  var a = document.getElementById('backSel');
+  if(a && sc) a.href = 'index.html?sharecode=' + encodeURIComponent(sc);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<base href="/learning-platform/">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>五年级上册 · 速成宝典（语文 + 数学 + 英语）</title>
+<style>
+:root{
+  --bg:#f5f7fb; --card:#fff; --ink:#2b2d42; --sub:#6b6f83; --line:#e8e9f3;
+  --p1:#0984e3; --p2:#74b9ff; --shadow:0 8px 28px rgba(20,100,180,.10);
+  --gold:#f9b234;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased;
+  background:var(--bg);
+  background-image:radial-gradient(circle at 12% 8%,rgba(116,185,255,.20),transparent 42%),radial-gradient(circle at 88% 4%,rgba(255,183,77,.16),transparent 40%);
+  min-height:100vh;
+}
+.wrap{max-width:920px;margin:0 auto;padding:28px 18px 70px}
+.hero{
+  background:linear-gradient(135deg,#0984e3,#3d8be8 55%,#74b9ff);
+  color:#fff;border-radius:24px;padding:34px 30px;box-shadow:var(--shadow);
+  position:relative;overflow:hidden;
+}
+.hero:after{content:"";position:absolute;right:-60px;top:-70px;width:220px;height:220px;background:rgba(255,255,255,.12);border-radius:50%}
+.hero:before{content:"";position:absolute;right:60px;bottom:-90px;width:160px;height:160px;background:rgba(255,255,255,.08);border-radius:50%}
+.hero .badge{display:inline-block;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.38);padding:3px 12px;border-radius:20px;font-size:12px;margin-bottom:12px;position:relative;z-index:1}
+.hero h1{font-size:30px;font-weight:800;letter-spacing:.5px;position:relative;z-index:1}
+.hero p{opacity:.94;font-size:14.5px;margin-top:8px;position:relative;z-index:1}
+.hero .hint{margin-top:14px;font-size:13px;opacity:.9;position:relative;z-index:1}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+.card{
+  display:block;text-decoration:none;color:var(--ink);background:var(--card);
+  border-radius:22px;padding:24px 22px;box-shadow:var(--shadow);
+  border:2px solid transparent;transition:.22s ease;position:relative;overflow:hidden;
+}
+.card:hover{transform:translateY(-4px);border-color:var(--p2);box-shadow:0 14px 36px rgba(20,100,180,.16)}
+.card .ico{font-size:34px;line-height:1}
+.card h2{font-size:21px;margin:10px 0 4px;font-weight:800}
+.card .desc{font-size:13px;color:var(--sub);min-height:38px}
+.card{display:flex;flex-direction:column}
+.card .tags{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 16px}
+.card .go{margin-top:auto;align-self:flex-start}
+.card .card-status{font-size:12.5px;font-weight:700;min-height:20px;margin:2px 0 10px;padding:5px 10px;border-radius:9px;background:#f4f6fb;color:var(--sub);display:inline-block;align-self:flex-start}
+.card .card-status.has{background:#fff5e6;color:#b36100}
+.card .card-status.ok{background:#eafaf5;color:#0b7d6b}
+.card.math .card-status.has{background:#fff3e0;color:#b36100}
+.card.english .card-status.has{background:#fff3e0;color:#b36100}
+.card .tags span{font-size:12px;background:#eaf4ff;color:#0a6fc4;padding:3px 10px;border-radius:14px;font-weight:700}
+.card .go{display:inline-flex;align-items:center;gap:6px;font-size:14.5px;font-weight:800;color:#fff;background:var(--p1);padding:10px 20px;border-radius:12px}
+.card.math .tags span{background:#fff3e6;color:#b36100}
+.card.math .go{background:#f39c12}
+.card.math:hover{border-color:#ffc46b}
+.card.english .tags span{background:#e2f7f2;color:#0b7d6b}
+.card.english .go{background:#0e9f8a}
+.card.english:hover{border-color:#7ad9c8}
+.card .stat{position:absolute;right:18px;top:20px;font-size:12px;color:var(--sub);background:#f4f6fb;padding:4px 10px;border-radius:12px;font-weight:700}
+footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:28px;line-height:1.9}
+.tipbox{margin-top:20px;background:#fff;border-radius:16px;padding:16px 18px;box-shadow:var(--shadow);border-left:5px solid var(--gold);font-size:13.5px;color:#4a4a6a}
+.tipbox b{color:var(--ink)}
+@media(max-width:860px){.cards{grid-template-columns:1fr}}
+@media(max-width:640px){
+  .cards{grid-template-columns:1fr}
+  .hero{padding:26px 20px}
+  .hero h1{font-size:23px}
+  .wrap{padding:16px 12px 50px}
+}
+
+/* 学习总览 */
+.overview{margin-top:22px;background:#fff;border-radius:20px;padding:20px 22px;box-shadow:var(--shadow)}
+.overview h2{font-size:18px;font-weight:800;margin-bottom:4px}
+.overview .sub{font-size:12.5px;color:var(--sub);margin-bottom:16px}
+.ovgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.ovcard{border:1.5px solid var(--line);border-radius:14px;padding:14px 15px;background:#fbfcff}
+.ovcard .name{font-weight:800;font-size:15px;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.ovcard .row{display:flex;justify-content:space-between;font-size:12.5px;color:var(--sub);margin:5px 0}
+.ovcard .row b{color:var(--ink)}
+.ovbar{height:8px;background:#eef1f8;border-radius:6px;overflow:hidden;margin:8px 0 4px}
+.ovbar i{display:block;height:100%;border-radius:6px;transition:width .4s}
+.pending{color:#e17009!important;font-weight:800}
+.backup{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;padding-top:16px;border-top:1px dashed var(--line)}
+.backup button,.backup label{cursor:pointer;font-size:13px;font-weight:700;padding:9px 16px;border-radius:11px;border:none;transition:.15s}
+.btn-exp{background:var(--p1);color:#fff}
+.btn-imp{background:#eaf4ff;color:#0a6fc4}
+.btn-clr{background:#fff0ef;color:#c0392b}
+.backup input[type=file]{display:none}
+.tipline{font-size:12px;color:var(--sub);margin-top:12px;line-height:1.7}
+@media(max-width:860px){.ovgrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="badge">五年级上册 · 语文 + 数学 + 英语 · 共 24 个单元</span>
+    <h1>🚀 五年级速成宝典</h1>
+    <p>语数英三科，一个入口。想学哪科点哪科，进度各自独立保存。</p>
+    <div class="hint">👇 请选择要学习的科目：📖 语文 / 📐 数学 / 🔤 英语（建议：先闯关测漏洞 → 只攻错题 → 睡前翻速记卡和口诀）</div>
+  </header>
+
+  <div class="cards">
+    <a class="card chinese" data-subject="chinese" href="chinese.html">
+      <span class="stat">8 单元</span>
+      <div class="ico">📖</div>
+      <h2>语文 · 速成宝典</h2>
+      <div class="desc">作者、写作手法、中心思想、古诗名句、成语归类——全部考点一网打尽。</div>
+      <div class="tags">
+        <span>55 道闯关题</span>
+        <span>73 张速记卡</span>
+        <span>22 条口诀</span>
+        <span>错题本</span>
+      </div>
+      <p class="card-status" id="status-chinese">加载中…</p>
+      <span class="go">进入语文 →</span>
+    </a>
+
+    <a class="card math" data-subject="math" href="math.html">
+      <span class="stat">8 单元</span>
+      <div class="ico">📐</div>
+      <h2>数学 · 速成宝典</h2>
+      <div class="desc">公式、计算、图形、数与代数——含必背公式汇总与计算填空题。</div>
+      <div class="tags">
+        <span>61 道闯关题（含计算填空）</span>
+        <span>72 张速记卡</span>
+        <span>16 组公式</span>
+        <span>21 条口诀</span>
+      </div>
+      <p class="card-status" id="status-math">加载中…</p>
+      <span class="go">进入数学 →</span>
+    </a>
+
+    <a class="card english" data-subject="english" href="english.html">
+      <span class="stat">8 单元</span>
+      <div class="ico">🔤</div>
+      <h2>英语 · 速成宝典</h2>
+      <div class="desc">语法精讲 + 阅读理解 + 听说训练——沪教牛津版五年级上册全册。</div>
+      <div class="tags">
+        <span>8 篇阅读 · 32 题带定位解析</span>
+        <span>9 组语法易错 + 27 道小测</span>
+        <span>24 道听力 · 40 句口语跟读</span>
+        <span>64 道闯关题 · 79 张卡</span>
+      </div>
+      <p class="card-status" id="status-english">加载中…</p>
+      <span class="go">进入英语 →</span>
+    </a>
+  </div>
+
+
+  <section class="overview">
+    <h2>📊 学习总览</h2>
+    <div class="sub">三科数据统一保存在当前设备，实时统计 · 待复习=做错后到艾宾浩斯复习期的错题</div>
+    <div class="ovgrid" id="ovGrid"></div>
+    <div class="backup">
+      <button class="btn-exp" id="btnExport">⬇️ 导出备份</button>
+      <label class="btn-imp" for="fileImport">⬆️ 导入备份</label>
+      <input type="file" id="fileImport" accept="application/json,.json">
+      <button class="btn-clr" id="btnClear">🗑️ 清空全部数据</button>
+    </div>
+    <div class="tipline">💡 换设备时：在旧设备「导出备份」得到 JSON 文件，在新设备「导入备份」即可恢复三科进度与错题。清空不可撤销，请先导出备份。</div>
+  </section>
+
+  <div class="tipbox">
+    <b>小提示：</b>在平板浏览器里打开后，可以点「分享 → 添加到主屏幕」，以后像一个 App 一样一点就开。
+    三科的闯关进度和错题本分别存在当前设备的浏览器里，换设备不会同步。
+  </div>
+
+  <footer>
+    五年级上册 · 语文 + 数学 + 英语速成宝典<br>
+    内容整理自教材知识点梳理与必背公式汇总，仅供学习使用
+  </footer>
+</div>
+<script>
+/* ===== 统一数据层 storage.js（内联，单文件离线可用）===== */
+/* ============================================================
+ * storage.js —— 龙高初小部五年级学习平台 统一数据层
+ * 三科（语文/数学/英语）共用一个 localStorage key，集中管理进度与错题。
+ * 在用户提供的原始版本基础上，做了三点适配以便对接现有宝典：
+ *   1) 错题对象额外保留 qid（题号索引或字符串ID），错题本才能回查原题渲染；
+ *   2) OLD_KEYS 改为现有宝典真实使用的 key，首次加载自动迁移旧数据；
+ *   3) 增加按 subject 统计、获取待复习错题等辅助方法（艾宾浩斯复习调度）。
+ * 暴露到 window.PlatformStore，供各科目页面调用。
+ * ============================================================ */
+(function (global) {
+  'use strict';
+
+  const DB_KEY = 'lp_longgao_platform_v2';
+  // 旧 key：升级时从这里迁移。原有宝典各科的错题/进度 key：
+  const OLD_KEYS = [
+    { key: 'wydb_wrong',      subject: 'chinese', type: 'wrong' },
+    { key: 'wydb_quiz_done',  subject: 'chinese', type: 'done'  },
+    { key: 'math_wrong',      subject: 'math',    type: 'wrong' },
+    { key: 'math_quiz_done',  subject: 'math',    type: 'done'  },
+    { key: 'eng_wrong',       subject: 'english', type: 'wrong' },
+    { key: 'eng_quiz_done',   subject: 'english', type: 'done'  },
+    // 兼容用户原注释里提到的通用旧 key
+    { key: 'wrongQuestions',  subject: 'math',    type: 'wrong' },
+    { key: 'mistakes',        subject: 'math',    type: 'wrong' },
+    { key: 'progress',        subject: 'math',    type: 'done'  },
+    { key: 'studyData',       subject: 'math',    type: 'raw'   }
+  ];
+  const SUBJECTS = ['chinese', 'math', 'english'];
+
+  const DEFAULT_STATE = {
+    version: 2,
+    subjects: {
+      chinese: { progress: 0, lastPracticeAt: null, wrong: [], done: {} },
+      math:    { progress: 0, lastPracticeAt: null, wrong: [], done: {} },
+      english: { progress: 0, lastPracticeAt: null, wrong: [], done: {} }
+    }
+  };
+
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function safeParse(s, d) { try { return JSON.parse(s) ?? d; } catch (e) { return d; } }
+  function now() { return Date.now(); }
+
+  function loadState() {
+    let raw = null;
+    try { raw = localStorage.getItem(DB_KEY); } catch (e) {}
+    if (raw) {
+      try {
+        const st = JSON.parse(raw);
+        if (st && st.version) return normalizeState(st);
+      } catch (e) { console.warn('数据损坏，使用默认值'); }
+    }
+    // 首次迁移：从旧 key 里捞数据，捞不到就用默认
+    const migrated = clone(DEFAULT_STATE);
+    OLD_KEYS.forEach(m => {
+      let v = null;
+      try { v = localStorage.getItem(m.key); } catch (e) {}
+      if (!v) return;
+      try {
+        const old = JSON.parse(v);
+        if (m.type === 'wrong') {
+          // 旧错题是「题号索引数组」或字符串ID数组
+          if (Array.isArray(old)) {
+            const s = getSubject(migrated, m.subject);
+            old.forEach((item, i) => {
+              const qid = (item && typeof item === 'object' && item.qid != null) ? item.qid
+                        : (item && typeof item === 'object' && item.id != null) ? item.id
+                        : item;
+              s.wrong.push(normalizeWrong({ qid, question: (item && item.question) || '', createdAt: now() - i }, s.wrong.length));
+            });
+          }
+        } else if (m.type === 'done') {
+          // 旧进度是 {题号:{ok,n}} 的对象
+          if (old && typeof old === 'object' && !Array.isArray(old)) {
+            const sub = getSubject(migrated, m.subject);
+            sub.done = old;
+            sub.progress = Object.values(old).filter(d => d && d.ok).length;
+          }
+        }
+        // type==='raw' 的 studyData 结构不确定，跳过以免污染
+      } catch (e) {}
+    });
+    saveState(migrated);
+    return migrated;
+  }
+
+  function normalizeState(st) {
+    SUBJECTS.forEach(s => {
+      if (!st.subjects[s]) st.subjects[s] = clone(DEFAULT_STATE.subjects[s]);
+      const obj = st.subjects[s];
+      if (!Array.isArray(obj.wrong)) obj.wrong = [];
+      if (!obj.done || typeof obj.done !== 'object') obj.done = {};
+      if (typeof obj.progress !== 'number') obj.progress = 0;
+    });
+    return st;
+  }
+
+  function saveState(state) {
+    try {
+      localStorage.setItem(DB_KEY, JSON.stringify(state));
+      try {
+        if (global && typeof global.dispatchEvent === 'function') {
+          global.dispatchEvent(new CustomEvent('platform:state'));
+        }
+      } catch (e2) {}
+      return true;
+    }
+    catch (e) { console.warn('保存失败', e); return false; }
+  }
+
+  function normalizeWrong(item, index) {
+    return {
+      id: item.id || `w_${Date.now()}_${index}`,
+      qid: item.qid != null ? item.qid : (item.wid != null ? item.wid : null), // 回查原题用
+      question: item.question || item.title || '未记录题目',
+      answer: item.answer || '',
+      userAnswer: item.userAnswer || '',
+      mastered: !!item.mastered,
+      reviewCount: item.reviewCount || 0,
+      lastReviewedAt: item.lastReviewedAt || null,
+      nextReviewAt: item.nextReviewAt || Date.now(),
+      rootCause: item.rootCause || null,
+      createdAt: item.createdAt || Date.now()
+    };
+  }
+
+  function getSubject(state, subject) {
+    return (state.subjects && state.subjects[subject]) || state.subjects.math;
+  }
+
+  // 新增/更新一条错题。按 qid 去重（未掌握的不重复加，但刷新作答信息）
+  function addWrong(subject, item) {
+    const state = loadState();
+    const s = getSubject(state, subject);
+    const incoming = normalizeWrong(item, s.wrong.length);
+    const exists = s.wrong.find(w => w.qid != null && String(w.qid) === String(incoming.qid));
+    if (exists) {
+      // 再次做错：保留掌握状态语义，刷新作答时间与用户答案
+      exists.userAnswer = incoming.userAnswer || exists.userAnswer;
+      exists.lastReviewedAt = now();
+      if (exists.mastered) { exists.mastered = false; exists.nextReviewAt = now(); }
+    } else {
+      s.wrong.unshift(incoming);
+    }
+    s.lastPracticeAt = now();
+    saveState(state);
+    return exists || incoming;
+  }
+
+  function findWrong(subject, qid) {
+    const state = loadState();
+    const s = getSubject(state, subject);
+    return s.wrong.find(w => String(w.qid) === String(qid)) || null;
+  }
+
+  // 标记已掌握：7 天后进入复习队列（艾宾浩斯）
+  function markMastered(subject, qid) {
+    const state = loadState();
+    const s = getSubject(state, subject);
+    const w = s.wrong.find(x => String(x.qid) === String(qid));
+    if (w) {
+      w.mastered = true;
+      w.lastReviewedAt = now();
+      w.reviewCount = (w.reviewCount || 0) + 1;
+      w.nextReviewAt = now() + 7 * 24 * 3600 * 1000;
+      saveState(state);
+    }
+    return w || null;
+  }
+
+  // 彻底移除一条错题（清空/纠错用）
+  function removeWrong(subject, qid) {
+    const state = loadState();
+    const s = getSubject(state, subject);
+    s.wrong = s.wrong.filter(x => String(x.qid) !== String(qid));
+    saveState(state);
+  }
+
+  // 清空某科全部错题
+  function clearWrong(subject) {
+    const state = loadState();
+    getSubject(state, subject).wrong = [];
+    saveState(state);
+  }
+
+  // 记录一次作答进度
+  function markDone(subject, qid, ok) {
+    const state = loadState();
+    const s = getSubject(state, subject);
+    const cur = s.done[qid];
+    if (!cur || !cur.ok) s.done[qid] = { ok: !!ok, n: (cur?.n || 0) + 1 };
+    else if (!ok) s.done[qid] = { ok: false, n: cur.n + 1 };
+    s.progress = Object.values(s.done).filter(d => d && d.ok).length;
+    s.lastPracticeAt = now();
+    saveState(state);
+  }
+
+  // 获取某科未掌握的错题 qid 列表（供错题本回查渲染）
+  function getActiveWrongIds(subject) {
+    const state = loadState();
+    return getSubject(state, subject).wrong.filter(w => !w.mastered).map(w => w.qid);
+  }
+
+  function getStats(subject) {
+    const state = loadState();
+    const s = getSubject(state, subject);
+    const pending = s.wrong.filter(w => !w.mastered && w.nextReviewAt <= Date.now()).length;
+    return {
+      pending,
+      total: s.wrong.length,
+      mastered: s.wrong.filter(w => w.mastered).length,
+      progress: s.progress || 0,
+      lastPracticeAt: s.lastPracticeAt
+    };
+  }
+
+  function getAllStats() {
+    const out = {};
+    SUBJECTS.forEach(s => out[s] = getStats(s));
+    return out;
+  }
+
+  function exportState() { return JSON.stringify(loadState(), null, 2); }
+
+  function importState(json) {
+    const data = typeof json === 'string' ? JSON.parse(json) : json;
+    if (!data.version) throw new Error('不是有效备份');
+    const st = normalizeState(data);
+    saveState(st);
+    return st;
+  }
+
+  global.PlatformStore = {
+    DB_KEY, OLD_KEYS, SUBJECTS,
+    loadState, saveState, normalizeState, normalizeWrong, getSubject,
+    addWrong, findWrong, markMastered, removeWrong, clearWrong, markDone,
+    getActiveWrongIds, getStats, getAllStats, exportState, importState
+  };
+
+  // 兼容浏览器控制台与旧代码直接调用（例：loadState()、getStats('math').pending）
+  global.loadState = loadState;
+  global.saveState = saveState;
+  global.getStats = getStats;
+  global.getAllStats = getAllStats;
+  global.getActiveWrongIds = getActiveWrongIds;
+  global.exportState = exportState;
+  global.importState = importState;
+})(window);
+
+</script>
+<script>
+(function(){
+  var sc = new URLSearchParams(location.search).get('sharecode');
+  if(!sc) return;
+  document.querySelectorAll('a.card').forEach(function(a){
+    var h = a.getAttribute('href');
+    if(h.indexOf('sharecode=') < 0) a.href = h + (h.indexOf('?') < 0 ? '?' : '&') + 'sharecode=' + encodeURIComponent(sc);
+  });
+})();
+</script>
+<script>
+
+/* ===== 学习总览渲染 ===== */
+(function(){
+  var colors={chinese:'#0984e3',math:'#f39c12',english:'#0e9f8a'};
+  var icons={chinese:'📖',math:'📐',english:'🔤'};
+  var names={chinese:'语文',math:'数学',english:'英语'};
+  var quizTotal={chinese:55,math:61,english:64};
+  function renderOverview(){
+    var stats=PlatformStore.getAllStats();
+    var html='';
+    PlatformStore.SUBJECTS.forEach(function(k){
+      var st=stats[k];
+      var done=st.progress||0, total=quizTotal[k];
+      var pct=Math.min(100,Math.round(done/total*100));
+      html+='<div class="ovcard"><div class="name">'+icons[k]+' '+names[k]+'</div>'+
+        '<div class="row"><span>已答对 / 总题数</span><b>'+done+' / '+total+'</b></div>'+
+        '<div class="ovbar"><i style="width:'+pct+'%;background:'+colors[k]+'"></i></div>'+
+        '<div class="row"><span>待复习错题</span><b class="pending">'+st.pending+'</b></div>'+
+        '<div class="row"><span>已掌握</span><b style="color:#00806a">'+st.mastered+'</b></div>'+
+        '<div class="row"><span>最近练习</span><b>'+(st.lastPracticeAt?new Date(st.lastPracticeAt).toLocaleDateString():'—')+'</b></div>'+
+        '</div>';
+    });
+    var g=document.getElementById('ovGrid');
+    if(g)g.innerHTML=html;
+  }
+  renderOverview();
+
+  // 卡片状态位：待复习 / 已掌握 / 上次练习（来自统一数据层）
+  function renderDashboard(){
+    var stats=PlatformStore.getAllStats();
+    PlatformStore.SUBJECTS.forEach(function(k){
+      var el=document.getElementById('status-'+k);
+      if(!el)return;
+      var s=stats[k];
+      var last=s.lastPracticeAt?new Date(s.lastPracticeAt).toLocaleDateString():'未练习';
+      var txt='待复习 '+s.pending+' 题 · 已掌握 '+s.mastered+' · 上次 '+last;
+      el.className='card-status';
+      el.textContent=txt;
+      if(s.pending>0)el.classList.add('has');
+      else if(s.progress>0)el.classList.add('ok');
+    });
+  }
+  renderDashboard();
+
+  document.getElementById('btnExport').onclick=function(){
+    var data=PlatformStore.exportState();
+    var blob=new Blob([data],{type:'application/json'});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement('a');
+    a.href=url;a.download='五年级学习数据备份_'+new Date().toISOString().slice(0,10)+'.json';
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    setTimeout(function(){URL.revokeObjectURL(url);},1000);
+  };
+  document.getElementById('fileImport').onchange=function(e){
+    var file=e.target.files[0];if(!file)return;
+    var reader=new FileReader();
+    reader.onload=function(){
+      try{PlatformStore.importState(reader.result);renderOverview();renderDashboard();alert('✅ 导入成功，三科数据已恢复！');}
+      catch(err){alert('❌ 导入失败：'+err.message);}
+    };
+    reader.readAsText(file);
+    e.target.value='';
+  };
+  document.getElementById('btnClear').onclick=function(){
+    if(!confirm('⚠️ 确定清空三科全部进度与错题？此操作不可撤销，建议先导出备份。'))return;
+    PlatformStore.SUBJECTS.forEach(function(k){PlatformStore.clearWrong(k);});
+    var st=PlatformStore.loadState();
+    PlatformStore.SUBJECTS.forEach(function(k){st.subjects[k].done={};st.subjects[k].progress=0;st.subjects[k].lastPracticeAt=null;});
+    PlatformStore.saveState(st);
+    renderOverview();renderDashboard();
+    alert('已清空三科数据。');
+  };
+})();
+
+</script>
+</body>
+</html>

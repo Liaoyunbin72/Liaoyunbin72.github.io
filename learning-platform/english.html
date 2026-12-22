@@ -1,0 +1,1637 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<base href="/learning-platform/">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>五年级上册英语 · 速成宝典</title>
+<style>
+:root{
+  --bg:#f4f9f7; --card:#fff; --ink:#243b36; --sub:#5f7a74; --line:#e2efea;
+  --p1:#0e9f8a; --p2:#5fd6c8; --ok:#00b894; --okbg:#e6f9f2; --no:#e17055; --nobg:#fff0eb;
+  --gold:#f9b234; --shadow:0 8px 28px rgba(10,130,110,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:960px;margin:0 auto;padding:22px 18px 80px}
+header.hero{background:linear-gradient(135deg,#0b8f7a,#12a68c 55%,#4fd1bd);color:#fff;border-radius:22px;padding:28px 26px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+header.hero:after{content:"";position:absolute;right:-40px;top:-50px;width:180px;height:180px;background:rgba(255,255,255,.10);border-radius:50%}
+.hero h1{font-size:27px;font-weight:800;letter-spacing:.5px}
+.hero p{opacity:.92;font-size:14px;margin-top:6px}
+.hero .badge{display:inline-block;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);padding:3px 12px;border-radius:20px;font-size:12px;margin-bottom:12px}
+.method{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
+.method .step{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:14px 12px}
+.method .step b{display:block;font-size:15px;margin-bottom:4px}
+.method .step span{font-size:12px;opacity:.9;line-height:1.5}
+.method .num{display:inline-flex;width:22px;height:22px;background:#fff;color:var(--p1);border-radius:50%;align-items:center;justify-content:center;font-size:13px;font-weight:800;margin-right:6px}
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 16px}
+.tab{flex:1;min-width:110px;border:none;background:#fff;color:var(--sub);padding:12px 6px;border-radius:14px;font-size:13.5px;font-weight:700;cursor:pointer;box-shadow:var(--shadow);transition:.18s}
+.tab:hover{transform:translateY(-2px)}
+.tab.on{background:var(--p1);color:#fff}
+.review-banner{display:none;width:100%;border:none;cursor:pointer;text-align:left;background:#fff4e5;color:#8a4b00;font-weight:800;font-size:14px;padding:12px 14px;border-radius:12px;margin:16px 0 -8px;box-shadow:0 4px 14px rgba(179,97,0,.12);font-family:inherit}
+.review-banner.show{display:block}
+.review-banner:active{transform:scale(.99)}
+
+.panel{display:none}
+.panel.on{display:block;animation:fade .3s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chip{border:1px solid var(--line);background:#fff;color:var(--sub);padding:7px 13px;border-radius:20px;font-size:13px;cursor:pointer;font-weight:600;transition:.15s}
+.chip:hover{border-color:var(--p2)}
+.chip.on{background:var(--p1);color:#fff;border-color:var(--p1)}
+
+.bar{height:10px;background:#e7f0ed;border-radius:10px;overflow:hidden;margin:10px 0}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--p1),var(--p2));border-radius:10px;transition:.4s}
+.row{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--sub);margin-top:6px}
+.stat{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--sub)}
+.stat b{color:var(--ink);font-size:16px}
+
+.qcard{background:var(--card);border-radius:18px;padding:22px;box-shadow:var(--shadow);margin-bottom:16px}
+.qmeta{font-size:12px;color:var(--p1);font-weight:700;margin-bottom:8px}
+.qtext{font-size:17px;font-weight:700;margin-bottom:16px}
+.opts{display:grid;gap:10px}
+.opt{border:1.5px solid var(--line);background:#fbfdfc;border-radius:12px;padding:12px 14px;font-size:15px;cursor:pointer;transition:.15s;text-align:left}
+.opt:hover{border-color:var(--p2);background:#f0fbf8}
+.opt.right{background:var(--okbg);border-color:var(--ok);color:#00806a;font-weight:700}
+.opt.wrong{background:var(--nobg);border-color:var(--no);color:#c0392b;font-weight:700}
+.opt.dim{opacity:.55}
+.fillin{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.fillin input{flex:1;min-width:160px;border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;font-size:15px;outline:none}
+.fillin input:focus{border-color:var(--p1)}
+.btn{border:none;background:var(--p1);color:#fff;padding:11px 20px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;transition:.15s}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:#fff;color:var(--p1);border:1.5px solid var(--p2)}
+.btn.sm{padding:8px 14px;font-size:13px}
+.actbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;justify-content:flex-end}
+.done{text-align:center;padding:40px 20px;background:#fff;border-radius:18px;box-shadow:var(--shadow)}
+.done .big{font-size:44px}
+.combo{color:var(--gold);font-weight:800}
+.explain{margin-top:14px;padding:12px 14px;background:#f0fbf8;border-left:4px solid var(--p1);border-radius:8px;font-size:13.5px;color:#33544d;display:none}
+.explain.show{display:block}
+
+#flipCard{cursor:pointer;text-align:center;min-height:220px}
+#flipCard .big{font-size:19px;font-weight:700;line-height:1.6}
+.flabel{font-size:12px;color:var(--sub);margin-bottom:16px}
+
+/* 语法句型 */
+.fgroup{background:var(--card);border-radius:18px;padding:18px 20px;box-shadow:var(--shadow);margin-bottom:16px}
+.fgroup h3{font-size:17px;margin-bottom:12px;color:var(--p1);display:flex;align-items:center;gap:8px}
+.ftable{width:100%;border-collapse:collapse;font-size:14.5px}
+.ftable td{border:1px solid var(--line);padding:9px 12px}
+.ftable td:first-child{background:#effaf6;font-weight:700;width:30%;color:#2a5a50}
+.ftable .expr{color:#c0392b;font-weight:800;font-size:14.5px}
+
+.tip{background:var(--card);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow);margin-bottom:14px;border-left:5px solid var(--gold)}
+.tip .t{font-size:16px;font-weight:800;margin-bottom:6px}
+.tip .c{font-size:14.5px;color:#4a4a6a;white-space:pre-line}
+.tip .u{display:inline-block;font-size:11px;background:#e6f8f3;color:var(--p1);padding:2px 9px;border-radius:12px;margin-bottom:8px;font-weight:700}
+
+.empty{text-align:center;padding:50px 20px;color:var(--sub)}
+.empty .e{font-size:44px;margin-bottom:10px}
+footer{text-align:center;color:#a8b8b3;font-size:12px;margin-top:34px}
+@media(max-width:640px){.method{grid-template-columns:1fr}.method .step{padding:10px 12px}.hero h1{font-size:22px}.tab{min-width:calc(50% - 4px);font-size:13px}.wrap{padding:14px 12px 60px}}
+
+/* 阅读理解 */
+.strat{background:#fff;border-radius:16px;padding:15px 18px;box-shadow:var(--shadow);margin-bottom:16px;border-left:5px solid var(--p1)}
+.strat b{font-size:15px}
+.strat .sl{font-size:13.5px;color:#3c5c56;margin-top:6px;line-height:1.65}
+.strat .sl em{font-style:normal;background:#eafaf5;color:#0b7d6b;padding:1px 6px;border-radius:6px;font-weight:700}
+.rhead{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:8px}
+.rtag{font-size:11.5px;background:#e6f8f3;color:var(--p1);padding:3px 10px;border-radius:12px;font-weight:700}
+.rtag.t2{background:#fff3e0;color:#c07b12}
+.rtag.t3{background:#eef2ff;color:#4c5fd5}
+.rtitle{font-size:18px;margin:2px 0 10px;color:#1f3b35}
+.rtext{font-family:Georgia,"Times New Roman","PingFang SC",serif;font-size:15.5px;line-height:1.9;color:#26382f;background:#f7fcfa;border-radius:12px;padding:15px 17px;white-space:pre-line;border:1px solid #e8f4f0}
+.ropt{border:1.5px solid var(--line);background:#fbfdfc;border-radius:12px;padding:12px 14px;font-size:15px;cursor:pointer;transition:.15s;text-align:left}
+.ropt:hover{border-color:var(--p2);background:#f0fbf8}
+.ropt.right{background:var(--okbg);border-color:var(--ok);color:#00806a;font-weight:700}
+.ropt.wrong{background:var(--nobg);border-color:var(--no);color:#c0392b;font-weight:700}
+.ropt.dim{opacity:.55}
+.navrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:2px}
+
+/* 语法：易错 + 小测 */
+.gerr{margin:12px 0 0;background:#fff7f5;border-left:4px solid var(--no);border-radius:10px;padding:12px 14px}
+.gerr .gt{font-weight:800;color:#c0392b;font-size:13.5px;margin-bottom:8px}
+.gerr .ge{margin:0 0 9px;font-size:13.5px;line-height:1.55}
+.gerr .bad{color:#c0392b;text-decoration:line-through;text-decoration-color:rgba(192,57,43,.5)}
+.gerr .good{color:#00806a;font-weight:700}
+.gerr .gnote{color:#7b908b;font-size:12.5px;margin-top:2px}
+.gquiz{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}
+.gquiz .ghead{font-size:13.5px;font-weight:800;color:var(--p1);margin-bottom:9px}
+.gq{margin-bottom:12px}
+.gq .qq{font-size:14.5px;font-weight:700;margin-bottom:7px}
+.gopts{display:flex;gap:8px;flex-wrap:wrap}
+.gopt{border:1.5px solid var(--line);background:#fbfdfc;border-radius:10px;padding:7px 12px;font-size:13.5px;cursor:pointer;transition:.15s}
+.gopt:hover{border-color:var(--p2)}
+.gopt.right{background:var(--okbg);border-color:var(--ok);color:#00806a;font-weight:700}
+.gopt.wrong{background:var(--nobg);border-color:var(--no);color:#c0392b;font-weight:700}
+.gopt.dim{opacity:.55}
+.gexp{display:none;margin-top:7px;font-size:12.5px;color:#4c6b64;background:#f0fbf8;padding:7px 10px;border-radius:8px;line-height:1.5}
+.gexp.show{display:block}
+
+/* 听说训练 */
+.seg{display:flex;gap:6px;background:#e6f3ef;padding:5px;border-radius:14px;margin-bottom:16px}
+.segbtn{flex:1;border:none;background:transparent;padding:11px;border-radius:11px;font-size:14px;font-weight:800;color:var(--sub);cursor:pointer;transition:.15s}
+.segbtn.on{background:#fff;color:var(--p1);box-shadow:0 2px 8px rgba(14,159,138,.16)}
+.bigplay{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:2px dashed var(--p2);background:#f2fdfa;color:var(--p1);font-size:16px;font-weight:800;padding:16px;border-radius:14px;cursor:pointer;margin-bottom:14px;transition:.15s}
+.bigplay:hover{background:#e6fbf5}
+.oralEn{font-family:Georgia,"Times New Roman",serif;font-size:21px;line-height:1.6;font-weight:700;color:#1f3b35;margin:4px 0 6px}
+.oralZh{font-size:14px;color:var(--sub);margin-bottom:16px}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap}
+.scoreBox{margin-top:14px;font-size:13.5px;color:#3c5c56;line-height:1.7}
+.scoreBox .sc{background:#f0fbf8;border-left:4px solid var(--p1);border-radius:10px;padding:11px 13px}
+.sword{display:inline-block;margin:2px 4px 0 0;padding:1px 7px;border-radius:6px}
+.sword.ok{background:var(--okbg);color:#00806a}
+.sword.bad{background:var(--nobg);color:#c0392b}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:rgba(28,48,44,.94);color:#fff;padding:11px 18px;border-radius:12px;font-size:13.5px;z-index:99;opacity:0;pointer-events:none;transition:.25s;max-width:88%;text-align:center}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div style="margin:0 0 12px"><a id="backSel" href="index.html" style="display:inline-block;font-size:13px;font-weight:700;color:#0e9f8a;background:#fff;padding:8px 14px;border-radius:12px;box-shadow:0 4px 14px rgba(14,159,138,.12);text-decoration:none">← 返回科目选择</a></div>
+
+  <header class="hero">
+    <span class="badge">五上英语 · 全8单元 · 沪教牛津版</span>
+    <h1>🚀 五年级英语 · 速成宝典</h1>
+    <p>句型记牢、单词记熟、表达敢用——英语拿高分就这三步。</p>
+    <div class="method">
+      <div class="step"><b><span class="num">1</span>语法精讲：先讲后练</b><span>结构表 → 看“最容易错的地方” → 马上做 3 道随堂小测，讲完就练才记得住。</span></div>
+      <div class="step"><b><span class="num">2</span>阅读理解：回原文定位</b><span>8 篇短文 32 题。先读题圈关键词，再回原文找那一句；每题都给“定位解析”。</span></div>
+      <div class="step"><b><span class="num">3</span>听说一起练</b><span>听力 24 题练耳朵，口语 40 句练开口；配合闯关和错题本，睡前翻速记卡。</span></div>
+    </div>
+  </header>
+
+    <button class="review-banner" id="reviewBanner" type="button"></button>
+  <div class="tabs">
+    <button class="tab on" data-p="quiz">🎯 闯关测验</button>
+    <button class="tab" data-p="reading">📖 阅读理解</button>
+    <button class="tab" data-p="formulas">📘 语法精讲</button>
+    <button class="tab" data-p="speak">🎧 听说训练</button>
+    <button class="tab" data-p="cards">🃏 速记卡</button>
+    <button class="tab" data-p="tips">📜 口诀秘笈</button>
+    <button class="tab" data-p="wrong">📕 错题本</button>
+  </div>
+
+  <section class="panel on" id="quiz">
+    <div class="filters" id="qFilters"></div>
+    <div class="qcard">
+      <div class="row"><div class="stat">
+        <span>进度 <b id="qProg">0/0</b></span>
+        <span>答对 <b id="qRight" style="color:var(--ok)">0</b></span>
+        <span>连对 <b class="combo" style="color:var(--gold)">0</b>🔥</span>
+      </div><button class="btn ghost sm" id="resetQ">重新开始</button></div>
+      <div class="bar"><i id="qBar"></i></div>
+      <div id="qBody"></div>
+      <div id="qFoot" style="margin-top:18px;display:none"><button class="btn" id="nextQ">下一题 →</button></div>
+    </div>
+  </section>
+
+  <section class="panel" id="reading">
+    <div class="strat">
+      <b>🧭 阅读理解三步法（照着做，正确率能翻倍）</b>
+      <div class="sl">① <em>先读题</em>：圈出关键词——人名、地名、时间、数字，别急着读全文。</div>
+      <div class="sl">② <em>回原文</em>：带着关键词在文中找&ldquo;那一句&rdquo;，答案几乎都在原句里。</div>
+      <div class="sl">③ <em>逐字比</em>：拿选项和原句对，小心 always / never / all / only 这类绝对词；问 <b>NOT</b> 的先圈出来。</div>
+      <div class="sl">题型口诀：细节题找原句，主旨题看首尾，人物题先圈人名，数字题注意单位换算（a week = 7 days）。</div>
+    </div>
+    <div class="filters" id="rFilters"></div>
+    <div id="rBox"></div>
+  </section>
+
+  <section class="panel" id="formulas">
+    <div class="filters" id="fFilters"></div>
+    <div id="fList"></div>
+  </section>
+
+  <section class="panel" id="speak">
+    <div class="seg">
+      <button class="segbtn on" data-s="listen">🎧 听力闯关</button>
+      <button class="segbtn" data-s="oral">🎤 口语跟读</button>
+    </div>
+    <div id="subListen">
+      <div class="filters" id="lFilters"></div>
+      <div class="qcard">
+        <div class="row"><div class="stat"><span>进度 <b id="lProg">0/0</b></span><span>答对 <b id="lRight" style="color:var(--ok)">0</b></span></div><button class="btn ghost sm" id="resetL">重新开始</button></div>
+        <div class="bar"><i id="lBar"></i></div>
+        <div id="lBody"></div>
+      </div>
+      <p style="text-align:center;color:var(--sub);font-size:12px;margin-top:12px">小提示：第一遍听不完整没关系，先抓关键词（问的是 What / Where / How 还是 Can），再听第二遍。</p>
+    </div>
+    <div id="subOral" style="display:none">
+      <div class="filters" id="oFilters"></div>
+      <div class="qcard">
+        <div class="qmeta" id="oUnit"></div>
+        <div class="oralEn" id="oEn"></div>
+        <div class="oralZh" id="oZh"></div>
+        <div class="btnrow">
+          <button class="btn" id="oPlay">🔊 听示范</button>
+          <button class="btn ghost" id="oSlow">🐢 慢速</button>
+          <button class="btn ghost" id="oRec">🎙 录音</button>
+          <button class="btn ghost" id="oSr">🎯 智能评分</button>
+        </div>
+        <audio id="oAudio" controls style="display:none;width:100%;margin-top:12px"></audio>
+        <div class="scoreBox" id="oScore"></div>
+      </div>
+      <div class="navrow"><button class="btn ghost sm" id="oPrev">← 上一句</button><span id="oCount" style="color:var(--sub);font-size:13px"></span><button class="btn ghost sm" id="oNext">下一句 →</button></div>
+      <p style="text-align:center;color:var(--sub);font-size:12px;margin-top:12px">怎么练最有效：先听示范 → 跟着慢速读 2 遍 → 正常速度录一遍 → 回放对比 → 再录一次。</p>
+    </div>
+  </section>
+
+  <section class="panel" id="cards">
+    <div class="filters" id="cFilters"></div>
+    <div class="qcard" id="flipCard">
+      <div class="qmeta" id="cTag"></div>
+      <div class="flabel" id="cHint">点击卡片翻面看答案</div>
+      <div id="cContent"></div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap">
+      <button class="btn ghost" id="prevC">← 上一个</button>
+      <span id="cCount" style="color:var(--sub);font-size:14px"></span>
+      <button class="btn ghost" id="shuffleC">🔀 打乱</button>
+      <button class="btn" id="nextC">下一个 →</button>
+    </div>
+    <p style="text-align:center;color:var(--sub);font-size:12px;margin-top:12px">小提示：先自己在心里说出答案，再翻面对照，效果最好 💡</p>
+  </section>
+
+  <section class="panel" id="tips">
+    <div class="filters" id="tFilters"></div>
+    <div id="tList"></div>
+  </section>
+
+  <section class="panel" id="wrong">
+    <div class="row" style="margin-bottom:14px">
+      <span style="color:var(--sub);font-size:14px">错题自动收在这里，反复做直到全对 💪</span>
+      <button class="btn ghost sm" id="clearWrong">清空错题</button>
+    </div>
+    <div class="filters" id="wrongFilters">
+      <button class="chip on" data-filter="pending">未掌握</button>
+      <button class="chip" data-filter="mastered">已掌握</button>
+      <button class="chip" data-filter="all">全部</button>
+    </div>
+    <div id="wrongList"></div>
+    <div class="backupbar" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px dashed rgba(0,0,0,.12)">
+      <span style="font-size:12px;color:var(--sub);flex:1;min-width:160px">💾 换设备前先备份（含三科进度与错题）</span>
+      <button class="btn ghost sm" id="btnExport">⬇️ 导出备份</button>
+      <button class="btn ghost sm" id="btnRestore">⬆️ 恢复备份</button>
+    </div>
+  </section>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== 统一数据层 storage.js（内联，单文件离线可用）===== */
+/* ============================================================
+ * storage.js —— 龙高初小部五年级学习平台 统一数据层
+ * 三科（语文/数学/英语）共用一个 localStorage key，集中管理进度与错题。
+ * 在用户提供的原始版本基础上，做了三点适配以便对接现有宝典：
+ *   1) 错题对象额外保留 qid（题号索引或字符串ID），错题本才能回查原题渲染；
+ *   2) OLD_KEYS 改为现有宝典真实使用的 key，首次加载自动迁移旧数据；
+ *   3) 增加按 subject 统计、获取待复习错题等辅助方法（艾宾浩斯复习调度）。
+ * 暴露到 window.PlatformStore，供各科目页面调用。
+ * ============================================================ */
+(function (global) {
+  'use strict';
+
+  const DB_KEY = 'lp_longgao_platform_v2';
+  // 旧 key：升级时从这里迁移。原有宝典各科的错题/进度 key：
+  const OLD_KEYS = [
+    { key: 'wydb_wrong',      subject: 'chinese', type: 'wrong' },
+    { key: 'wydb_quiz_done',  subject: 'chinese', type: 'done'  },
+    { key: 'math_wrong',      subject: 'math',    type: 'wrong' },
+    { key: 'math_quiz_done',  subject: 'math',    type: 'done'  },
+    { key: 'eng_wrong',       subject: 'english', type: 'wrong' },
+    { key: 'eng_quiz_done',   subject: 'english', type: 'done'  },
+    // 兼容用户原注释里提到的通用旧 key
+    { key: 'wrongQuestions',  subject: 'math',    type: 'wrong' },
+    { key: 'mistakes',        subject: 'math',    type: 'wrong' },
+    { key: 'progress',        subject: 'math',    type: 'done'  },
+    { key: 'studyData',       subject: 'math',    type: 'raw'   }
+  ];
+  const SUBJECTS = ['chinese', 'math', 'english'];
+
+  const DEFAULT_STATE = {
+    version: 2,
+    subjects: {
+      chinese: { progress: 0, lastPracticeAt: null, wrong: [], done: {} },
+      math:    { progress: 0, lastPracticeAt: null, wrong: [], done: {} },
+      english: { progress: 0, lastPracticeAt: null, wrong: [], done: {} }
+    }
+  };
+
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function safeParse(s, d) { try { return JSON.parse(s) ?? d; } catch (e) { return d; } }
+  function now() { return Date.now(); }
+
+  function loadState() {
+    let raw = null;
+    try { raw = localStorage.getItem(DB_KEY); } catch (e) {}
+    if (raw) {
+      try {
+        const st = JSON.parse(raw);
+        if (st && st.version) return normalizeState(st);
+      } catch (e) { console.warn('数据损坏，使用默认值'); }
+    }
+    // 首次迁移：从旧 key 里捞数据，捞不到就用默认
+    const migrated = clone(DEFAULT_STATE);
+    OLD_KEYS.forEach(m => {
+      let v = null;
+      try { v = localStorage.getItem(m.key); } catch (e) {}
+      if (!v) return;
+      try {
+        const old = JSON.parse(v);
+        if (m.type === 'wrong') {
+          // 旧错题是「题号索引数组」或字符串ID数组
+          if (Array.isArray(old)) {
+            const s = getSubject(migrated, m.subject);
+            old.forEach((item, i) => {
+              const qid = (item && typeof item === 'object' && item.qid != null) ? item.qid
+                        : (item && typeof item === 'object' && item.id != null) ? item.id
+                        : item;
+              s.wrong.push(normalizeWrong({ qid, question: (item && item.question) || '', createdAt: now() - i }, s.wrong.length));
+            });
+          }
+        } else if (m.type === 'done') {
+          // 旧进度是 {题号:{ok,n}} 的对象
+          if (old && typeof old === 'object' && !Array.isArray(old)) {
+            const sub = getSubject(migrated, m.subject);
+            sub.done = old;
+            sub.progress = Object.values(old).filter(d => d && d.ok).length;
+          }
+        }
+        // type==='raw' 的 studyData 结构不确定，跳过以免污染
+      } catch (e) {}
+    });
+    saveState(migrated);
+    return migrated;
+  }
+
+  function normalizeState(st) {
+    SUBJECTS.forEach(s => {
+      if (!st.subjects[s]) st.subjects[s] = clone(DEFAULT_STATE.subjects[s]);
+      const obj = st.subjects[s];
+      if (!Array.isArray(obj.wrong)) obj.wrong = [];
+      if (!obj.done || typeof obj.done !== 'object') obj.done = {};
+      if (typeof obj.progress !== 'number') obj.progress = 0;
+    });
+    return st;
+  }
+
+  function saveState(state) {
+    try {
+      localStorage.setItem(DB_KEY, JSON.stringify(state));
+      try {
+        if (global && typeof global.dispatchEvent === 'function') {
+          global.dispatchEvent(new CustomEvent('platform:state'));
+        }
+      } catch (e2) {}
+      return true;
+    }
+    catch (e) { console.warn('保存失败', e); return false; }
+  }
+
+  function normalizeWrong(item, index) {
+    return {
+      id: item.id || `w_${Date.now()}_${index}`,
+      qid: item.qid != null ? item.qid : (item.wid != null ? item.wid : null), // 回查原题用
+      question: item.question || item.title || '未记录题目',
+      answer: item.answer || '',
+      userAnswer: item.userAnswer || '',
+      mastered: !!item.mastered,
+      reviewCount: item.reviewCount || 0,
+      lastReviewedAt: item.lastReviewedAt || null,
+      nextReviewAt: item.nextReviewAt || Date.now(),
+      rootCause: item.rootCause || null,
+      createdAt: item.createdAt || Date.now()
+    };
+  }
+
+  function getSubject(state, subject) {
+    return (state.subjects && state.subjects[subject]) || state.subjects.math;
+  }
+
+  // 新增/更新一条错题。按 qid 去重（未掌握的不重复加，但刷新作答信息）
+  function addWrong(subject, item) {
+    const state = loadState();
+    const s = getSubject(state, subject);
+    const incoming = normalizeWrong(item, s.wrong.length);
+    const exists = s.wrong.find(w => w.qid != null && String(w.qid) === String(incoming.qid));
+    if (exists) {
+      // 再次做错：保留掌握状态语义，刷新作答时间与用户答案
+      exists.userAnswer = incoming.userAnswer || exists.userAnswer;
+      exists.lastReviewedAt = now();
+      if (exists.mastered) { exists.mastered = false; exists.nextReviewAt = now(); }
+    } else {
+      s.wrong.unshift(incoming);
+    }
+    s.lastPracticeAt = now();
+    saveState(state);
+    return exists || incoming;
+  }
+
+  function findWrong(subject, qid) {
+    const state = loadState();
+    const s = getSubject(state, subject);
+    return s.wrong.find(w => String(w.qid) === String(qid)) || null;
+  }
+
+  // 标记已掌握：7 天后进入复习队列（艾宾浩斯）
+  function markMastered(subject, qid) {
+    const state = loadState();
+    const s = getSubject(state, subject);
+    const w = s.wrong.find(x => String(x.qid) === String(qid));
+    if (w) {
+      w.mastered = true;
+      w.lastReviewedAt = now();
+      w.reviewCount = (w.reviewCount || 0) + 1;
+      w.nextReviewAt = now() + 7 * 24 * 3600 * 1000;
+      saveState(state);
+    }
+    return w || null;
+  }
+
+  // 彻底移除一条错题（清空/纠错用）
+  function removeWrong(subject, qid) {
+    const state = loadState();
+    const s = getSubject(state, subject);
+    s.wrong = s.wrong.filter(x => String(x.qid) !== String(qid));
+    saveState(state);
+  }
+
+  // 清空某科全部错题
+  function clearWrong(subject) {
+    const state = loadState();
+    getSubject(state, subject).wrong = [];
+    saveState(state);
+  }
+
+  // 记录一次作答进度
+  function markDone(subject, qid, ok) {
+    const state = loadState();
+    const s = getSubject(state, subject);
+    const cur = s.done[qid];
+    if (!cur || !cur.ok) s.done[qid] = { ok: !!ok, n: (cur?.n || 0) + 1 };
+    else if (!ok) s.done[qid] = { ok: false, n: cur.n + 1 };
+    s.progress = Object.values(s.done).filter(d => d && d.ok).length;
+    s.lastPracticeAt = now();
+    saveState(state);
+  }
+
+  // 获取某科未掌握的错题 qid 列表（供错题本回查渲染）
+  function getActiveWrongIds(subject) {
+    const state = loadState();
+    return getSubject(state, subject).wrong.filter(w => !w.mastered).map(w => w.qid);
+  }
+
+  function getStats(subject) {
+    const state = loadState();
+    const s = getSubject(state, subject);
+    const pending = s.wrong.filter(w => !w.mastered && w.nextReviewAt <= Date.now()).length;
+    return {
+      pending,
+      total: s.wrong.length,
+      mastered: s.wrong.filter(w => w.mastered).length,
+      progress: s.progress || 0,
+      lastPracticeAt: s.lastPracticeAt
+    };
+  }
+
+  function getAllStats() {
+    const out = {};
+    SUBJECTS.forEach(s => out[s] = getStats(s));
+    return out;
+  }
+
+  function exportState() { return JSON.stringify(loadState(), null, 2); }
+
+  function importState(json) {
+    const data = typeof json === 'string' ? JSON.parse(json) : json;
+    if (!data.version) throw new Error('不是有效备份');
+    const st = normalizeState(data);
+    saveState(st);
+    return st;
+  }
+
+  global.PlatformStore = {
+    DB_KEY, OLD_KEYS, SUBJECTS,
+    loadState, saveState, normalizeState, normalizeWrong, getSubject,
+    addWrong, findWrong, markMastered, removeWrong, clearWrong, markDone,
+    getActiveWrongIds, getStats, getAllStats, exportState, importState
+  };
+
+  // 兼容浏览器控制台与旧代码直接调用（例：loadState()、getStats('math').pending）
+  global.loadState = loadState;
+  global.saveState = saveState;
+  global.getStats = getStats;
+  global.getAllStats = getAllStats;
+  global.getActiveWrongIds = getActiveWrongIds;
+  global.exportState = exportState;
+  global.importState = importState;
+})(window);
+
+</script>
+<script>
+/* ============ 数据 ============ */
+const UNITS=[
+  {id:'all',name:'全部'},
+  {id:'u1',name:'一·周末计划'},
+  {id:'u2',name:'二·健康习惯'},
+  {id:'u3',name:'三·世界各国'},
+  {id:'u4',name:'四·假期计划'},
+  {id:'u5',name:'五·生物非生物'},
+  {id:'u6',name:'六·保护地球'},
+  {id:'u7',name:'七·节日庆祝'},
+  {id:'u8',name:'八·音乐感受'},
+];
+
+// 速记卡
+const CARDS=[
+// u1
+{u:'u1',q:'go jogging 是什么意思？',a:'慢跑。go jogging with my family = 和家人一起慢跑。'},
+{u:'u1',q:'go fishing 是什么意思？',a:'钓鱼。go fishing at Blue Lake = 在蓝湖钓鱼。'},
+{u:'u1',q:'do chores 是什么意思？',a:'做家务。I do chores with my family. = 我和家人一起做家务。'},
+{u:'u1',q:'have a picnic 是什么意思？',a:'野餐。We can have a picnic in the park. = 我们可以在公园野餐。'},
+{u:'u1',q:'warm up 是什么意思？',a:'热身。We must warm up on Sunday morning. = 周日早上我们必须热身。'},
+{u:'u1',q:'“What are you going to do this weekend?” 怎么回答？',a:'I’m going to go jogging with my family.（用 be going to + 动词原形）'},
+{u:'u1',q:'be going to 的三种 be 形式怎么用？',a:'I am / He(She) is / We(You/They) are + going to + 动词原形，表示“打算、将要”。'},
+{u:'u1',q:'be going to 的否定式和疑问式？',a:'否定：I’m not going to… / He isn’t going to…；疑问：Are you going to…? — Yes, I am. / No, I’m not.'},
+{u:'u1',q:'must 后面接什么形式？什么意思？',a:'must + 动词原形，表示“必须”。如 We must get up early. = 我们必须早起。'},
+{u:'u1',q:'还有哪些周末活动短语？',a:'watch TV 看电视、play with friends 和朋友玩、play basketball 打篮球、read a story 读故事、walk the dog 遛狗、do gardening 做园艺、do tai chi 打太极。'},
+// u2
+{u:'u2',q:'do exercise 是什么意思？',a:'做运动。do half an hour of exercise every day = 每天运动半小时。'},
+{u:'u2',q:'eat healthy food 是什么意思？',a:'吃健康食品。Fruit and vegetables are healthy food.'},
+{u:'u2',q:'drink a lot of water 是什么意思？',a:'多喝水。drink eight glasses of water every day = 每天喝八杯水。'},
+{u:'u2',q:'get enough sleep 是什么意思？',a:'睡眠充足。get 8–10 hours of sleep a night = 每晚睡 8–10 小时。'},
+{u:'u2',q:'junk food 是什么意思？',a:'垃圾食品。Don’t eat too much junk food. = 别吃太多垃圾食品。'},
+{u:'u2',q:'“How much water do you drink every day?” 怎么回答？',a:'I drink very little water. I need to drink more.（How much 后接不可数名词）'},
+{u:'u2',q:'too much 和 too many 怎么区分？',a:'too much + 不可数名词（too much junk food）；too many + 可数名词复数（too many apples）。'},
+{u:'u2',q:'should 的用法？',a:'should + 动词原形，表示“应该”。否定 should not = shouldn’t。如 You should drink milk every day.'},
+{u:'u2',q:'Doctor Li 的健康小贴士有哪些？',a:'do half an hour of exercise every day 每天运动半小时；get 8–10 hours of sleep a night 每晚睡 8–10 小时；drink eight glasses of water every day 每天喝八杯水；don’t eat unhealthy food too often 别常吃垃圾食品。'},
+{u:'u2',q:'“不要吃太多垃圾食品”用英语怎么说？',a:'Don’t eat too much junk food.（Don’t + 动词原形，表示禁止）'},
+// u3
+{u:'u3',q:'capital 是什么意思？',a:'首都。Beijing is the capital of China. = 北京是中国的首都。'},
+{u:'u3',q:'Asia 和 Europe 分别是什么？',a:'Asia 亚洲；Europe 欧洲。China is in the east of Asia. 中国在亚洲东部。'},
+{u:'u3',q:'the UK 和 London 是什么关系？',a:'the UK 是英国，London 是它的首都。The UK is in the northwest of Europe.'},
+{u:'u3',q:'France 的首都是哪里？',a:'Paris（巴黎）。Paris is the capital of France.'},
+{u:'u3',q:'the Great Wall 是什么？',a:'长城。Tourists like visiting the Great Wall. = 游客喜欢游览长城。'},
+{u:'u3',q:'Beijing roast duck 是什么？',a:'北京烤鸭。People in Beijing love eating Beijing roast duck.'},
+{u:'u3',q:'China is in the east of Asia. 怎么理解？',a:'中国在亚洲东部。in the east/west/north/south of + 地区，表示“在……的东/西/北/南部”。'},
+{u:'u3',q:'四个方位词怎么写？',a:'north 北、south 南、east 东、west 西。'},
+{u:'u3',q:'Which city is the capital of France?',a:'Paris is the capital of France.（巴黎是法国的首都。）'},
+{u:'u3',q:'like 后面接动词什么形式？',a:'like doing sth.：Tourists like visiting the Great Wall. 游客喜欢参观长城。'},
+// u4
+{u:'u4',q:'high-speed train 是什么意思？',a:'高铁。We’ll take the high-speed train. = 我们将乘高铁去。'},
+{u:'u4',q:'cave house 是什么意思？',a:'窑洞。We’ll stay in a cave house in Yan’an. = 我们将住在延安的窑洞里。'},
+{u:'u4',q:'waterfall 和 pagoda 是什么？',a:'waterfall 瀑布；pagoda 塔。the Hukou Waterfall 壶口瀑布；the pagoda on Pagoda Hill 宝塔山上的宝塔。'},
+{u:'u4',q:'mountain、cave、hotel 是什么？',a:'mountain 山；cave 洞穴；hotel 酒店。'},
+{u:'u4',q:'will 表示什么？怎么构成？',a:'will + 动词原形，表示“将要、会”。I will = I’ll；it will = it’ll；will not = won’t。'},
+{u:'u4',q:'Where will you go for your holiday?',a:'I’ll go to Beijing.（我将去北京度假。）'},
+{u:'u4',q:'How will you get there? 怎么回答？',a:'I will get there by train.（by + 交通工具，如 by train / by bus / by plane，中间不加 the、a）'},
+{u:'u4',q:'Where will you stay?',a:'We’ll stay in a cave house.（我们将住在窑洞里。）'},
+{u:'u4',q:'It’ll take us about three hours. 是什么意思？',a:'它将花费我们大约三个小时。（It takes sb. some time 花某人多长时间）'},
+{u:'u4',q:'Will you…? 问句怎么回答？',a:'肯定：Yes, I will. 否定：No, I won’t.（won’t = will not）'},
+// u5
+{u:'u5',q:'living thing 和 non-living thing 是什么？',a:'living thing 生物；non-living thing 非生物。'},
+{u:'u5',q:'grow 和 change 是什么意思？',a:'grow 生长；change 变化。A living thing can grow and change.'},
+{u:'u5',q:'生物的共同特点是什么？',a:'A living thing can grow and change. Living things need air, food and water. 生物能生长变化，需要空气、食物和水。'},
+{u:'u5',q:'非生物有什么特点？',a:'A non-living thing does not need air, food or water. It does not grow, but it can change. 非生物不需要空气、食物和水，不会生长，但会变化。'},
+{u:'u5',q:'Plants make their food from what?',a:'Plants make their food from sunlight, water and air.（植物用阳光、水和空气制造养分）'},
+{u:'u5',q:'Can it move? 怎么回答？',a:'— Can it move? — Yes, it can. / No, it can’t.（can’t = cannot，后接动词原形）'},
+{u:'u5',q:'一般现在时第三人称单数怎么变？',a:'主语 he/she/it 或单数名词时，动词加 -s/-es：grow → grows，need → needs，make → makes。'},
+{u:'u5',q:'A plant grows. 怎么变否定句？',a:'A plant doesn’t grow.（does not = doesn’t，后接动词原形）'},
+{u:'u5',q:'ball 是生物吗？为什么？',a:'不是。A ball is a non-living thing. It cannot move by itself. 球是非生物，它不能自己移动。'},
+// u6
+{u:'u6',q:'natural resources 是什么？',a:'自然资源。air, water, wood and land 都是自然资源。'},
+{u:'u6',q:'rubbish、recycle、reduce 是什么意思？',a:'rubbish 垃圾；recycle 回收利用；reduce 减少。'},
+{u:'u6',q:'smoke、dirty、sick 是什么意思？',a:'smoke 烟；dirty 脏的；sick 生病的。Dirty air can make people sick.'},
+{u:'u6',q:'turn off lights 是什么意思？',a:'关灯。Turn off lights when you leave. = 离开时关灯。'},
+{u:'u6',q:'plant trees 是什么意思？',a:'植树。We should plant trees on our land.'},
+{u:'u6',q:'We should recycle things. 用了什么句型？',a:'should + 动词原形，表示“应该做某事”：We should recycle things. = 我们应该回收利用物品。'},
+{u:'u6',q:'should 的否定形式？',a:'should not = shouldn’t + 动词原形：We shouldn’t cut down trees. = 我们不应该砍树。'},
+{u:'u6',q:'Why should we take care of the Earth?',a:'Because the Earth gives us natural resources. We need them to live.（因为地球给我们自然资源，我们靠它生存）'},
+{u:'u6',q:'环保祈使句怎么说？',a:'Turn off lights. 关灯 / Plant trees. 植树 / Put rubbish in the bin. 把垃圾扔进垃圾桶 / Don’t leave the lights on. 别让灯开着。'},
+{u:'u6',q:'Smoke from cars makes air dirty. 为什么 makes 加 s？',a:'主语 Smoke 不可数作单数，动词用第三人称单数 makes；make + 宾语 + 形容词：makes air dirty 使空气变脏。'},
+// u7
+{u:'u7',q:'Spring Festival 是什么？',a:'春节。It’ll be the Spring Festival next month. = 下个月就是春节了。'},
+{u:'u7',q:'Lantern Festival 是什么？',a:'元宵节。People make lanterns at the Lantern Festival. = 人们在元宵节做灯笼。'},
+{u:'u7',q:'Dragon Boat Festival 是什么？',a:'端午节。People have a dragon boat race and eat zongzi.'},
+{u:'u7',q:'Mid-Autumn Festival 是什么？',a:'中秋节。We eat mooncakes and look at the beautiful moon.'},
+{u:'u7',q:'四种节日食物怎么说？',a:'jiaozi 饺子、yuanxiao 元宵、zongzi 粽子、mooncakes 月饼。'},
+{u:'u7',q:'节日活动短语有哪些？',a:'lion dance 舞狮、paper-cutting 剪纸、watch lanterns 赏灯、make lanterns 做灯笼、visit relatives 走亲戚、have a big meal 吃大餐。'},
+{u:'u7',q:'It will be the Spring Festival next month. 说明什么？',a:'will + 动词原形（will be）表示将来：下个月就是春节了。'},
+{u:'u7',q:'节日前的介词怎么用？',a:'at the Spring Festival 在春节；on Christmas Day 在圣诞节那天；in January 在一月。'},
+{u:'u7',q:'Christmas 的习俗用英语怎么说？',a:'put up a Christmas tree 立圣诞树；put a stocking by the bed 把圣诞袜放床边；open gifts 拆礼物。'},
+{u:'u7',q:'春节的时间和天气？',a:'in January or February，cold（一、二月，天气寒冷）。'},
+// u8
+{u:'u8',q:'concert 是什么意思？',a:'音乐会。There’ll be a school concert next month. = 下个月有校园音乐会。'},
+{u:'u8',q:'guitar、drums、piano 是什么？',a:'guitar 吉他；drums 鼓；piano 钢琴。play the guitar / play the drums / play the piano。'},
+{u:'u8',q:'violin、erhu、flute 是什么？',a:'violin 小提琴；erhu 二胡；flute 长笛。'},
+{u:'u8',q:'fast/slow/excited/unhappy/relaxed 是什么意思？',a:'fast 快的；slow 慢的；excited 兴奋的；unhappy 不高兴的；relaxed 放松的。'},
+{u:'u8',q:'Music makes us have different feelings. 是怎么构成的？',a:'make sb. do sth.：make us have… 让我们有……（make 后面用动词原形 have）'},
+{u:'u8',q:'Slow music may make us feel relaxed. 怎么理解？',a:'慢音乐可能让我们感到放松。make sb. feel + 形容词：make us feel relaxed。'},
+{u:'u8',q:'There will be a school concert next month. 是什么句型？',a:'There will be… 表示“将有……”，缩写 There’ll be。疑问：Will there be…? — Yes, there will.'},
+{u:'u8',q:'play 乐器要不要加 the？',a:'要：play the guitar / play the piano / play the violin / play the drums（乐器前加 the；球类前不加，如 play basketball）。'},
+{u:'u8',q:'How does music make you feel?',a:'It makes me feel happy / relaxed / excited.（它让我感到……）'},
+{u:'u8',q:'slow music 和 fast music 分别让人什么感受？',a:'slow music 慢音乐 → relaxed 放松；fast music 快音乐 → excited 兴奋；noisy music 吵的音乐 → unhappy 不高兴。'},
+];
+
+// 闯关题：choice=选择题(o选项,a正确索引)；fill=填空(a为可接受的答案数组)
+const QUIZ=[
+// u1
+{u:'u1',q:'“go jogging” 的中文意思是？',o:['钓鱼','慢跑','野餐','做家务'],a:1,e:'go jogging = 慢跑；go fishing = 钓鱼。'},
+{u:'u1',q:'“做家务” 用英语怎么说？',o:['do chores','do homework','do sports','do shopping'],a:0,e:'do chores = 做家务。'},
+{u:'u1',q:'What ___ you going to do this weekend?',o:['is','are','do','does'],a:1,e:'主语 you 用 are：What are you going to do…?'},
+{u:'u1',q:'She ___ going to draw a picture.',o:['am','are','is','be'],a:2,e:'主语 She 用 is：She is going to…'},
+{u:'u1',q:'I’m going to ___ fishing with my dad.',o:['go','goes','going','went'],a:0,e:'be going to 后面接动词原形 go。'},
+{u:'u1',q:'填空：I’m going to ___ ___ with my family.（和家人一起慢跑）',type:'fill',a:['go jogging'],e:'go jogging 慢跑。be going to + 动词原形。'},
+{u:'u1',q:'We must ___ early on Sunday morning.',o:['get up','gets up','getting up','got up'],a:0,e:'must 后面接动词原形：must get up。'},
+{u:'u1',q:'— Are you going to have a picnic? — Yes, I ___.',o:['am','do','will','can'],a:0,e:'Are you going to…? 用 am 回答：Yes, I am.'},
+// u2
+{u:'u2',q:'junk food 的意思是？',o:['健康食品','垃圾食品','水果蔬菜','家常菜'],a:1,e:'junk food = 垃圾食品。'},
+{u:'u2',q:'How ___ water do you drink every day?',o:['many','much','long','often'],a:1,e:'water 是不可数名词，用 How much 提问。'},
+{u:'u2',q:'We eat ___ junk food. We must eat less.',o:['too many','too much','many too','much too'],a:1,e:'junk food 不可数，用 too much。'},
+{u:'u2',q:'You ___ drink milk every day.（这是建议）',o:['should','shouldn’t','are','do'],a:0,e:'should 表示“应该”，后面的动词用原形。'},
+{u:'u2',q:'Don’t ___ too much junk food.',o:['eat','eats','eating','ate'],a:0,e:'Don’t 后面接动词原形。'},
+{u:'u2',q:'填空：每天运动半小时：do ___ ___ ___ of exercise every day',type:'fill',a:['half an hour'],e:'half an hour 半小时（hour 前用 an）。'},
+{u:'u2',q:'I drink very ___ water.',o:['few','little','many','lots'],a:1,e:'water 不可数，用 little；very little 表示“很少”。'},
+{u:'u2',q:'Get ___ hours of sleep a night.（每晚睡 8–10 小时）',o:['2-3','8-10','18-10','4-5'],a:1,e:'get 8–10 hours of sleep a night 每晚睡 8–10 小时。'},
+// u3
+{u:'u3',q:'Beijing is the ___ of China.',o:['capital','city','country','museum'],a:0,e:'capital 首都：Beijing is the capital of China.'},
+{u:'u3',q:'China is in the ___ of Asia.',o:['east','west','north','south'],a:0,e:'in the east of Asia 在亚洲东部。'},
+{u:'u3',q:'___ is the capital of France.',o:['London','Paris','Beijing','Tokyo'],a:1,e:'Paris 是法国首都。'},
+{u:'u3',q:'The UK is in the ___ of Europe.',o:['east','northwest','south','west'],a:1,e:'英国在欧洲西北部（northwest）。'},
+{u:'u3',q:'Tourists like ___ the Great Wall.',o:['visit','visits','visiting','visited'],a:2,e:'like doing sth.：like visiting 喜欢游览。'},
+{u:'u3',q:'填空：The capital of the UK is ___.',type:'fill',a:['London'],e:'英国的首都是伦敦 London。'},
+{u:'u3',q:'Which country is in Europe?',o:['China','Japan','France','India'],a:2,e:'France 法国在欧洲；China、Japan、India 都在亚洲。'},
+{u:'u3',q:'___ is popular in Beijing.',o:['Beijing roast duck','Fish and chips','Bread and wine','Hamburger'],a:0,e:'北京烤鸭 Beijing roast duck 在北京很受欢迎。'},
+// u4
+{u:'u4',q:'— ___ will you go for your holiday? — I’ll go to Beijing.',o:['What','Where','How','Who'],a:1,e:'问去哪里用 Where。'},
+{u:'u4',q:'— How will you get there? — I will get there ___ train.',o:['by','on','in','with'],a:0,e:'by + 交通工具：by train 乘火车。'},
+{u:'u4',q:'— Will you go to Yan’an? — Yes, I ___.',o:['will','do','am','can'],a:0,e:'Will you…? 用 will 回答：Yes, I will.'},
+{u:'u4',q:'It’ll ___ us about three hours.',o:['take','takes','taking','took'],a:0,e:'will 后接动词原形 take。'},
+{u:'u4',q:'We’ll stay in a ___ house in Yan’an.',o:['cave','hotel','mountain','waterfall'],a:0,e:'cave house 窑洞。'},
+{u:'u4',q:'填空：高铁：___ train',type:'fill',a:['high-speed','high speed'],e:'high-speed train 高铁。'},
+{u:'u4',q:'“Shall we go now?” 中 shall 表示？',o:['要不要/应该（提建议）','必须','能够','已经'],a:0,e:'shall 用于第一人称提建议：Where shall we go? 我们去哪儿好呢？'},
+{u:'u4',q:'Where will you ___? — I’ll stay in a hotel.',o:['stay','stays','staying','stayed'],a:0,e:'will 后用动词原形 stay。'},
+// u5
+{u:'u5',q:'A living thing can grow and ___.',o:['change','changes','changing','changed'],a:0,e:'can 后接动词原形：grow and change。'},
+{u:'u5',q:'A non-living thing ___ need air, food or water.',o:['don’t','doesn’t','isn’t','not'],a:1,e:'单数主语用 doesn’t + 动词原形。'},
+{u:'u5',q:'— Can a doll grow? — No, it ___.',o:['can’t','doesn’t','isn’t','won’t'],a:0,e:'Can…? 用 can 回答：No, it can’t.'},
+{u:'u5',q:'Plants make their food ___ sunlight, water and air.',o:['from','of','in','at'],a:0,e:'make… from… 用……制造……'},
+{u:'u5',q:'A plant ___ a living thing.',o:['is','are','am','be'],a:0,e:'A plant 是单数，用 is。'},
+{u:'u5',q:'填空：非生物：___ thing',type:'fill',a:['non-living','non living'],e:'non-living thing 非生物。'},
+{u:'u5',q:'Living things ___ air, food and water.',o:['need','needs','needing','needed'],a:0,e:'主语 Living things 是复数，用动词原形 need。'},
+{u:'u5',q:'A toy cannot move by ___.',o:['itself','it','its','him'],a:0,e:'by itself 靠它自己。'},
+// u6
+{u:'u6',q:'We ___ recycle things.',o:['should','shouldn’t','don’t','aren’t'],a:0,e:'should + 动词原形，表示“应该”。'},
+{u:'u6',q:'We ___ cut down trees.',o:['should','shouldn’t','must','need'],a:1,e:'shouldn’t 不应该：We shouldn’t cut down trees.'},
+{u:'u6',q:'Smoke from cars ___ the air dirty.',o:['make','makes','making','made'],a:1,e:'主语 smoke 是单数，动词用第三人称单数 makes。'},
+{u:'u6',q:'Put the rubbish ___ the bin.',o:['in','on','at','to'],a:0,e:'put… in the bin 把……扔进垃圾桶。'},
+{u:'u6',q:'We should ___ the things we use.',o:['reduce','reduces','reducing','reduced'],a:0,e:'should 后接动词原形 reduce。'},
+{u:'u6',q:'填空：should not 的缩写是 ___',type:'fill',a:["shouldn't","shouldn’t"],e:"should not = shouldn't。"},
+{u:'u6',q:'___ off the lights when you leave.',o:['Turn','Turns','Turning','Turned'],a:0,e:'祈使句用动词原形开头：Turn off the lights.'},
+{u:'u6',q:'natural resources 的意思是？',o:['自然资源','自然环境','天然食物','自然公园'],a:0,e:'natural resources 自然资源：air, water, wood and land。'},
+// u7
+{u:'u7',q:'The Spring Festival is in ___.',o:['January or February','May or June','September or October','July or August'],a:0,e:'春节在一月或二月（January or February）。'},
+{u:'u7',q:'At the Mid-Autumn Festival, we eat ___.',o:['mooncakes','zongzi','yuanxiao','jiaozi'],a:0,e:'中秋吃月饼 mooncakes。'},
+{u:'u7',q:'We ___ have a big meal together.',o:['will','are','do','can'],a:0,e:'will + 动词原形，表示将来。'},
+{u:'u7',q:'It will ___ the Spring Festival next month.',o:['be','is','are','am'],a:0,e:'will 后接动词原形 be：will be。'},
+{u:'u7',q:'At the Dragon Boat Festival, people have a ___ race.',o:['dragon boat','horse','bike','car'],a:0,e:'dragon boat race 龙舟赛。'},
+{u:'u7',q:'填空：春节吃饺子：eat ___',type:'fill',a:['jiaozi'],e:'本课用 jiaozi 表示饺子。'},
+{u:'u7',q:'People ___ lanterns at the Lantern Festival.',o:['make','makes','making','made'],a:0,e:'主语 people 是复数，用动词原形 make。'},
+{u:'u7',q:'___ Christmas Day, we open our gifts.',o:['On','In','At','For'],a:0,e:'具体某一天用 on：on Christmas Day。'},
+// u8
+{u:'u8',q:'Slow music may make us feel ___.',o:['relaxed','excited','unhappy','angry'],a:0,e:'慢音乐让人放松：relaxed。'},
+{u:'u8',q:'Fast music may make us feel ___.',o:['excited','relaxed','tired','slow'],a:0,e:'快音乐让人兴奋：excited。'},
+{u:'u8',q:'___ there be a school concert next month?',o:['Will','Is','Are','Do'],a:0,e:'There will be 的疑问句：Will there be…?'},
+{u:'u8',q:'I’m going to play ___ guitar.',o:['the','a','an','不填'],a:0,e:'play 乐器前要加 the：play the guitar。'},
+{u:'u8',q:'Music makes us ___ different feelings.',o:['have','has','having','had'],a:0,e:'make sb. do sth.，用动词原形 have。'},
+{u:'u8',q:'填空：钢琴：play the ___',type:'fill',a:['piano'],e:'piano 钢琴。'},
+{u:'u8',q:'It makes him imagine waves ___ the sea.',o:['in','on','at','of'],a:0,e:'in the sea 在海里。'},
+{u:'u8',q:'— How does music make you feel? — It makes me ___.',o:['happy','happily','happier','happiness'],a:0,e:'make sb. feel + 形容词：make me feel happy。'},
+];
+
+// 语法句型
+const FORMULAS=[
+{u:'u1',title:'be going to 将来时',rows:[
+  ['意义','表示“打算、将要”，后接动词原形'],
+  ['肯定句','I am / He(She) is / We(You/They) are + going to + 动词原形'],
+  ['否定句','be + not + going to：I’m not going to… / He isn’t going to…'],
+  ['疑问句','be 提前：Are you going to…? — Yes, I am. / No, I’m not.'],
+  ['例句','I’m going to go jogging with my family this weekend.'],
+]},
+{u:'u1',title:'周末活动短语',rows:[
+  ['go jogging','慢跑'],
+  ['go fishing','钓鱼'],
+  ['do chores','做家务'],
+  ['have a picnic','野餐'],
+  ['watch TV','看电视'],
+  ['warm up','热身'],
+  ['play with friends','和朋友一起玩'],
+  ['walk the dog','遛狗'],
+]},
+{u:'u2',title:'数量与建议句型',rows:[
+  ['How much','+ 不可数名词：How much water…?'],
+  ['How many','+ 可数名词复数：How many apples…?'],
+  ['too much','+ 不可数：too much junk food'],
+  ['too many','+ 可数名词复数：too many apples'],
+  ['little / a little','修饰不可数：very little water 很少的水'],
+  ['should','should + 动词原形，表“应该”'],
+  ['shouldn’t','should not + 动词原形，表“不应该”'],
+  ['Don’t…','Don’t + 动词原形，表“不要……”'],
+  ['must','must + 动词原形，表“必须”'],
+  ['例句','You should drink milk every day.'],
+]},
+{u:'u2',title:'健康习惯短语',rows:[
+  ['do exercise','做运动'],
+  ['eat healthy food','吃健康食品'],
+  ['drink a lot of water','多喝水'],
+  ['get enough sleep','睡眠充足'],
+  ['junk food','垃圾食品'],
+  ['go to bed early','早点睡觉'],
+  ['健康小贴士','do half an hour of exercise every day；get 8–10 hours of sleep a night'],
+]},
+{u:'u3',title:'方位表达与国家',rows:[
+  ['in the east of','在……的东部（west/north/south 同理）'],
+  ['例句','China is in the east of Asia. / France is in the west of Europe.'],
+  ['the 的用法','the UK、the USA、the Great Wall、the Louvre Museum 要加 the；China、France 不加'],
+  ['like doing','Tourists like visiting the Great Wall.'],
+  ['Which city…?','Which city is the capital of France?'],
+]},
+{u:'u3',title:'国家与首都',rows:[
+  ['China','亚洲东部；首都 Beijing；长城、北京烤鸭'],
+  ['the UK','欧洲西北部；首都 London；塔桥、大英博物馆、fish and chips'],
+  ['France','欧洲西部；首都 Paris；卢浮宫、埃菲尔铁塔、bread and wine'],
+]},
+{u:'u4',title:'will 将来时',rows:[
+  ['构成','will + 动词原形'],
+  ['缩写','I will = I’ll；it will = it’ll；will not = won’t'],
+  ['疑问','Will you…? — Yes, I will. / No, I won’t.'],
+  ['特殊疑问','Where will you go? / How will you get there? / Where will you stay?'],
+  ['shall','Where shall we go?（我们去哪儿好呢）'],
+]},
+{u:'u4',title:'出行与住宿',rows:[
+  ['by + 交通工具','by train / by bus / by plane（中间不加 the、a）'],
+  ['It takes…','It’ll take us about three hours.'],
+  ['stay in','We’ll stay in a cave house.'],
+  ['How long','How long will you stay? — For three days.'],
+]},
+{u:'u5',title:'生物与非生物',rows:[
+  ['living thing','生物：can grow and change'],
+  ['需要的','Living things need air, food and water.'],
+  ['non-living thing','非生物：does not need air, food or water；does not grow, but it can change'],
+  ['植物','Plants make their food from sunlight, water and air.'],
+]},
+{u:'u5',title:'can 与一般现在时',rows:[
+  ['can / can’t','can + 动词原形；can’t = cannot'],
+  ['问答','Can it move? — Yes, it can. / No, it can’t.'],
+  ['第三人称单数','he/she/it + 动词加 -s：grows, needs, makes'],
+  ['否定','doesn’t + 动词原形：It doesn’t grow.'],
+  ['by itself','A toy cannot move by itself.'],
+]},
+{u:'u6',title:'should 与环保祈使句',rows:[
+  ['should','should + 动词原形：We should recycle things.'],
+  ['shouldn’t','should not + 动词原形：We shouldn’t cut down trees.'],
+  ['祈使句','Turn off lights. / Plant trees. / Put rubbish in the bin.'],
+  ['禁止','Don’t leave the lights on.'],
+  ['原因','Why…? — Because the Earth gives us natural resources.'],
+]},
+{u:'u6',title:'环保词汇',rows:[
+  ['natural resources','自然资源：air, water, wood, land'],
+  ['rubbish','垃圾：put rubbish in the bin'],
+  ['recycle / reduce','回收利用 / 减少'],
+  ['smoke / dirty / sick','烟 / 脏的 / 生病的'],
+  ['take care of','照顾、爱护'],
+]},
+{u:'u7',title:'节日与时间',rows:[
+  ['Spring Festival','春节：January/February，cold；eat jiaozi'],
+  ['Lantern Festival','元宵节：February/March；eat yuanxiao；watch lanterns'],
+  ['Dragon Boat Festival','端午节：May/June，hot；eat zongzi；dragon boat race'],
+  ['Mid-Autumn Festival','中秋节：September/October，cool；eat mooncakes；look at the moon'],
+  ['Christmas','圣诞节：December 25；put up a tree；put a stocking by the bed'],
+]},
+{u:'u7',title:'节日句型',rows:[
+  ['will 表将来','It will be the Spring Festival next month.'],
+  ['We’ll…','We’ll clean our house. / We’ll have a big meal.'],
+  ['in + 时间','In one hour, I will be at my grandma’s.（一小时后）'],
+  ['介词','at the Spring Festival / on Christmas Day / in January'],
+]},
+{u:'u8',title:'音乐与感受',rows:[
+  ['make sb. do','Music makes us have different feelings.'],
+  ['make sb. feel + 形容词','Slow music may make us feel relaxed.'],
+  ['slow / fast','慢音乐 → relaxed；快音乐 → excited'],
+  ['imagine','Music can help us imagine things.'],
+  ['问答','How does music make you feel? — It makes me feel happy.'],
+]},
+{u:'u8',title:'There will be 与乐器',rows:[
+  ['There will be','将有……；缩写 There’ll be'],
+  ['疑问','Will there be…? — Yes, there will. / No, there won’t.'],
+  ['play + the + 乐器','play the guitar / piano / violin / drums / erhu'],
+  ['球类不加 the','play basketball / play football'],
+  ['be going to 复习','Are you going to take part in the concert? — Yes, I am.'],
+]},
+];
+
+// 口诀
+const TIPS=[
+{u:'u1',t:'be going to 口诀',c:'be going to 表打算，be 随主语来变换：\nI 用 am，he/she 用 is，we/you/they 用 are；\n后面动词用原形，千万别加 ing。'},
+{u:'u1',t:'must 口诀',c:'must 表示“必须”，后面动词用原形；\nmust 否定 mustn’t，意思是“千万别”。'},
+{u:'u2',t:'How much / How many 口诀',c:'How much 问不可数（water, food, sleep）；\nHow many 问可数（apples, books, eggs）；\ntoo much 跟不可数，too many 跟复数。'},
+{u:'u2',t:'建议句型口诀',c:'should 应该要记牢，后面动词用原形；\nshouldn’t 就是“不应该”；\nDon’t 开头是“别……”，后面也是原形。'},
+{u:'u3',t:'方位口诀',c:'in the east of 在东部，north south east west 四方位；\n在某区域里用 in，方位词前 the 别忘记：\nin the east of Asia，in the west of Europe。'},
+{u:'u3',t:'国家 the 的口诀',c:'the UK、the USA 要加 the；\nChina、France 不加 the；\nthe Great Wall 长城也要加 the。'},
+{u:'u3',t:'like doing 口诀',c:'like、love 后面接 doing：\nlike visiting、love eating；\n千万别接动词原形。'},
+{u:'u4',t:'will 口诀',c:'will 表将来，动词用原形；\nwill not 缩写 won’t，I will 缩写 I’ll；\n问句 Will 提前，回答 Yes, I will / No, I won’t。'},
+{u:'u4',t:'交通方式口诀',c:'by 加交通工具，中间不加 the 和 a：\nby train、by bus、by plane；\n问“怎么去”用 How will you get there?'},
+{u:'u5',t:'生物与非生物口诀',c:'生物能生长（grow and change），\n要 air、food、water 三样宝；\n非生物不生长，不需要吃喝，但会 change。'},
+{u:'u5',t:'第三人称单数口诀',c:'主语 he/she/it，动词后面加 s；\n否定 does not（doesn’t），\n后面动词还原形，千万别再加 s。'},
+{u:'u6',t:'环保句型口诀',c:'should 应该要环保，shouldn’t 千万别乱砍；\nTurn off、Plant、Put 开头是祈使，\n动词原形站排头，Don’t 开头是“别……”。'},
+{u:'u7',t:'节日时间口诀',c:'春节一二月，元宵二三月，\n端午五六月，中秋九十月，\n圣诞十二月（December 25）。'},
+{u:'u7',t:'节日食物口诀',c:'春节 jiaozi，元宵 yuanxiao，\n端午 zongzi，中秋 mooncakes；\n圣诞 stocking 挂床边，gifts 早上拆开看。'},
+{u:'u7',t:'时间介词口诀',c:'节日用 at（at the Spring Festival），\n具体某天用 on（on Christmas Day），\n月份、年份用 in（in January）。'},
+{u:'u8',t:'音乐感受口诀',c:'slow 慢音乐 → relaxed 放松；\nfast 快音乐 → excited 兴奋；\nnoisy 太吵 → unhappy 不高兴。'},
+{u:'u8',t:'乐器口诀',c:'play 乐器要加 the（play the piano），\nplay 球类不加 the（play basketball）；\n乐器、球类别混啦！'},
+{u:'u8',t:'There will be 口诀',c:'There be 遇 will，be 就用原形（There will be）；\n问句 Will there be…? 答 Yes, there will。'},
+];
+
+/* ===== 阅读理解（8 篇 · 32 题）===== */
+const READING=[
+{id:'r1',u:'u1',type:'记叙文',title:'Ben’s Weekend',text:`Ben and his cousin Lucy are talking about their weekend. On Saturday morning, Ben is going to visit his grandparents in the countryside. He must get up early, because the bus leaves at seven o’clock. In the afternoon, he is going to help his grandpa pick apples. Lucy isn’t going out on Saturday. She must finish her homework first. On Sunday, the two children are going to meet at the park. They are going to fly kites and have a picnic there.
+“Don’t forget your kite!” Ben says.
+“I won’t,” Lucy answers with a smile.`,qs:[
+{q:'Ben is going to visit his grandparents on ___.',o:['Saturday morning','Saturday afternoon','Sunday morning','Sunday afternoon'],a:0,e:'细节题：定位第一段第二句 “On Saturday morning, Ben is going to visit his grandparents in the countryside.” 找时间看介词 on 后面。'},
+{q:'Why must Ben get up early?',o:['He must finish his homework.','The bus leaves at seven.','He wants to fly a kite.','He must walk the dog.'],a:1,e:'细节题：原文 “He must get up early, because the bus leaves at seven o’clock.” because 后面就是原因。'},
+{q:'What is Lucy going to do on Saturday?',o:['Pick apples.','Visit her grandparents.','Finish her homework.','Have a picnic.'],a:2,e:'细节题：原文 “Lucy isn’t going out on Saturday. She must finish her homework first.” 注意不是去摘苹果（那是 Ben 做的事）。'},
+{q:'What can we learn from the story?',o:['Ben will go to the countryside by train.','Lucy has no homework to do.','The children will have fun on Sunday.','Ben’s grandpa is a bus driver.'],a:2,e:'推断题：Sunday 他们要 fly kites and have a picnic，说明周末会很开心。其余三项文中都没有依据（交通方式没说、Lucy 有作业、爷爷不是司机）。'}]},
+
+{id:'r2',u:'u2',type:'说明文',title:'A Talk about Healthy Habits',text:`Mr Wang is a doctor at a school. He is giving a talk about healthy habits. “You should eat more vegetables and fruit every day,” he says. “Don’t eat too much junk food. How much water should you drink? About six to eight glasses a day. How many hours of sleep do children need? Eight to ten hours. You shouldn’t watch TV for too long, and you shouldn’t play computer games late at night. Do half an hour of exercise every day, and you will be strong and healthy.”`,qs:[
+{q:'What is Mr Wang?',o:['A teacher.','A doctor.','A pupil.','A driver.'],a:1,e:'细节题：第一句 “Mr Wang is a doctor at a school.”'},
+{q:'How much water should the students drink a day?',o:['Six to eight glasses.','Eight to ten glasses.','Two or three glasses.','A glass.'],a:0,e:'细节题：How much 问的是 water，“About six to eight glasses a day.” 别和后面的 8–10 小时睡眠弄混。'},
+{q:'Which of the following is NOT good for children?',o:['Eating vegetables.','Playing computer games late at night.','Doing exercise.','Drinking water.'],a:1,e:'细节题：原文 “you shouldn’t play computer games late at night”，NOT good = shouldn’t。'},
+{q:'What is the talk mainly about?',o:['Chinese food.','Healthy habits.','School life.','How to be a doctor.'],a:1,e:'主旨题：看开头句 “He is giving a talk about healthy habits.” 首句点题，后面全是饮食、喝水、睡眠、运动的建议。'}]},
+
+{id:'r3',u:'u3',type:'介绍类',title:'Sara and Her Cousin',text:`Hi, I am Sara. I come from France. France is in the west of Europe, and its capital is Paris. There are many famous places in Paris, such as the Louvre Museum and the Eiffel Tower. Tourists like visiting them. My cousin Jim lives in the UK. The UK is in the northwest of Europe, and London is its capital. In London, you can see Tower Bridge and eat fish and chips. Jim says the Great Wall in China is wonderful. China is in the east of Asia. I want to go there next year.`,qs:[
+{q:'Where is France?',o:['In the east of Europe.','In the west of Europe.','In the northwest of Europe.','In the south of Asia.'],a:1,e:'细节题：原文 “France is in the west of Europe”。注意英国才是 northwest。'},
+{q:'What do tourists like doing in Paris?',o:['Eating fish and chips.','Visiting the Louvre Museum and the Eiffel Tower.','Seeing Tower Bridge.','Playing football.'],a:1,e:'细节题：“There are many famous places in Paris, such as the Louvre Museum and the Eiffel Tower. Tourists like visiting them.”'},
+{q:'Which of the following is TRUE?',o:['Sara comes from the UK.','Jim lives in Paris.','China is in the east of Asia.','London is the capital of France.'],a:2,e:'判断题：逐项回原文核对 —— Sara 来自 France；Jim 住在 UK（伦敦）；China is in the east of Asia 正确。'},
+{q:'What does Jim think of the Great Wall?',o:['Boring.','Wonderful.','Dirty.','Small.'],a:1,e:'细节题：原文 “Jim says the Great Wall in China is wonderful.”'}]},
+
+{id:'r4',u:'u4',type:'记叙文',title:'A Holiday in Sanya',text:`The summer holiday is coming. Kitty and her parents will go to Sanya by plane. It will take them about three hours to get there. They will stay in a hotel near the beach for a week. Every morning Kitty will swim in the sea. Her mother will take many photos. Her father will read books under an umbrella. On the third day, they will visit a small island. “What will we do there?” asks Kitty. “We will go fishing with a boat,” says her mother. Kitty thinks it will be a wonderful holiday.`,qs:[
+{q:'How will Kitty go to Sanya?',o:['By train.','By bus.','By plane.','By ship.'],a:2,e:'细节题：原文 “Kitty and her parents will go to Sanya by plane.” by + 交通工具。'},
+{q:'How long will it take them to get there?',o:['About one hour.','About three hours.','About three days.','About a week.'],a:1,e:'细节题：“It will take them about three hours to get there.” 别和 “stay for a week” 混淆。'},
+{q:'What will Kitty’s father do there?',o:['Take photos.','Swim in the sea.','Read books under an umbrella.','Go shopping.'],a:2,e:'细节题：对应人物 —— mother → take photos；Kitty → swim；father → read books under an umbrella。做人物题要先圈人名。'},
+{q:'How many days will they stay in Sanya?',o:['Three days.','Five days.','Seven days.','Ten days.'],a:2,e:'细节题（要换算）：原文 “They will stay in a hotel near the beach for a week.” a week = seven days。'}]},
+
+{id:'r5',u:'u5',type:'说明文',title:'Living Things and Non-living Things',text:`Look around you. Birds, trees, goldfish and people are living things. Living things can grow and change. They need air, food and water. A small seed can grow into a tall tree, and a baby can grow into an adult. Rocks, toys and cars are non-living things. A toy car cannot move by itself, and it does not need food or water. But non-living things can change too. Ice can turn into water, and a glass bottle can break. Plants are living things. They make their food from sunlight, water and air.`,qs:[
+{q:'Which of the following is a living thing?',o:['A rock.','A toy car.','A goldfish.','Ice.'],a:2,e:'细节题：第一段列举 “Birds, trees, goldfish and people are living things.” 找同类项即可。'},
+{q:'Which is TRUE about non-living things?',o:['They all need water.','They can grow by themselves.','They can change.','They can never break.'],a:2,e:'细节题：原文 “But non-living things can change too. Ice can turn into water…” 注意 But 后面常出考点。'},
+{q:'How do plants make their food?',o:['From sunlight, water and air.','From soil and rocks.','From meat and fish.','From nothing.'],a:0,e:'细节题：最后一句 “They make their food from sunlight, water and air.”'},
+{q:'The passage tells us ___.',o:['how to keep a goldfish','the difference between living and non-living things','why ice can turn into water','how to plant a tree'],a:1,e:'主旨题：全文一半讲生物、一半讲非生物，对比着写 —— 主线就是两者的区别。'}]},
+
+{id:'r6',u:'u6',type:'说明文',title:'Take Care of the Earth',text:`The Earth gives us air, water, wood and land. People use wood to make paper and furniture. But the Earth is in danger now. People cut down too many trees, so some birds have no homes. Factories make the air dirty. Some rivers become dirty, and fish cannot live in them. What should we do? We can recycle old paper and bottles. We should plant more trees. When we leave a room, we must turn off the lights. And we shouldn’t put rubbish in rivers. Let’s take care of the Earth together.`,qs:[
+{q:'What do people use wood to make?',o:['Paper and furniture.','Air and water.','Bottles and bags.','Rivers and land.'],a:0,e:'细节题：第二句 “People use wood to make paper and furniture.”'},
+{q:'Why do some birds have no homes?',o:['Because the air is dirty.','Because people cut down too many trees.','Because the rivers are dirty.','Because they cannot fly.'],a:1,e:'细节题：原文 “People cut down too many trees, so some birds have no homes.” so 前面是原因。'},
+{q:'What must we do when we leave a room?',o:['Turn off the lights.','Plant more trees.','Recycle bottles.','Put rubbish in rivers.'],a:0,e:'细节题：“When we leave a room, we must turn off the lights.” 题干问的是 leave a room，对应那一句。'},
+{q:'What is the passage mainly about?',o:['How to make furniture.','Why factories are useful.','How to protect the Earth.','Where birds live.'],a:2,e:'主旨题：前半写地球受到的破坏，后半写“我们该怎么做”，结尾 “Let’s take care of the Earth together” 点题。'}]},
+
+{id:'r7',u:'u7',type:'说明文',title:'Festivals in China',text:`The Spring Festival is the most important festival in China. It comes in January or February. Before the festival, people clean their houses and buy new clothes. On the eve of the festival, families have a big dinner and eat jiaozi. Children can get red packets. About fifteen days later comes the Lantern Festival. People eat yuanxiao and watch lanterns at night. The Dragon Boat Festival is in May or June. People eat zongzi and watch dragon boat races. The Mid-Autumn Festival is in September or October. Families look at the full moon and eat mooncakes.`,qs:[
+{q:'When does the Spring Festival come?',o:['In May or June.','In January or February.','In September or October.','In November or December.'],a:1,e:'细节题：“It comes in January or February.” 节日月份是常考点，四个节日按时间顺序排列更好记。'},
+{q:'What do people do before the Spring Festival?',o:['Eat yuanxiao.','Clean their houses and buy new clothes.','Watch dragon boat races.','Look at the full moon.'],a:1,e:'细节题：“Before the festival, people clean their houses and buy new clothes.” 注意 before 这个时间词。'},
+{q:'Which festival comes about fifteen days after the Spring Festival?',o:['The Dragon Boat Festival.','The Mid-Autumn Festival.','The Lantern Festival.','Christmas.'],a:2,e:'细节题：“About fifteen days later comes the Lantern Festival.” later 表示之后。'},
+{q:'What do families do at the Mid-Autumn Festival?',o:['Eat zongzi.','Watch lanterns.','Eat mooncakes and look at the full moon.','Get red packets.'],a:2,e:'细节题：最后两句 “Families look at the full moon and eat mooncakes.” 四个节日各有各的食物，别串了：jiaozi / yuanxiao / zongzi / mooncakes。'}]},
+
+{id:'r8',u:'u8',type:'说明文',title:'Music in Our Life',text:`Music is everywhere in our life. Different music makes us feel different. Slow music can make us feel relaxed after a busy day. Fast music may make us feel excited, and we want to dance. Noisy music makes people unhappy. Music can also help us imagine. When I listen to the song of birds and running water, I see a green forest in my mind. My sister is going to play the piano in the school concert next week. Some of my friends will play the guitar and the drums there too.`,qs:[
+{q:'How does slow music make us feel?',o:['Excited.','Relaxed.','Unhappy.','Afraid.'],a:1,e:'细节题：“Slow music can make us feel relaxed after a busy day.” 记：slow → relaxed，fast → excited，noisy → unhappy。'},
+{q:'Which music makes people unhappy?',o:['Slow music.','Fast music.','Noisy music.','Light music.'],a:2,e:'细节题：“Noisy music makes people unhappy.”'},
+{q:'What is the writer’s sister going to do next week?',o:['Play the guitar in the concert.','Play the drums in the concert.','Play the piano in the school concert.','Listen to music at home.'],a:2,e:'细节题：“My sister is going to play the piano in the school concert next week.” 注意 the guitar 和 the drums 是 friends 做的。'},
+{q:'Which instrument is NOT mentioned in the passage?',o:['The guitar.','The drums.','The piano.','The erhu.'],a:3,e:'细节题：文中出现 piano、guitar、drums，没有 erhu。做 NOT 题先把出现的都圈出来。'}]},
+];
+READING.forEach(p=>{p.words=p.text.trim().split(/\s+/).length;});
+
+/* ===== 语法加练：易错对比 + 随堂小测 ===== */
+const GEXTRA={
+'be going to 将来时':{
+errs:[
+['He going to visit his grandparents.','He is going to visit his grandparents.','be 动词不能丢：he 用 is，I 用 am，we/you/they 用 are。'],
+['We are going to played football.','We are going to play football.','going to 后面必须接动词原形。'],
+['— Are you going to swim? — Yes, I do.','— Are you going to swim? — Yes, I am.','用 be 动词提问，就用 be 动词回答。']
+],
+quiz:[
+{q:'She ___ going to visit her aunt this weekend.',o:['is','are','am','be'],a:0,e:'主语 She 是第三人称单数，be 用 is。'},
+{q:'— Are you going to fly a kite? — Yes, I ___.',o:['am','do','is','are'],a:0,e:'Are you…? 用 I am 回答。'},
+{q:'We are going to ___ a picnic in the park.',o:['have','has','having','had'],a:0,e:'going to 后接动词原形 have。'}
+]},
+'数量与建议句型':{
+errs:[
+['How many water should I drink?','How much water should I drink?','water 不可数，用 How much 提问（How many 只跟可数名词复数）。'],
+['You should to do exercise.','You should do exercise.','should 后面直接跟动词原形，不加 to。'],
+['Don’t eat too much apples.','Don’t eat too many apples.','apples 是可数名词复数，用 too many。']
+],
+quiz:[
+{q:'How ___ apples do we need?',o:['many','much','long','old'],a:0,e:'apples 可数复数 → How many。'},
+{q:'You ___ eat too much junk food.',o:['shouldn’t','should','aren’t','doesn’t'],a:0,e:'垃圾食品要少吃 → shouldn’t + 动词原形。'},
+{q:'How ___ milk is there in the fridge?',o:['many','much','some','any'],a:1,e:'milk 不可数 → How much。'}
+]},
+'方位表达与国家':{
+errs:[
+['China is in east of Asia.','China is in the east of Asia.','方位词（east/west/north/south）前面要加 the。'],
+['Beijing is capital of China.','Beijing is the capital of China.','the capital of… 是固定说法。'],
+['Tourists like visit the Great Wall.','Tourists like visiting the Great Wall.','like 后面接 doing（like visiting / like eating）。']
+],
+quiz:[
+{q:'The UK is ___ the northwest of Europe.',o:['in','on','at','to'],a:0,e:'在某区域内部用 in the northwest of…'},
+{q:'Tourists like ___ the Louvre Museum.',o:['visit','visits','visiting','visited'],a:2,e:'like doing sth.：like visiting。'},
+{q:'___ Great Wall is in China.',o:['A','An','The','不填'],a:2,e:'the Great Wall 长城要加 the；但 China、France 不加 the。'}
+]},
+'will 将来时':{
+errs:[
+['She will goes to Beijing.','She will go to Beijing.','will 后面接动词原形，不管主语是谁。'],
+['I will not to stay at home.','I will not stay at home.','will not（won’t）后面直接跟动词原形，不加 to。'],
+['— Will you go there? — Yes, I do.','— Will you go there? — Yes, I will.','will 提问就用 will 回答：Yes, I will. / No, I won’t.']
+],
+quiz:[
+{q:'It ___ be cold tomorrow.',o:['will','is','are','does'],a:0,e:'will + 动词原形 be，表将来。'},
+{q:'— Will you stay in a hotel? — No, I ___.',o:['won’t','don’t','am not','not'],a:0,e:'will not 缩写成 won’t。'},
+{q:'They will ___ to Sanya by plane.',o:['go','goes','going','went'],a:0,e:'will 后接动词原形 go。'}
+]},
+'can 与一般现在时':{
+errs:[
+['A plant can grows.','A plant can grow.','can / can’t 后面永远接动词原形。'],
+['It need air and water.','It needs air and water.','he/she/it 作主语，一般现在时动词要加 -s。'],
+['It doesn’t grows.','It doesn’t grow.','doesn’t 后面动词要还原形，不能再加 s。']
+],
+quiz:[
+{q:'A bird can ___.',o:['fly','flies','flying','flew'],a:0,e:'can 后接动词原形 fly。'},
+{q:'It ___ need food or water.',o:['doesn’t','don’t','isn’t','not'],a:0,e:'单数主语用 doesn’t，后面动词还原形 need。'},
+{q:'A plant ___ water and sunlight.',o:['need','needs','needing','needed'],a:1,e:'A plant 是单数 → needs。'}
+]},
+'should 与环保祈使句':{
+errs:[
+['We should to plant trees.','We should plant trees.','should 后面不加 to。'],
+['We shouldn’t cutting down trees.','We shouldn’t cut down trees.','shouldn’t 后面接动词原形。'],
+['Don’t leaving the lights on.','Don’t leave the lights on.','Don’t 开头的祈使句，动词用原形。']
+],
+quiz:[
+{q:'We ___ put rubbish in the bin.',o:['should','shouldn’t','aren’t','didn’t'],a:0,e:'垃圾应该扔进垃圾桶 → should + 动词原形。'},
+{q:'___ the lights when you leave the room.',o:['Turn off','Turns off','Turning off','Turned off'],a:0,e:'祈使句用动词原形开头：Turn off the lights.'},
+{q:'We shouldn’t ___ too many trees.',o:['cut down','cuts down','cutting down','to cut down'],a:0,e:'shouldn’t 后接动词原形 cut down。'}
+]},
+'节日句型':{
+errs:[
+['We will have a big meal at January.','We will have a big meal in January.','月份、年份用 in；节日用 at；具体某天用 on。'],
+['On the Spring Festival, we eat jiaozi.','At the Spring Festival, we eat jiaozi.','节日用 at the…；具体某一天才用 on（on Christmas Day）。'],
+['It will is the Spring Festival next month.','It will be the Spring Festival next month.','will 后面用动词原形 be。']
+],
+quiz:[
+{q:'We eat mooncakes ___ the Mid-Autumn Festival.',o:['at','in','on','for'],a:0,e:'节日用 at：at the Mid-Autumn Festival。'},
+{q:'The Spring Festival comes ___ January or February.',o:['in','on','at','for'],a:0,e:'月份前用 in。'},
+{q:'It ___ be the Spring Festival next week.',o:['will','is','are','does'],a:0,e:'will + 动词原形 be。'}
+]},
+'音乐与感受':{
+errs:[
+['Music makes us to feel happy.','Music makes us feel happy.','make sb. do sth.，用不带 to 的动词原形。'],
+['It makes me happily.','It makes me happy.','make sb. + 形容词，表“让某人……”'],
+['Slow music make us feel relaxed.','Slow music makes us feel relaxed.','Slow music 是单数主语，make 要加 s。']
+],
+quiz:[
+{q:'Fast music makes us ___ excited.',o:['feel','feels','feeling','felt'],a:0,e:'make sb. do sth.：make us feel excited。'},
+{q:'— How does the music make you feel? — It makes me ___.',o:['happy','happily','happiness','happier'],a:0,e:'feel 后面接形容词 happy。'},
+{q:'Music can help us ___ things.',o:['imagine','imagines','imagining','imagined'],a:0,e:'help sb. do sth.，用动词原形 imagine。'}
+]},
+'There will be 与乐器':{
+errs:[
+['There will have a concert next week.','There will be a concert next week.','There be 句型表“有”，不能换成 have。'],
+['I play the basketball.','I play basketball.','球类前不加 the；乐器前才加 the。'],
+['She plays piano very well.','She plays the piano very well.','play + the + 乐器：play the piano。']
+],
+quiz:[
+{q:'There ___ a school concert next week.',o:['will be','will have','is going','are'],a:0,e:'There will be… 表“将有……”。'},
+{q:'— Will there be a party? — Yes, there ___.',o:['will','is','are','does'],a:0,e:'Will there be…? 用 Yes, there will. / No, there won’t. 回答。'},
+{q:'He is going to play ___ guitar at the concert.',o:['the','a','an','不填'],a:0,e:'play the + 乐器，乐器前要加 the。'}
+]},
+};
+
+/* ===== 听力闯关（8 单元 · 24 题）===== */
+const LISTEN=[
+{u:'u1',type:'w',say:'jogging',o:['慢跑','钓鱼','遛狗','做家务'],a:0,e:'jogging /ˈdʒɒɡɪŋ/ 慢跑：go jogging 去慢跑。'},
+{u:'u1',type:'w',say:'chores',o:['家务','野餐','比赛','作业'],a:0,e:'chores /tʃɔːz/ 家务：do chores 做家务。'},
+{u:'u1',type:'r',say:'What are you going to do this weekend?',zh:'这个周末你打算做什么？',o:['I am going to visit my grandparents.','Yes, I am.','It is Sunday.','By bike.'],a:0,e:'问“打算做什么”用 be going to 回答；Yes, I am 只能答一般疑问句，不能答 Wh- 问句。'},
+{u:'u2',type:'w',say:'junk food',o:['垃圾食品','健康食品','水果蔬菜','香甜水果'],a:0,e:'junk food 垃圾食品：Don’t eat too much junk food.'},
+{u:'u2',type:'w',say:'exercise',o:['运动','休息','睡觉','喝水'],a:0,e:'exercise /ˈeksəsaɪz/ 运动：do exercise 做运动。'},
+{u:'u2',type:'r',say:'How many hours of sleep do you need?',zh:'你需要多少小时的睡眠？',o:['Eight to ten hours.','Six glasses.','Yes, I do.','Once a week.'],a:0,e:'How many 问数量，答 hours（小时）的数量；Six glasses 答的是水，别混。'},
+{u:'u3',type:'w',say:'capital',o:['首都','城市','国家','博物馆'],a:0,e:'capital /ˈkæpɪtl/ 首都：the capital of France。'},
+{u:'u3',type:'w',say:'tourist',o:['游客','导游','司机','商人'],a:0,e:'tourist /ˈtʊərɪst/ 游客：Tourists like visiting the Great Wall.'},
+{u:'u3',type:'r',say:'Which city is the capital of France?',zh:'法国的首都是哪个城市？',o:['Paris.','London.','Beijing.','Tokyo.'],a:0,e:'法国的首都是巴黎 Paris；London 是英国首都。'},
+{u:'u4',type:'w',say:'plane',o:['飞机','火车','轮船','汽车'],a:0,e:'plane /pleɪn/ 飞机：by plane 乘飞机。'},
+{u:'u4',type:'w',say:'hotel',o:['旅馆','医院','学校','山洞'],a:0,e:'hotel /həʊˈtel/ 旅馆：stay in a hotel 住旅馆。'},
+{u:'u4',type:'r',say:'How will you get there?',zh:'你打算怎么去那儿？',o:['By train.','Three days.','Yes, I will.','In a hotel.'],a:0,e:'How 问方式，用 by + 交通工具回答；Three days 答 How long，In a hotel 答 Where will you stay。'},
+{u:'u5',type:'w',say:'seed',o:['种子','叶子','花朵','树根'],a:0,e:'seed /siːd/ 种子：A small seed can grow into a tall tree.'},
+{u:'u5',type:'w',say:'adult',o:['成年人','婴儿','孩子','同学'],a:0,e:'adult /ˈædʌlt/ 成年人：A baby can grow into an adult.'},
+{u:'u5',type:'r',say:'Can a toy car move by itself?',zh:'玩具车能自己动吗？',o:['No, it can’t.','Yes, it can.','No, it doesn’t.','It’s a car.'],a:0,e:'Can…? 就用 can/can’t 回答：No, it can’t.'},
+{u:'u6',type:'w',say:'rubbish',o:['垃圾','资源','塑料','烟尘'],a:0,e:'rubbish /ˈrʌbɪʃ/ 垃圾：put rubbish in the bin。'},
+{u:'u6',type:'w',say:'recycle',o:['回收利用','砍伐','浪费','污染'],a:0,e:'recycle /ˌriːˈsaɪkl/ 回收利用：We can recycle old paper and bottles.'},
+{u:'u6',type:'r',say:'What should we do to protect the Earth?',zh:'我们应该怎么做来保护地球？',o:['We should plant more trees.','Yes, we should.','It’s on the Earth.','I’m fine.'],a:0,e:'What 问“做什么”，要用具体做法回答；Yes, we should 只能答 Should we…? 这种一般疑问句。'},
+{u:'u7',type:'w',say:'mooncake',o:['月饼','粽子','元宵','饺子'],a:0,e:'mooncake 月饼：eat mooncakes at the Mid-Autumn Festival。'},
+{u:'u7',type:'w',say:'lantern',o:['灯笼','红包','烟花','礼物'],a:0,e:'lantern /ˈlæntən/ 灯笼：watch lanterns at the Lantern Festival。'},
+{u:'u7',type:'r',say:'What do you eat at the Dragon Boat Festival?',zh:'端午节你吃什么？',o:['We eat zongzi.','We eat mooncakes.','In May.','Yes, we do.'],a:0,e:'端午节吃粽子 zongzi；月饼是中秋，In May 答时间。'},
+{u:'u8',type:'w',say:'relaxed',o:['放松的','兴奋的','生气的','疲劳的'],a:0,e:'relaxed /rɪˈlækst/ 放松的：Slow music makes us feel relaxed.'},
+{u:'u8',type:'w',say:'imagine',o:['想象','记住','练习','演奏'],a:0,e:'imagine /ɪˈmædʒɪn/ 想象：Music can help us imagine things.'},
+{u:'u8',type:'r',say:'How does the music make you feel?',zh:'这音乐让你感觉怎么样？',o:['It makes me feel happy.','Yes, it does.','I like music.','In the concert.'],a:0,e:'How 问感受，用 It makes me feel + 形容词 回答。'},
+];
+
+/* ===== 口语跟读（8 单元 · 40 句）===== */
+const ORAL=[
+{u:'u1',en:'I am going to go jogging with my family this weekend.',zh:'这个周末我打算和家人去慢跑。'},
+{u:'u1',en:'What are you going to do on Saturday?',zh:'你星期六打算做什么？'},
+{u:'u1',en:'She is going to do chores at home.',zh:'她打算在家做家务。'},
+{u:'u1',en:'We are going to have a picnic in the park.',zh:'我们打算在公园野餐。'},
+{u:'u1',en:'He must walk the dog every evening.',zh:'他必须每天晚上遛狗。'},
+{u:'u2',en:'You should drink eight glasses of water every day.',zh:'你每天应该喝八杯水。'},
+{u:'u2',en:'Don’t eat too much junk food.',zh:'不要吃太多垃圾食品。'},
+{u:'u2',en:'How many hours of sleep do you need?',zh:'你需要几个小时的睡眠？'},
+{u:'u2',en:'I do half an hour of exercise every day.',zh:'我每天做半小时运动。'},
+{u:'u2',en:'We should go to bed early and get up early.',zh:'我们应该早睡早起。'},
+{u:'u3',en:'China is in the east of Asia.',zh:'中国在亚洲东部。'},
+{u:'u3',en:'London is the capital of the UK.',zh:'伦敦是英国的首都。'},
+{u:'u3',en:'Tourists like visiting the Louvre Museum in Paris.',zh:'游客喜欢参观巴黎的卢浮宫。'},
+{u:'u3',en:'Which city is the capital of France?',zh:'法国的首都是哪个城市？'},
+{u:'u3',en:'The UK is in the northwest of Europe.',zh:'英国在欧洲西北部。'},
+{u:'u4',en:'Where will you go for your holiday?',zh:'你假期打算去哪里？'},
+{u:'u4',en:'We will go to Sanya by plane.',zh:'我们将乘飞机去三亚。'},
+{u:'u4',en:'How long will you stay there?',zh:'你将在那里待多久？'},
+{u:'u4',en:'It will take us about three hours to get there.',zh:'到那里大约要花我们三个小时。'},
+{u:'u4',en:'They will stay in a hotel near the beach.',zh:'他们将住在海滩附近的一家旅馆。'},
+{u:'u5',en:'Living things can grow and change.',zh:'生物能生长和变化。'},
+{u:'u5',en:'Plants need air, water and sunlight.',zh:'植物需要空气、水和阳光。'},
+{u:'u5',en:'A toy car cannot move by itself.',zh:'玩具车不能自己动。'},
+{u:'u5',en:'It doesn’t need food or water.',zh:'它不需要食物和水。'},
+{u:'u5',en:'A small seed can grow into a tall tree.',zh:'一颗小种子能长成一棵大树。'},
+{u:'u6',en:'We should plant more trees.',zh:'我们应该种更多的树。'},
+{u:'u6',en:'Turn off the lights when you leave the room.',zh:'离开房间时把灯关掉。'},
+{u:'u6',en:'We shouldn’t put rubbish in rivers.',zh:'我们不应该把垃圾扔进河里。'},
+{u:'u6',en:'The Earth gives us air, water and wood.',zh:'地球给我们空气、水和木材。'},
+{u:'u6',en:'Let’s take care of the Earth together.',zh:'让我们一起保护地球吧。'},
+{u:'u7',en:'The Spring Festival comes in January or February.',zh:'春节在一月或二月。'},
+{u:'u7',en:'We eat jiaozi on the eve of the Spring Festival.',zh:'我们在除夕吃饺子。'},
+{u:'u7',en:'People eat mooncakes at the Mid-Autumn Festival.',zh:'人们在中秋节吃月饼。'},
+{u:'u7',en:'What do you do at the Dragon Boat Festival?',zh:'端午节你们做什么？'},
+{u:'u7',en:'Children can get red packets at the Spring Festival.',zh:'孩子们在春节能收到红包。'},
+{u:'u8',en:'Slow music makes us feel relaxed.',zh:'慢音乐让我们感到放松。'},
+{u:'u8',en:'How does the music make you feel?',zh:'这音乐让你感觉怎么样？'},
+{u:'u8',en:'My sister is going to play the piano in the concert.',zh:'我姐姐打算在音乐会上弹钢琴。'},
+{u:'u8',en:'Fast music makes us feel excited.',zh:'快音乐让我们感到兴奋。'},
+{u:'u8',en:'Music can help us imagine things.',zh:'音乐能帮助我们想象。'},
+];
+
+/* ===== 语音能力检测 ===== */
+const TTS_OK = typeof window!=='undefined' && 'speechSynthesis' in window;
+const SR_CTOR = typeof window!=='undefined' ? (window.SpeechRecognition||window.webkitSpeechRecognition||null) : null;
+const REC_OK = typeof navigator!=='undefined' && !!navigator.mediaDevices && typeof window!=='undefined' && 'MediaRecorder' in window;
+
+/* ============ 逻辑 ============ */
+const SUBJECT='english';
+const LS={q:'eng_quiz_done',w:'eng_wrong',f:'eng_filter_'};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let state={quizList:[],qi:0,qRight:0,combo:0,answered:false,cardList:[],ci:0,filterAll:'all',filterCards:'all',filterTips:'all',filterFormulas:'all',filterReading:'all',filterListen:'all',filterOral:'all'};
+function safeParse(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
+let doneMap = PlatformStore.loadState().subjects[SUBJECT].done || {};
+let wrongIds = PlatformStore.getActiveWrongIds(SUBJECT);
+let wrongFilter = 'pending'; // 错题本筛选：pending 未掌握 / mastered 已掌握 / all 全部
+function wrongTitle(id){
+  if(typeof id==='string' && typeof findItem==='function'){const it=findItem(id);return it?it.q:'';}
+  const q=QUIZ[id];return q?q.q:'';
+}
+function unitName(id){return (UNITS.find(u=>u.id===id)||{}).name||''}
+
+function buildFilters(boxId,key,onChange){
+  const box=$('#'+boxId);
+  box.innerHTML=UNITS.map(u=>`<button class="chip ${state[key]===u.id?'on':''}" data-u="${u.id}">${u.name}</button>`).join('');
+  box.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{state[key]=b.dataset.u;localStorage.setItem(LS.f+key,state[key]);buildFilters(boxId,key,onChange);onChange();});
+}
+
+function startQuiz(){
+  state.quizList=QUIZ.map((q,i)=>({...q,id:i}));
+  if(state.filterAll!=='all')state.quizList=state.quizList.filter(q=>q.u===state.filterAll);
+  state.qi=0;state.qRight=0;state.combo=0;renderQuiz();
+}
+function renderQuiz(){
+  const total=state.quizList.length;
+  if(state.qi>=total){
+    $('#qProg').textContent=total+'/'+total;$('#qBar').style.width='100%';
+    const pendNow=PlatformStore.getStats(SUBJECT).pending;
+    const wrongRound=Math.max(0,total-state.qRight);
+    $('#qBody').innerHTML=`<div class="done"><div class="big">${(pendNow>0||wrongRound>0)?'💪':'🎉'}</div><h2 style="margin:8px 0">闯关完成！</h2><p style="color:var(--sub)">答对 <b style="color:var(--ok);font-size:20px">${state.qRight}</b> / ${total} 题</p><p style="color:var(--sub);font-size:13px;margin-top:8px">${pendNow>0?'有 '+pendNow+' 道错题还卡着，不用回到入口重来，直接去补掉这个漏洞。':(wrongRound>0?'这一轮做错了 '+wrongRound+' 题，去错题本把它们清掉。':'这一轮全部答对，太棒了！')}</p>${(pendNow>0||wrongRound>0)?'<button class="btn" id="goFixWrong" style="margin-top:14px">🔁 去补这个漏洞（'+(pendNow>0?pendNow:wrongRound)+' 题）</button>':''}</div>`;
+    $('#qFoot').style.display='none';
+    const fixBtn=$('#goFixWrong');if(fixBtn)fixBtn.onclick=()=>{wrongFilter='pending';const tab=document.querySelector('.tab[data-p="wrong"]');if(tab)tab.click();};
+    return;
+  }
+  const q=state.quizList[state.qi];
+  $('#qProg').textContent=state.qi+'/'+total;$('#qRight').textContent=state.qRight;$('.combo').textContent=state.combo;
+  $('#qBar').style.width=(state.qi/total*100)+'%';
+  state.answered=false;
+  let html=`<div class="qmeta">第 ${state.qi+1} 题 · ${unitName(q.u)} ${q.type==='fill'?'· 填空':''}</div><div class="qtext">${q.q}</div>`;
+  if(q.o){
+    html+=`<div class="opts">${q.o.map((o,i)=>`<button class="opt" data-i="${i}">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}</div>`;
+  }else{
+    html+=`<div class="fillin"><input type="text" id="fillAns" placeholder="输入英文答案（可先点“看答案”）"><button class="btn" id="checkFill">确定</button><button class="btn ghost" id="showFill">看答案</button></div>`;
+  }
+  html+=`<div class="explain" id="explain"></div>`;
+  $('#qBody').innerHTML=html;$('#qFoot').style.display='none';
+  if(q.o){$$('.opts .opt').forEach(b=>b.onclick=()=>submitAnswer(parseInt(b.dataset.i),q.o[parseInt(b.dataset.i)]));}
+  else{
+    $('#checkFill').onclick=()=>{const v=$('#fillAns').value.trim();if(!v)return;submitAnswer(isFillCorrect(v,q.a),v);};
+    $('#showFill').onclick=()=>submitAnswer(false,'');
+    $('#fillAns').onkeydown=e=>{if(e.key==='Enter'&&$('#fillAns').value.trim())submitAnswer(isFillCorrect($('#fillAns').value.trim(),q.a),$('#fillAns').value.trim());};
+  }
+}
+function isFillCorrect(v,answers){
+  const norm=s=>String(s).toLowerCase()
+    .replace(/[’‘]/g,"'")
+    .replace(/[-–—]/g,' ')
+    .replace(/[.,!?;:"“”。，！？；：]/g,'')
+    .replace(/\s+/g,' ').trim();
+  const nv=norm(v);
+  return answers.some(a=>norm(a)===nv);
+}
+function submitAnswer(sel,userAns){
+  if(state.answered)return;state.answered=true;
+  const q=state.quizList[state.qi];
+  const correct = q.o ? (sel===q.a) : (sel===true);
+  if(correct){state.qRight++;state.combo++;markDone(q.id,true);removeWrong(q.id);}
+  else{state.combo=0;markDone(q.id,false);addWrong(q.id,userAns);}
+  $('#qRight').textContent=state.qRight;$('.combo').textContent=state.combo;
+  if(q.o){
+    $$('.opts .opt').forEach((b,i)=>{b.classList.add('dim');if(i===q.a)b.classList.add('right');if(i===sel&&!correct)b.classList.add('wrong');});
+  }else{$('#fillAns').disabled=true;$('#checkFill').disabled=true;}
+  const ans=q.o?q.o[q.a]:q.a[0];
+  const ex=$('#explain');
+  ex.innerHTML=`<b>${correct?'✅ 答对了！':'❌ 正确答案：'+ans}</b><br>${q.e}`;
+  ex.classList.add('show');$('#qFoot').style.display='flex';
+}
+function markDone(id,ok){const c=doneMap[id];if(!c||!c.ok)doneMap[id]={ok:!!ok,n:(c?.n||0)+1};else if(!ok)doneMap[id]={ok:false,n:c.n+1};PlatformStore.markDone(SUBJECT,id,ok);}
+// 根据题干自动推断可疑根因（用于错题本定位薄弱点）
+function guessRootCause(questionText){
+  const q=questionText||'';
+  if(/阅读|短文|passage|文中|根据.*文章/.test(q))return '阅读理解定位';
+  if(/听|listen|原文|录音/.test(q))return '听力辨音与理解';
+  if(/中文意思|意思是|怎么说|翻译|英语怎么说/.test(q))return '词义与翻译';
+  if(/口语|跟读|朗读|发音/.test(q))return '口语表达与发音';
+  if(/be going to|going to|will/.test(q))return '一般将来时';
+  if(/现在进行|现在分词|be动词.*ing|is.*ing|are.*ing/.test(q))return '现在进行时';
+  if(/一般过去|过去式|was|were/.test(q))return '一般过去时';
+  if(/第三人称|单数|三单/.test(q))return '第三人称单数';
+  if(/情态动词|must|can|should/.test(q))return '情态动词';
+  if(/___|填空|选择|am|is|are/.test(q))return '语法句型与be动词';
+  return '待人工确认';
+}
+function addWrong(id,userAns){
+  if(!wrongIds.includes(id))wrongIds.push(id);
+  const qt=wrongTitle(id);
+  let rc='';
+  if(typeof id==='string'){
+    if(id.indexOf('r|')===0)rc='阅读理解定位';
+    else if(id.indexOf('l|')===0)rc='听力辨音与理解';
+  }
+  if(!rc)rc=guessRootCause(qt);
+  const item={qid:id,question:qt,rootCause:rc};
+  if(userAns!=null&&userAns!=='')item.userAnswer=String(userAns);
+  PlatformStore.addWrong(SUBJECT,item);
+}
+function removeWrong(id){wrongIds=wrongIds.filter(x=>x!==id);PlatformStore.markMastered(SUBJECT,id);renderWrong();}
+
+function buildCards(){state.cardList=state.filterCards==='all'?CARDS.slice():CARDS.filter(c=>c.u===state.filterCards);state.ci=0;renderCard();}
+function renderCard(){const c=state.cardList[state.ci];if(!c)return;$('#flipCard').dataset.f='0';$('#cTag').textContent=unitName(c.u);$('#cContent').innerHTML=`<div class="big">${c.q}</div>`;$('#cHint').textContent='点击卡片翻面看答案';$('#cCount').textContent=(state.ci+1)+' / '+state.cardList.length;}
+
+function renderFormulas(){
+  const list=state.filterFormulas==='all'?FORMULAS:FORMULAS.filter(f=>f.u===state.filterFormulas);
+  $('#fList').innerHTML=list.length?list.map(f=>`
+    <div class="fgroup"><h3>📘 ${f.title}</h3><table class="ftable">${f.rows.map(r=>`<tr><td>${r[0]}</td><td class="expr">${r[1]}</td></tr>`).join('')}</table>${grammarExtra(f)}</div>
+  `).join(''):'<div class="empty"><div class="e">📭</div>暂无内容</div>';
+}
+function renderTips(){
+  const list=state.filterTips==='all'?TIPS:TIPS.filter(t=>t.u===state.filterTips);
+  $('#tList').innerHTML=list.length?list.map(t=>`<div class="tip"><span class="u">${unitName(t.u)}</span><div class="t">🔑 ${t.t}</div><div class="c">${t.c}</div></div>`).join(''):'<div class="empty"><div class="e">📭</div>暂无口诀</div>';
+}
+function findItem(id){
+  if(typeof id==='string'){
+    const parts=id.split('|');
+    if(parts[0]==='r'){
+      const p=READING.find(x=>x.id===parts[1]);if(!p)return null;
+      const q=p.qs[+parts[2]];if(!q)return null;
+      return {label:'阅读理解 · '+p.title,u:p.u,q:q.q,o:q.o,a:q.a,e:q.e};
+    }
+    if(parts[0]==='l'){
+      const q=LISTEN[+parts[1]];if(!q)return null;
+      return {label:'听力 · '+unitName(q.u),u:q.u,q:(q.type==='w'?'听音选义':'听问句选答语')+'（原文：'+q.say+'）',o:q.o,a:q.a,e:'听清原文：'+q.say+'。'+q.e};
+    }
+    if(parts[0]==='g'){
+      const g=GEXTRA[parts[1]];if(!g)return null;
+      const q=g.quiz[+parts[2]];if(!q)return null;
+      const f=FORMULAS.find(x=>x.title===parts[1]);
+      return {label:'语法 · '+parts[1],u:f?f.u:'u1',q:q.q,o:q.o,a:q.a,e:q.e};
+    }
+    return null;
+  }
+  const q=QUIZ[id];if(!q)return null;
+  return {label:unitName(q.u),u:q.u,q:q.q,o:q.o,a:q.a,e:q.e};
+}
+function renderWrong(){
+  $$('#wrongFilters .chip').forEach(b=>b.classList.toggle('on',b.dataset.filter===wrongFilter));
+  const wrongs=PlatformStore.loadState().subjects[SUBJECT].wrong||[];
+  const list=wrongs.filter(w=>wrongFilter==='all'?true:(wrongFilter==='mastered'?!!w.mastered:!w.mastered));
+  const items=list.map(w=>({w:w,it:findItem(w.qid)})).filter(x=>x.it);
+  if(!items.length){
+    const msg=wrongFilter==='mastered'?'还没有已掌握的错题，继续加油～':(wrongFilter==='all'?'错题本还是空的，去闯关或做阅读测一测吧～':'太棒了，现在没有待掌握的错题！');
+    $('#wrongList').innerHTML='<div class="empty"><div class="e">🌟</div><p>'+msg+'</p></div>';return;
+  }
+  $('#wrongList').innerHTML=items.map(x=>{
+    const idx=wrongs.indexOf(x.w);
+    const q=x.it,m=!!x.w.mastered,ans=q.o?q.o[q.a]:q.a[0],key=x.w.id||('q_'+x.w.qid);
+    const act=m?'<button class="btn ghost sm" data-back="'+key+'">↩ 恢复未掌握</button>':'<button class="btn ghost sm" data-wid="'+key+'">✅ 标记已掌握</button>';
+    const ua=x.w.userAnswer?'<p style="font-size:12.5px;color:var(--sub);margin:3px 0">你的答案：<b style="color:#c0392b">'+escHtml(x.w.userAnswer)+'</b></p>':'';
+    const rc='<p style="font-size:12.5px;color:#b36100;margin:3px 0">可疑根因：'+(x.w.rootCause?escHtml(x.w.rootCause):'待人工确认')+' <button class="btn ghost sm" data-rc="'+idx+'" style="padding:2px 8px;font-size:11px;margin-left:4px">✎ 修改</button></p>';
+    return `<div class="qcard"><div class="qmeta">${q.label}${m?' · <span style="color:var(--ok);font-weight:700">已掌握</span>':''}</div><div class="qtext">${q.q}</div><div style="font-size:14px;color:var(--ok);font-weight:700;margin-bottom:6px">✅ 正确答案：${ans}</div>${ua}${rc}<div style="font-size:12.5px;color:var(--sub);margin:2px 0">复习 ${x.w.reviewCount||0} 次 · ${q.e}</div><div style="text-align:right;margin-top:10px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btn ghost sm" data-retry="${key}">🔁 再练一次</button>${act}</div></div>`;
+  }).join('');
+  const findByKey=k=>wrongs.find(x=>(x.id||('q_'+x.qid))===k);
+  $$('#wrongList [data-wid]').forEach(b=>b.onclick=()=>{const w=findByKey(b.dataset.wid);if(w)removeWrong(w.qid);});
+  $$('#wrongList [data-back]').forEach(b=>b.onclick=()=>{const w=findByKey(b.dataset.back);if(w)reviveWrong(w.qid);});
+  $$('#wrongList [data-retry]').forEach(b=>b.onclick=()=>{const w=findByKey(b.dataset.retry);if(w)retryWrong(w.qid);});
+  $$('#wrongList [data-rc]').forEach(b=>b.onclick=()=>editRootCause(parseInt(b.dataset.rc)));
+}
+function editRootCause(wrongIdx){
+  const st=PlatformStore.loadState();
+  const w=(st.subjects[SUBJECT].wrong||[])[wrongIdx];
+  if(!w)return;
+  const nv=prompt('填写可疑根因', w.rootCause||'');
+  if(nv===null)return;
+  const v=nv.trim();if(!v)return;
+  w.rootCause=v;
+  PlatformStore.saveState(st);
+  renderWrong();
+}
+function reviveWrong(qid){
+  PlatformStore.addWrong(SUBJECT,{qid:qid,question:wrongTitle(qid)});
+  if(!wrongIds.includes(qid))wrongIds.push(qid);
+  renderWrong();
+}
+// 把某道错题作为单题重新载入闯关区，复用现有出题/判题逻辑（兼容闯关数字id与阅读/听力/语法字符串id）
+function retryWrong(qid){
+  const it=findItem(qid);if(!it)return;
+  state.quizList=[{u:it.u,q:it.q,o:it.o,a:it.a,e:it.e,id:qid}];state.qi=0;state.qRight=0;state.combo=0;
+  const tab=document.querySelector('.tab[data-p="quiz"]');if(tab)tab.click();
+  renderQuiz();window.scrollTo({top:0,behavior:'smooth'});
+}
+
+$$('.tab').forEach(t=>t.onclick=()=>{$$('.tab').forEach(x=>x.classList.remove('on'));t.classList.add('on');$$('.panel').forEach(p=>p.classList.remove('on'));$('#'+t.dataset.p).classList.add('on');if(t.dataset.p==='wrong')renderWrong();window.scrollTo({top:0,behavior:'smooth'});});
+$('#resetQ').onclick=()=>{if(confirm('重新开始当前闯关？进度会清零。'))startQuiz();};
+$('#nextQ').onclick=()=>{state.qi++;renderQuiz();};
+$('#flipCard').onclick=()=>{const c=state.cardList[state.ci];if(!c)return;if($('#flipCard').dataset.f==='1'){$('#flipCard').dataset.f='0';$('#cContent').innerHTML=`<div class="big">${c.q}</div>`;$('#cHint').textContent='点击卡片翻面看答案';}else{$('#flipCard').dataset.f='1';$('#cContent').innerHTML=`<div class="big" style="font-size:16px">${c.a}</div>`;$('#cHint').textContent='再点一次返回问题';}};
+$('#prevC').onclick=()=>{state.ci=(state.ci-1+state.cardList.length)%state.cardList.length;renderCard();};
+$('#nextC').onclick=()=>{state.ci=(state.ci+1)%state.cardList.length;renderCard();};
+$('#shuffleC').onclick=()=>{state.cardList.sort(()=>Math.random()-.5);state.ci=0;renderCard();};
+$('#clearWrong').onclick=()=>{if(confirm('确定清空所有错题？')){wrongIds=[];PlatformStore.clearWrong(SUBJECT);renderWrong();}};
+
+/* ---- 数据备份 / 恢复（三科统一存储） ---- */
+function downloadBackup(){
+  try{
+    const blob=new Blob([PlatformStore.exportState()],{type:'application/json'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;
+    a.download='五年级学习数据备份_'+new Date().toISOString().slice(0,10)+'.json';
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }catch(err){alert('❌ 导出失败：'+((err&&err.message)||err));}
+}
+function restoreBackup(){
+  const input=document.createElement('input');
+  input.type='file';
+  input.accept='application/json,.json';
+  input.onchange=()=>{
+    const file=input.files&&input.files[0];
+    if(!file)return;
+    const reader=new FileReader();
+    reader.onerror=()=>alert('❌ 读取文件失败，请重试');
+    reader.onload=()=>{
+      try{
+        PlatformStore.importState(reader.result);
+        alert('✅ 已恢复，三科数据已同步，点击确定刷新页面');
+        location.reload();
+      }catch(err){
+        alert('❌ 恢复失败：'+((err&&err.message)||'文件格式不正确'));
+      }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+$('#btnExport').onclick=downloadBackup;
+$('#btnRestore').onclick=restoreBackup;
+$$('#wrongFilters .chip').forEach(b=>b.onclick=()=>{wrongFilter=b.dataset.filter;renderWrong();});
+
+/* ===== 阅读理解逻辑 ===== */
+rState={list:[],pi:0,qi:0,right:0,answered:false,picked:-1};
+function rStart(){
+  rState.list=state.filterReading==='all'?READING.slice():READING.filter(p=>p.u===state.filterReading);
+  rState.pi=0;loadPassage();
+}
+function loadPassage(){rState.qi=0;rState.right=0;rState.answered=false;rState.picked=-1;renderReading();}
+function renderReading(){
+  const box=$('#rBox'),total=rState.list.length;
+  if(!total){box.innerHTML='<div class="empty"><div class="e">📭</div>暂无阅读文章</div>';return;}
+  const p=rState.list[rState.pi];
+  let html=`<div class="qcard"><div class="rhead"><span class="rtag">${unitName(p.u)}</span><span class="rtag t2">${p.type}</span><span class="rtag t3">约 ${p.words} 词 · ${p.qs.length} 题</span></div><h3 class="rtitle">${p.title}</h3><div class="rtext">${p.text}</div></div>`;
+  if(rState.qi>=p.qs.length){
+    html+=`<div class="qcard"><div class="done" style="box-shadow:none"><div class="big">📖</div><h2 style="margin:8px 0">本篇完成！</h2><p style="color:var(--sub)">答对 <b style="color:var(--ok);font-size:20px">${rState.right}</b> / ${p.qs.length} 题</p><p style="color:var(--sub);font-size:13px;margin-top:8px">${rState.right===p.qs.length?'全对，太厉害了！🎉':'错题已收进「错题本」，回去看看为什么错。'}</p><div style="margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn ghost" id="rRedo">重做本篇</button><button class="btn" id="rNextP">下一篇 →</button></div></div></div>`;
+  }else{
+    const q=p.qs[rState.qi];
+    let opts=q.o.map((o,i)=>{
+      let cls='ropt';
+      if(rState.answered)cls+=i===q.a?' right':(i===rState.picked?' wrong':' dim');
+      return `<button class="${cls}" data-i="${i}">${String.fromCharCode(65+i)}. ${o}</button>`;
+    }).join('');
+    html+=`<div class="qcard"><div class="qmeta">第 ${rState.qi+1} 题 / 共 ${p.qs.length} 题 · 本篇答对 ${rState.right}</div><div class="qtext">${q.q}</div><div class="opts">${opts}</div><div class="explain ${rState.answered?'show':''}">${rState.answered?`<b>${rState.picked===q.a?'✅ 答对了！':'❌ 正确答案：'+q.o[q.a]}</b><br>${q.e}`:''}</div>${rState.answered?`<div class="actbar"><button class="btn" id="rNextQ">${rState.qi===p.qs.length-1?'看本篇结果 →':'下一题 →'}</button></div>`:''}</div>`;
+  }
+  html+=`<div class="navrow"><button class="btn ghost sm" id="rPrevP">← 上一篇</button><span style="color:var(--sub);font-size:13px">第 ${rState.pi+1} / ${total} 篇</span><button class="btn ghost sm" id="rNextP2">下一篇 →</button></div>`;
+  box.innerHTML=html;
+}
+$('#rBox').addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.classList.contains('ropt')){
+    if(rState.answered)return;
+    const p=rState.list[rState.pi],q=p.qs[rState.qi],i=+t.dataset.i;
+    rState.answered=true;rState.picked=i;
+    const wid='r|'+p.id+'|'+rState.qi;
+    if(i===q.a){rState.right++;markDone(wid,true);removeWrong(wid);}else{markDone(wid,false);addWrong(wid,q.o[i]);}
+    renderReading();return;
+  }
+  if(t.id==='rNextQ'){rState.qi++;rState.answered=false;rState.picked=-1;renderReading();return;}
+  if(t.id==='rRedo'){rState.qi=0;rState.right=0;rState.answered=false;rState.picked=-1;renderReading();return;}
+  if(t.id==='rNextP'||t.id==='rNextP2'){rState.pi=(rState.pi+1)%rState.list.length;loadPassage();return;}
+  if(t.id==='rPrevP'){rState.pi=(rState.pi-1+rState.list.length)%rState.list.length;loadPassage();return;}
+});
+
+/* ===== 语法：易错对比 + 随堂小测 ===== */
+function grammarExtra(f){
+  const ex=GEXTRA[f.title];if(!ex)return '';
+  let h='';
+  if(ex.errs&&ex.errs.length){
+    h+=`<div class="gerr"><div class="gt">⚠️ 最容易错的地方（左错 → 右对）</div>${ex.errs.map(x=>`<div class="ge"><span class="bad">✗ ${x[0]}</span>　<span class="good">✓ ${x[1]}</span><div class="gnote">${x[2]}</div></div>`).join('')}</div>`;
+  }
+  if(ex.quiz&&ex.quiz.length){
+    h+=`<div class="gquiz"><div class="ghead">✏️ 马上练 ${ex.quiz.length} 题（点选项就出答案）</div>${ex.quiz.map((q,i)=>`<div class="gq" data-title="${f.title}" data-qi="${i}"><div class="qq">${i+1}. ${q.q}</div><div class="gopts">${q.o.map((o,j)=>`<button class="gopt" data-i="${j}">${String.fromCharCode(65+j)}. ${o}</button>`).join('')}</div><div class="gexp"></div></div>`).join('')}</div>`;
+  }
+  return h;
+}
+$('#fList').addEventListener('click',e=>{
+  const b=e.target.closest('.gopt');if(!b)return;
+  const gq=b.closest('.gq');if(!gq||gq.dataset.done==='1')return;
+  const title=gq.dataset.title,qi=+gq.dataset.qi,item=GEXTRA[title].quiz[qi];
+  const picked=+b.dataset.i,ok=picked===item.a;
+  gq.dataset.done='1';
+  gq.querySelectorAll('.gopt').forEach((x,i)=>{
+    x.classList.add('dim');
+    if(i===item.a){x.classList.remove('dim');x.classList.add('right');}
+    if(i===picked&&!ok){x.classList.remove('dim');x.classList.add('wrong');}
+  });
+  const exp=gq.querySelector('.gexp');
+  exp.classList.add('show');
+  exp.innerHTML=`<b>${ok?'✅ 答对了！':'❌ 正确答案：'+item.o[item.a]}</b> ${item.e}`;
+  const wid='g|'+title+'|'+qi;
+  if(ok){removeWrong(wid);}else{addWrong(wid,item.o[picked]);}
+});
+
+/* ===== 听说训练逻辑 ===== */
+let lState={list:[],i:0,right:0,answered:false,picked:-1};
+let oState={list:[],i:0};
+let recorder=null,recChunks=[],recStream=null,recUrl=null,recOn=false;
+
+function escHtml(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function toast(msg){
+  const t=$('#toast');if(!t)return;
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(window._toastT);window._toastT=setTimeout(()=>t.classList.remove('show'),3400);
+}
+
+/* --- 语音合成（听力朗读 / 口语示范） --- */
+function pickVoice(){
+  let vs=[];try{vs=speechSynthesis.getVoices()||[];}catch(e){return null;}
+  return vs.find(v=>/^en-GB/i.test(v.lang))||vs.find(v=>/^en-US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;
+}
+function speakEn(text,rate){
+  if(!TTS_OK){toast('当前浏览器不支持语音朗读，请用 Chrome / Edge / Safari 打开。');return false;}
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang='en-GB';u.rate=rate||0.92;u.pitch=1;u.volume=1;
+    const v=pickVoice();if(v)u.voice=v;
+    speechSynthesis.speak(u);
+    return true;
+  }catch(e){toast('朗读失败，请再点一次播放。');return false;}
+}
+
+/* --- 听力闯关 --- */
+function lStart(){
+  lState.list=state.filterListen==='all'?LISTEN.slice():LISTEN.filter(x=>x.u===state.filterListen);
+  lState.i=0;lState.right=0;lState.answered=false;lState.picked=-1;
+  renderListen();
+}
+function renderListen(){
+  const total=lState.list.length,box=$('#lBody');
+  if(!total){box.innerHTML='<div class="empty"><div class="e">📭</div>暂无听力题</div>';return;}
+  if(lState.i>=total){
+    $('#lProg').textContent=total+'/'+total;$('#lBar').style.width='100%';$('#lRight').textContent=lState.right;
+    box.innerHTML=`<div class="done"><div class="big">🎧</div><h2 style="margin:8px 0">听力闯关完成！</h2><p style="color:var(--sub)">答对 <b style="color:var(--ok);font-size:20px">${lState.right}</b> / ${total} 题</p><p style="color:var(--sub);font-size:13px;margin-top:8px">听不清的地方，去「语法精讲」和「速记卡」补一补，再回来听一遍。</p></div>`;
+    return;
+  }
+  const q=lState.list[lState.i];
+  $('#lProg').textContent=lState.i+'/'+total;$('#lRight').textContent=lState.right;
+  $('#lBar').style.width=(lState.i/total*100)+'%';
+  const tip=q.type==='w'?'听录音，选出你听到的单词的意思：':'听录音，选出最合适的答语：';
+  let opts=q.o.map((o,i)=>{
+    let cls='opt';
+    if(lState.answered)cls+=i===q.a?' right':(i===lState.picked?' wrong':' dim');
+    return `<button class="${cls}" data-i="${i}">${String.fromCharCode(65+i)}. ${o}</button>`;
+  }).join('');
+  const ansShown=lState.answered?`<b>${lState.picked===q.a?'✅ 答对了！':'❌ 正确答案：'+q.o[q.a]}</b><br>原文：${escHtml(q.say)}${q.zh?'（'+q.zh+'）':''}<br>${q.e}`:'';
+  box.innerHTML=`<div class="qmeta">第 ${lState.i+1} 题 / 共 ${total} 题 · ${unitName(q.u)} · ${q.type==='w'?'听音选义':'听问句选答语'}</div>
+    <button class="bigplay" id="lPlay">🔊 点这里播放（可重复听）</button>
+    <div class="qtext" style="font-size:15.5px">${tip}</div>
+    <div class="opts">${opts}</div>
+    <div class="explain ${lState.answered?'show':''}">${ansShown}</div>
+    ${lState.answered?`<div class="actbar"><button class="btn ghost sm" id="lPlaySlow">🐢 慢速再听</button><button class="btn" id="lNext">${lState.i===total-1?'看结果 →':'下一题 →'}</button></div>`:''}`;
+}
+$('#lBody').addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  const total=lState.list.length;if(!total)return;
+  if(t.id==='lPlay'){speakEn(lState.list[Math.min(lState.i,total-1)].say,0.88);return;}
+  if(t.id==='lPlaySlow'){speakEn(lState.list[Math.min(lState.i,total-1)].say,0.6);return;}
+  if(t.classList.contains('opt')){
+    if(lState.answered)return;
+    const q=lState.list[lState.i],i=+t.dataset.i;
+    lState.answered=true;lState.picked=i;
+    const wid='l|'+lState.i;
+    if(i===q.a){lState.right++;markDone(wid,true);removeWrong(wid);}else{markDone(wid,false);addWrong(wid,q.o[i]);}
+    renderListen();return;
+  }
+  if(t.id==='lNext'){
+    lState.i++;lState.answered=false;lState.picked=-1;
+    renderListen();
+    if(lState.i<lState.list.length)speakEn(lState.list[lState.i].say,0.88);
+    return;
+  }
+});
+
+/* --- 口语跟读 --- */
+function oStart(){
+  oState.list=state.filterOral==='all'?ORAL.slice():ORAL.filter(x=>x.u===state.filterOral);
+  oState.i=0;stopRecSilently();renderOral();clearOralFeedback();
+}
+function clearOralFeedback(){
+  $('#oScore').innerHTML='';
+  const a=$('#oAudio');a.pause();a.style.display='none';a.removeAttribute('src');
+}
+function renderOral(){
+  const total=oState.list.length;if(!total)return;
+  const o=oState.list[oState.i];
+  $('#oUnit').textContent=unitName(o.u);
+  $('#oEn').textContent=o.en;
+  $('#oZh').textContent=o.zh;
+  $('#oCount').textContent=(oState.i+1)+' / '+total;
+}
+function setScore(html){$('#oScore').innerHTML=html;}
+
+function stopRecSilently(){
+  try{if(recorder){recorder.onstop=null;if(recorder.state!=='inactive')recorder.stop();}}catch(e){}
+  try{if(recStream)recStream.getTracks().forEach(t=>t.stop());}catch(e){}
+  recorder=null;recStream=null;recChunks=[];recOn=false;
+  const b=$('#oRec');if(b)b.textContent='🎙 录音';
+}
+async function toggleRec(){
+  if(recOn){try{recorder.stop();}catch(e){}return;}
+  if(!REC_OK){toast('当前浏览器不支持录音（iOS 需 14.5 以上 Safari）。可以改用「🎯 智能评分」。');return;}
+  try{
+    recStream=await navigator.mediaDevices.getUserMedia({audio:true});
+    recChunks=[];
+    recorder=new MediaRecorder(recStream);
+    recorder.ondataavailable=ev=>{if(ev.data&&ev.data.size)recChunks.push(ev.data);};
+    recorder.onstop=()=>{
+      try{recStream.getTracks().forEach(t=>t.stop());}catch(e){}
+      const blob=new Blob(recChunks,{type:recorder.mimeType||'audio/webm'});
+      if(recUrl)URL.revokeObjectURL(recUrl);
+      recUrl=URL.createObjectURL(blob);
+      const a=$('#oAudio');a.src=recUrl;a.style.display='block';
+      a.play().catch(()=>{});
+      recOn=false;
+      const b=$('#oRec');b.textContent='🎙 再录一次';
+      setScore('<div class="sc">录好了。<b>点上面的播放器听自己的声音</b>，再点「🔊 听示范」对比：<br>① 单词有没有漏 ② 尾音（s、ed）有没有读出来 ③ 重音对不对。</div>');
+    };
+    recorder.start();recOn=true;
+    $('#oRec').textContent='⏹ 停止录音';
+    setScore('<div class="sc">正在录音……读完这句后点「⏹ 停止录音」。</div>');
+  }catch(err){
+    toast('没能打开麦克风：请在浏览器里允许使用麦克风，或用 https 地址打开。');
+    recOn=false;$('#oRec').textContent='🎙 录音';
+  }
+}
+
+/* --- 语音识别自动评分 --- */
+function normWord(w){return w.toLowerCase().replace(/[’]/g,"'").replace(/[^a-z0-9']/g,'');}
+function scoreSentence(said){
+  const o=oState.list[oState.i];if(!o)return;
+  const tokens=o.en.split(/\s+/);
+  const t=tokens.map(normWord);
+  const s=said.trim().split(/\s+/).map(normWord).filter(Boolean);
+  const n=t.length,m=s.length;
+  const dp=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)dp[i][j]=(t[i]&&t[i]===s[j])?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+  const hit=new Array(n).fill(false);let i=0,j=0;
+  while(i<n&&j<m){if(t[i]&&t[i]===s[j]){hit[i]=true;i++;j++;}else if(dp[i+1][j]>=dp[i][j+1])i++;else j++;}
+  const matched=hit.filter(Boolean).length,pct=Math.round(matched/n*100);
+  const words=tokens.map((w,k)=>`<span class="sword ${hit[k]?'ok':'bad'}">${escHtml(w)}</span>`).join(' ');
+  const tip=pct>=90?'非常棒！几乎和示范一样。':(pct>=70?'不错，红色那几个词再读清楚一点，可以点「🐢 慢速」跟一遍。':'先点「🐢 慢速」听一遍，再一个词一个词跟着读，注意别漏词。');
+  setScore(`<div class="sc"><b>匹配度 ${pct}%</b>（听出 ${matched}/${n} 个词）<div style="margin-top:8px;line-height:2">${words}</div><div style="margin-top:8px;color:#6b827c">我听到的是：${escHtml(said)}</div><div style="margin-top:6px">${tip}</div></div>`);
+}
+function startSR(){
+  const o=oState.list[oState.i];if(!o)return;
+  if(!SR_CTOR){
+    setScore('<div class="sc">这台设备的浏览器不支持「语音识别自动评分」（iOS 的 Safari 目前不支持）。<br>请用「🎙 录音」把自己的声音录下来，再和示范对比着听 —— 效果一样好。</div>');
+    return;
+  }
+  let r;
+  try{r=new SR_CTOR();}catch(e){setScore('<div class="sc">语音识别启动失败，请改用「🎙 录音」自评。</div>');return;}
+  r.lang='en-US';r.interimResults=false;r.maxAlternatives=1;r.continuous=false;
+  setScore('<div class="sc">🎧 正在听……请把上面的句子大声读一遍。</div>');
+  r.onresult=ev=>{
+    let txt='';
+    for(let i=0;i<ev.results.length;i++)txt+=ev.results[i][0].transcript+' ';
+    txt=txt.trim();
+    if(txt)scoreSentence(txt);
+  };
+  r.onerror=ev=>{
+    const m=ev.error;let msg='语音识别出错，请改用「🎙 录音」自评。';
+    if(m==='network')msg='语音评分需要联网（部分网络下识别服务不可用）。<br>请用「🎙 录音」录下自己的声音，和示范对比着听，一样能找出问题。';
+    else if(m==='not-allowed'||m==='service-not-allowed')msg='没有麦克风权限：请在浏览器里允许使用麦克风后重试。';
+    else if(m==='no-speech')msg='没听到声音：靠近麦克风、大声一点再试一次。';
+    else if(m==='aborted')msg='已取消语音识别。';
+    setScore('<div class="sc">'+msg+'</div>');
+  };
+  try{r.start();}catch(e){setScore('<div class="sc">语音识别启动失败，请改用「🎙 录音」自评。</div>');}
+}
+$('#oPlay').onclick=()=>{const o=oState.list[oState.i];if(o)speakEn(o.en,0.92);};
+$('#oSlow').onclick=()=>{const o=oState.list[oState.i];if(o)speakEn(o.en,0.62);};
+$('#oRec').onclick=()=>toggleRec();
+$('#oSr').onclick=()=>startSR();
+$('#oPrev').onclick=()=>{const n=oState.list.length;if(!n)return;oState.i=(oState.i-1+n)%n;stopRecSilently();renderOral();clearOralFeedback();};
+$('#oNext').onclick=()=>{const n=oState.list.length;if(!n)return;oState.i=(oState.i+1)%n;stopRecSilently();renderOral();clearOralFeedback();};
+document.querySelectorAll('.segbtn').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.segbtn').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');
+  const s=b.dataset.s;
+  $('#subListen').style.display=s==='listen'?'block':'none';
+  $('#subOral').style.display=s==='oral'?'block':'none';
+  if(s==='listen'){renderListen();}else{clearOralFeedback();renderOral();}
+});
+
+$('#resetL').onclick=function(){if(confirm('重新开始听力闯关？进度会清零。'))lStart();};
+
+function init(){
+  ['All','Cards','Tips','Formulas','Reading','Listen','Oral'].forEach(k=>{const key='filter'+k,sv=localStorage.getItem(LS.f+key);if(sv)state[key]=sv;});
+  buildFilters('qFilters','filterAll',startQuiz);
+  buildFilters('cFilters','filterCards',buildCards);
+  buildFilters('fFilters','filterFormulas',renderFormulas);
+  buildFilters('tFilters','filterTips',renderTips);
+  buildFilters('rFilters','filterReading',rStart);
+  buildFilters('lFilters','filterListen',lStart);
+  buildFilters('oFilters','filterOral',oStart);
+  wrongIds=PlatformStore.getActiveWrongIds(SUBJECT);
+  startQuiz();buildCards();renderFormulas();renderTips();renderWrong();rStart();lStart();oStart();
+  if(!TTS_OK)toast('当前浏览器不支持语音朗读，听力与示范音无法播放。');
+  else speechSynthesis.onvoiceschanged=()=>{};
+}
+init();
+
+/* ---- 错题主动召回：科目页顶部横幅（待复习>0 时出现，点击直达错题本） ---- */
+function renderReviewBanner(){
+  const el=document.getElementById('reviewBanner');if(!el)return;
+  const p=PlatformStore.getStats(SUBJECT).pending;
+  if(p>0){el.classList.add('show');el.innerHTML='⚠️ 有 '+p+' 道错题待复习，先去清掉 →';}
+  else el.classList.remove('show');
+}
+const reviewBannerEl=document.getElementById('reviewBanner');
+if(reviewBannerEl)reviewBannerEl.onclick=()=>{wrongFilter='pending';const t=document.querySelector('.tab[data-p="wrong"]');if(t)t.click();};
+window.addEventListener('platform:state',renderReviewBanner);
+renderReviewBanner();
+</script>
+<script>
+(function(){
+  var sc = new URLSearchParams(location.search).get('sharecode');
+  var a = document.getElementById('backSel');
+  if(a && sc) a.href = 'index.html?sharecode=' + encodeURIComponent(sc);
+})();
+</script>
+</body>
+</html>
