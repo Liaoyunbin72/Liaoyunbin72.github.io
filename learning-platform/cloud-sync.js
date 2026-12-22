@@ -3,12 +3,12 @@
  * ------------------------------------------------------------
  * 设计要点：
  *   1) 本地优先：所有数据仍以 localStorage 为准，断网/未登录照常做题；
- *   2) 无外部 SDK 依赖：直接调用 CloudBase HTTP API（文档型数据库 + 用户名密码登录），
- *      只需填「环境 ID」即可对接，不引入额外 CDN 脚本；
+ *   2) 无外部 SDK 依赖：直接调用 CloudBase HTTP API（PostgreSQL RESTful / PostgREST + 用户名密码登录），
+ *      默认已内置环境 ID，无需学生手填，不引入额外 CDN 脚本；
  *   3) 自动同步：拦截 localStorage 写入 → 防抖上传；页面打开/登录成功 →
  *      拉取云端并与本地按时间戳合并，避免多设备或清缓存后丢失进度；
  *   4) 安全：前端只使用登录换取的 access_token（2 小时有效，失效后提示重登），
- *      绝不接触腾讯云 SecretId/SecretKey；集合权限设为「仅创建者可读写」。
+ *      绝不接触腾讯云 SecretId/SecretKey；表已开启 RLS，行级策略 owner = auth.uid()，仅本人可读写。
  * 暴露 window.PlatformCloud，供调试与手动调用。
  * ============================================================ */
 (function (global) {
@@ -21,8 +21,8 @@
   const SUBJECTS = ['chinese', 'math', 'english'];
 
   const DEFAULT_CONFIG = {
-    env: '',                 // CloudBase 环境 ID，如 cloud1-xxxxx
-    collection: 'lp_progress' // 文档型数据库集合名
+    env: 'wonderful-planarian-d4b4568c9394', // CloudBase 环境 ID（体验版，ap-shanghai）
+    table: 'lp_progress'                     // PostgreSQL 表名，含 owner/state/updated_at 列
   };
 
   const state = {
@@ -51,9 +51,8 @@
   function gateway() {
     return 'https://' + state.config.env.trim() + '.api.tcloudbasegateway.com';
   }
-  function docBase() {
-    return gateway() + '/v1/database/instances/(default)/databases/(default)/collections/'
-      + encodeURIComponent(state.config.collection || DEFAULT_CONFIG.collection) + '/documents';
+  function tableBase() {
+    return gateway() + '/v1/rdb/rest/' + encodeURIComponent(state.config.table || DEFAULT_CONFIG.table);
   }
   function authHeaders() {
     return {
@@ -84,9 +83,10 @@
   }
 
   // ---------- CloudBase HTTP API 请求 ----------
-  function request(method, url, body, withAuth) {
+  function request(method, url, body, withAuth, prefer) {
     if (!isConfigured()) return Promise.reject(new Error('尚未配置 CloudBase 环境 ID'));
     const headers = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
+    if (prefer) headers['Prefer'] = prefer;
     if (withAuth) {
       if (!isLoggedIn()) return Promise.reject(new Error('尚未登录'));
       Object.assign(headers, authHeaders());
@@ -190,19 +190,23 @@
     return { state: out, changed: changed };
   }
 
+  // PostgreSQL RESTful (PostgREST)：每行由 owner(=auth.uid()) 唯一标识，RLS 隔离
+  function ownerFilter() {
+    return 'owner=eq.' + encodeURIComponent(state.session.uid);
+  }
   function fetchRemote() {
-    const query = encodeURIComponent(JSON.stringify({ _cloudUid: state.session.uid }));
-    return request('GET', docBase() + '?query=' + query + '&limit=1', undefined, true)
-      .then(function (res) { return (res.list && res.list[0]) || null; });
+    return request('GET', tableBase() + '?select=owner,state,updated_at&' + ownerFilter(), undefined, true)
+      .then(function (rows) { return (Array.isArray(rows) && rows[0]) || null; });
   }
   function createRemote(snapshot) {
-    return request('POST', docBase(), {
-      data: [{ _cloudUid: state.session.uid, username: state.session.username, state: snapshot }]
-    }, true);
+    // upsert：不存在则插入（owner 由数据库默认值 auth.uid() 填入），已存在则合并更新
+    return request('POST', tableBase(), {
+      state: snapshot, updated_at: new Date().toISOString()
+    }, true, 'resolution=merge-duplicates,return=minimal');
   }
-  function updateRemote(docId, snapshot) {
-    return request('PUT', docBase() + '/' + encodeURIComponent(docId), {
-      data: { state: snapshot }
+  function updateRemote(snapshot) {
+    return request('PATCH', tableBase() + '?' + ownerFilter(), {
+      state: snapshot, updated_at: new Date().toISOString()
     }, true);
   }
 
@@ -240,7 +244,7 @@
           global.dispatchEvent(new CustomEvent('platform:state'));
         }
       }
-      if (record && record._id) return updateRemote(record._id, snapshot);
+      if (record && record.owner) return updateRemote(snapshot);
       return createRemote(snapshot);
     }).then(function () {
       state.lastSyncAt = Date.now();
@@ -286,8 +290,8 @@
       setStatus('error', '登录已失效，请重新登录（本机数据未丢失）');
     } else if (!navigator.onLine || /Failed to fetch|NetworkError|TypeError/i.test(msg)) {
       setStatus('offline', '当前离线，进度已保存在本机，联网后自动补传');
-    } else if (err && err.status === 404 && /COLLECTION_NOT_EXIST|not exist/i.test(msg + ' ' + (err.code || ''))) {
-      setStatus('error', '云端尚未创建 ' + (state.config.collection || DEFAULT_CONFIG.collection) + ' 集合，请在 CloudBase 控制台新建');
+    } else if (err && err.status === 404 && /RESOURCE_NOT_FOUND|not exist|table/i.test(msg + ' ' + (err.code || ''))) {
+      setStatus('error', '云端尚未创建 ' + (state.config.table || DEFAULT_CONFIG.table) + ' 表，请在 CloudBase 控制台新建');
     } else {
       setStatus('error', '同步失败：' + msg.slice(0, 90));
     }
@@ -368,8 +372,8 @@
       '<h3>☁️ 云同步（腾讯云开发）<button type="button" id="lpCloudClose">×</button></h3>',
       '<div id="lpCloudStatus">本地模式：进度仅保存在本机</div>',
       '<div id="lpCloudConfigBox">',
-      '  <label>云开发环境 ID</label><input id="lpEnv" placeholder="如 cloud1-xxxxx">',
-      '  <label>集合名（默认 lp_progress）</label><input id="lpCollection" placeholder="lp_progress">',
+      '  <label>云开发环境 ID</label><input id="lpEnv" placeholder="如 wonderful-planarian-xxxx">',
+      '  <label>数据表名（默认 lp_progress）</label><input id="lpCollection" placeholder="lp_progress">',
       '  <div class="row"><button type="button" class="primary" id="lpSaveCfg">保存配置</button></div>',
       '</div>',
       '<div id="lpCloudAuthBox" class="hidden">',
@@ -381,7 +385,7 @@
       '  <div class="row"><button type="button" class="primary" id="lpSyncBtn">立即同步</button><button type="button" class="ghost" id="lpLogoutBtn">退出登录</button></div>',
       '</div>',
       '<div class="msg" id="lpCloudMsg"></div>',
-      '<div class="hint">离线照常做题，联网后自动补传；账号由老师统一开通，云数据仅本人可读写。首次使用需在 CloudBase 控制台开启「用户名密码登录」并新建 <b>lp_progress</b> 集合。</div>'
+      '<div class="hint">离线照常做题，联网后自动补传；环境已内置，账号由老师统一开通，云数据经行级权限隔离、仅本人可读写。</div>'
     ].join('');
     document.body.appendChild(fab);
     document.body.appendChild(panel);
@@ -390,7 +394,7 @@
     document.getElementById('lpSaveCfg').onclick = function () {
       state.config = {
         env: document.getElementById('lpEnv').value.trim(),
-        collection: document.getElementById('lpCollection').value.trim() || DEFAULT_CONFIG.collection
+        table: document.getElementById('lpCollection').value.trim() || DEFAULT_CONFIG.table
       };
       writeJSON(CFG_KEY, state.config);
       showMsg(isConfigured() ? '配置已保存，请登录学生账号' : '环境 ID 不能为空', !isConfigured());
@@ -450,7 +454,7 @@
     cfgBox.classList.toggle('hidden', isConfigured() && isLoggedIn());
     const envIn = document.getElementById('lpEnv'), collIn = document.getElementById('lpCollection');
     if (envIn && !envIn.value) envIn.value = state.config.env || '';
-    if (collIn && !collIn.value) collIn.value = state.config.collection || DEFAULT_CONFIG.collection;
+    if (collIn && !collIn.value) collIn.value = state.config.table || DEFAULT_CONFIG.table;
     authBox.classList.toggle('hidden', !isConfigured() || isLoggedIn());
     loginBox.classList.toggle('hidden', !isLoggedIn());
   }
