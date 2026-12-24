@@ -94,7 +94,7 @@ footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:28px;line-heigh
 <body>
 <div class="wrap">
   <header class="hero">
-    <span class="badge">五年级上册 · 语文 + 数学 + 英语 · 共 24 个单元</span>
+    <span class="badge">五年级上册 · 语文 + 数学 + 英语 · 共 38 个单元</span>
     <h1>🚀 五年级速成宝典</h1>
     <p>语数英三科，一个入口。想学哪科点哪科，进度各自独立保存。</p>
     <div class="hint">👇 请选择要学习的科目：📖 语文 / 📐 数学 / 🔤 英语（建议：先闯关测漏洞 → 只攻错题 → 睡前翻速记卡和口诀）</div>
@@ -102,12 +102,12 @@ footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:28px;line-heigh
 
   <div class="cards">
     <a class="card chinese" data-subject="chinese" href="chinese.html">
-      <span class="stat">8 单元</span>
+      <span class="stat">12 单元</span>
       <div class="ico">📖</div>
       <h2>语文 · 速成宝典</h2>
       <div class="desc">作者、写作手法、中心思想、古诗名句、成语归类——全部考点一网打尽。</div>
       <div class="tags">
-        <span>55 道闯关题</span>
+        <span>139 道闯关题</span>
         <span>73 张速记卡</span>
         <span>22 条口诀</span>
         <span>错题本</span>
@@ -117,12 +117,12 @@ footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:28px;line-heigh
     </a>
 
     <a class="card math" data-subject="math" href="math.html">
-      <span class="stat">8 单元</span>
+      <span class="stat">14 单元</span>
       <div class="ico">📐</div>
       <h2>数学 · 速成宝典</h2>
       <div class="desc">公式、计算、图形、数与代数——含必背公式汇总与计算填空题。</div>
       <div class="tags">
-        <span>61 道闯关题（含计算填空）</span>
+        <span>272 道闯关题（含计算填空）</span>
         <span>72 张速记卡</span>
         <span>16 组公式</span>
         <span>21 条口诀</span>
@@ -132,15 +132,15 @@ footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:28px;line-heigh
     </a>
 
     <a class="card english" data-subject="english" href="english.html">
-      <span class="stat">8 单元</span>
+      <span class="stat">12 单元</span>
       <div class="ico">🔤</div>
       <h2>英语 · 速成宝典</h2>
-      <div class="desc">语法精讲 + 阅读理解 + 听说训练——沪教牛津版五年级上册全册。</div>
+      <div class="desc">语法精讲 + 阅读理解 + 听说训练——沪教牛津版五年级上册全册 + 五下同步拓展题。</div>
       <div class="tags">
         <span>8 篇阅读 · 32 题带定位解析</span>
         <span>9 组语法易错 + 27 道小测</span>
         <span>24 道听力 · 40 句口语跟读</span>
-        <span>64 道闯关题 · 79 张卡</span>
+        <span>136 道闯关题 · 79 张卡</span>
       </div>
       <p class="card-status" id="status-english">加载中…</p>
       <span class="go">进入英语 →</span>
@@ -291,9 +291,12 @@ footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:28px;line-heigh
       userAnswer: item.userAnswer || '',
       mastered: !!item.mastered,
       reviewCount: item.reviewCount || 0,
+      reviewStage: Math.min(5, Math.max(0, parseInt(item.reviewStage, 10) || 0)), // 已通过的复习阶段 0~5
+      reviewFailStreak: Math.max(0, parseInt(item.reviewFailStreak, 10) || 0), // 连续复习未通过次数（>=2 触发 AI 讲解）
       lastReviewedAt: item.lastReviewedAt || null,
       nextReviewAt: item.nextReviewAt || Date.now(),
       rootCause: item.rootCause || null,
+      tid: item.tid || null, // 知识点 topicId（变式题供给与根因标签来源）
       createdAt: item.createdAt || Date.now()
     };
   }
@@ -309,10 +312,12 @@ footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:28px;line-heigh
     const incoming = normalizeWrong(item, s.wrong.length);
     const exists = s.wrong.find(w => w.qid != null && String(w.qid) === String(incoming.qid));
     if (exists) {
-      // 再次做错：保留掌握状态语义，刷新作答时间与用户答案
+      // 再次做错：复习进度归零，今天重新排队
       exists.userAnswer = incoming.userAnswer || exists.userAnswer;
       exists.lastReviewedAt = now();
-      if (exists.mastered) { exists.mastered = false; exists.nextReviewAt = now(); }
+      exists.mastered = false;
+      exists.reviewStage = 0;
+      exists.nextReviewAt = now();
     } else {
       s.wrong.unshift(incoming);
     }
@@ -327,19 +332,48 @@ footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:28px;line-heigh
     return s.wrong.find(w => String(w.qid) === String(qid)) || null;
   }
 
-  // 标记已掌握：7 天后进入复习队列（艾宾浩斯）
+  // 间隔复习五阶段：1 / 3 / 7 / 14 / 30 天（走完第 5 阶段即视为已掌握）
+  const REVIEW_STEPS = [1, 3, 7, 14, 30];
+  // 复习通过一次：阶段 +1，并按阶段排下次复习时间
   function markMastered(subject, qid) {
     const state = loadState();
     const s = getSubject(state, subject);
     const w = s.wrong.find(x => String(x.qid) === String(qid));
     if (w) {
-      w.mastered = true;
-      w.lastReviewedAt = now();
+      const st = Math.min(REVIEW_STEPS.length, (w.reviewStage || 0) + 1);
+      w.reviewStage = st;
       w.reviewCount = (w.reviewCount || 0) + 1;
-      w.nextReviewAt = now() + 7 * 24 * 3600 * 1000;
+      w.reviewFailStreak = 0;
+      w.lastReviewedAt = now();
+      w.mastered = st >= REVIEW_STEPS.length;
+      w.nextReviewAt = now() + REVIEW_STEPS[st - 1] * 24 * 3600 * 1000;
       saveState(state);
     }
     return w || null;
+  }
+  // 复习没通过：退回上一阶段，今天立即重排
+  function reviewFail(subject, qid) {
+    const state = loadState();
+    const s = getSubject(state, subject);
+    const w = s.wrong.find(x => String(x.qid) === String(qid));
+    if (w) {
+      w.reviewStage = Math.max(0, (w.reviewStage || 0) - 1);
+      w.mastered = false;
+      w.reviewFailStreak = (w.reviewFailStreak || 0) + 1;
+      w.lastReviewedAt = now();
+      w.nextReviewAt = now();
+      saveState(state);
+    }
+    return w || null;
+  }
+  // 下次复习什么时候（错题卡上显示）
+  function reviewDueText(w) {
+    if (!w) return '';
+    if (w.mastered) return '已完成五轮复习，已掌握';
+    const st = w.reviewStage || 0;
+    const d = Math.ceil(((w.nextReviewAt || 0) - Date.now()) / 86400000);
+    if (d <= 0) return '今天可复习（第 ' + (st + 1) + ' 阶段）';
+    return d + ' 天后复习（第 ' + (st + 1) + ' 阶段）';
   }
 
   // 彻底移除一条错题（清空/纠错用）
@@ -408,7 +442,8 @@ footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:28px;line-heigh
     DB_KEY, OLD_KEYS, SUBJECTS,
     loadState, saveState, normalizeState, normalizeWrong, getSubject,
     addWrong, findWrong, markMastered, removeWrong, clearWrong, markDone,
-    getActiveWrongIds, getStats, getAllStats, exportState, importState
+    getActiveWrongIds, getStats, getAllStats, exportState, importState,
+    REVIEW_STEPS, reviewFail, reviewDueText
   };
 
   // 兼容浏览器控制台与旧代码直接调用（例：loadState()、getStats('math').pending）
@@ -439,7 +474,7 @@ footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:28px;line-heigh
   var colors={chinese:'#0984e3',math:'#f39c12',english:'#0e9f8a'};
   var icons={chinese:'📖',math:'📐',english:'🔤'};
   var names={chinese:'语文',math:'数学',english:'英语'};
-  var quizTotal={chinese:55,math:61,english:64};
+  var quizTotal={chinese:139,math:272,english:136};
   function renderOverview(){
     var stats=PlatformStore.getAllStats();
     var html='';

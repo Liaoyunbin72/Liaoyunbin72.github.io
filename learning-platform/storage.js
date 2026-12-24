@@ -116,9 +116,12 @@
       userAnswer: item.userAnswer || '',
       mastered: !!item.mastered,
       reviewCount: item.reviewCount || 0,
+      reviewStage: Math.min(5, Math.max(0, parseInt(item.reviewStage, 10) || 0)), // 已通过的复习阶段 0~5
+      reviewFailStreak: Math.max(0, parseInt(item.reviewFailStreak, 10) || 0), // 连续复习未通过次数（>=2 触发 AI 讲解）
       lastReviewedAt: item.lastReviewedAt || null,
       nextReviewAt: item.nextReviewAt || Date.now(),
       rootCause: item.rootCause || null,
+      tid: item.tid || null, // 知识点 topicId（变式题供给与根因标签来源）
       createdAt: item.createdAt || Date.now()
     };
   }
@@ -134,10 +137,12 @@
     const incoming = normalizeWrong(item, s.wrong.length);
     const exists = s.wrong.find(w => w.qid != null && String(w.qid) === String(incoming.qid));
     if (exists) {
-      // 再次做错：保留掌握状态语义，刷新作答时间与用户答案
+      // 再次做错：复习进度归零，今天重新排队
       exists.userAnswer = incoming.userAnswer || exists.userAnswer;
       exists.lastReviewedAt = now();
-      if (exists.mastered) { exists.mastered = false; exists.nextReviewAt = now(); }
+      exists.mastered = false;
+      exists.reviewStage = 0;
+      exists.nextReviewAt = now();
     } else {
       s.wrong.unshift(incoming);
     }
@@ -152,19 +157,48 @@
     return s.wrong.find(w => String(w.qid) === String(qid)) || null;
   }
 
-  // 标记已掌握：7 天后进入复习队列（艾宾浩斯）
+  // 间隔复习五阶段：1 / 3 / 7 / 14 / 30 天（走完第 5 阶段即视为已掌握）
+  const REVIEW_STEPS = [1, 3, 7, 14, 30];
+  // 复习通过一次：阶段 +1，并按阶段排下次复习时间
   function markMastered(subject, qid) {
     const state = loadState();
     const s = getSubject(state, subject);
     const w = s.wrong.find(x => String(x.qid) === String(qid));
     if (w) {
-      w.mastered = true;
-      w.lastReviewedAt = now();
+      const st = Math.min(REVIEW_STEPS.length, (w.reviewStage || 0) + 1);
+      w.reviewStage = st;
       w.reviewCount = (w.reviewCount || 0) + 1;
-      w.nextReviewAt = now() + 7 * 24 * 3600 * 1000;
+      w.reviewFailStreak = 0;
+      w.lastReviewedAt = now();
+      w.mastered = st >= REVIEW_STEPS.length;
+      w.nextReviewAt = now() + REVIEW_STEPS[st - 1] * 24 * 3600 * 1000;
       saveState(state);
     }
     return w || null;
+  }
+  // 复习没通过：退回上一阶段，今天立即重排
+  function reviewFail(subject, qid) {
+    const state = loadState();
+    const s = getSubject(state, subject);
+    const w = s.wrong.find(x => String(x.qid) === String(qid));
+    if (w) {
+      w.reviewStage = Math.max(0, (w.reviewStage || 0) - 1);
+      w.mastered = false;
+      w.reviewFailStreak = (w.reviewFailStreak || 0) + 1;
+      w.lastReviewedAt = now();
+      w.nextReviewAt = now();
+      saveState(state);
+    }
+    return w || null;
+  }
+  // 下次复习什么时候（错题卡上显示）
+  function reviewDueText(w) {
+    if (!w) return '';
+    if (w.mastered) return '已完成五轮复习，已掌握';
+    const st = w.reviewStage || 0;
+    const d = Math.ceil(((w.nextReviewAt || 0) - Date.now()) / 86400000);
+    if (d <= 0) return '今天可复习（第 ' + (st + 1) + ' 阶段）';
+    return d + ' 天后复习（第 ' + (st + 1) + ' 阶段）';
   }
 
   // 彻底移除一条错题（清空/纠错用）
@@ -233,7 +267,8 @@
     DB_KEY, OLD_KEYS, SUBJECTS,
     loadState, saveState, normalizeState, normalizeWrong, getSubject,
     addWrong, findWrong, markMastered, removeWrong, clearWrong, markDone,
-    getActiveWrongIds, getStats, getAllStats, exportState, importState
+    getActiveWrongIds, getStats, getAllStats, exportState, importState,
+    REVIEW_STEPS, reviewFail, reviewDueText
   };
 
   // 兼容浏览器控制台与旧代码直接调用（例：loadState()、getStats('math').pending）

@@ -104,6 +104,15 @@ header.hero:after{content:" ";position:absolute;right:-40px;top:-50px;width:180p
 .navbtns{display:flex;gap:10px;justify-content:center;margin-top:8px;flex-wrap:wrap}
 footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:34px}
 @media(max-width:640px){.method{grid-template-columns:1fr}.method .step{padding:10px 12px}.hero h1{font-size:22px}.tab{min-width:calc(50% - 4px);font-size:13px}.wrap{padding:14px 12px 60px}}
+
+/* ---- 扩充题库：配图 / 变式题 / 根因标签 / 复习阶段 ---- */
+.qfig{max-width:260px;margin:8px auto 2px;color:inherit;opacity:.95}
+.qfig svg{display:block;width:100%;height:auto}
+.vartag{display:inline-block;padding:1px 7px;border-radius:5px;background:rgba(128,128,128,.16);font-size:12px;font-weight:700}
+.kpTag{display:inline-block;margin:4px 0;padding:3px 10px;border-radius:999px;background:rgba(128,128,128,.14);border:1px solid rgba(128,128,128,.28);font-size:12.5px;font-weight:700;cursor:pointer}
+.kpTag .kpHint{font-weight:500;opacity:.7;font-size:11px;margin-left:4px}
+.stageLine{font-size:12.5px;font-weight:600;opacity:.8;margin:3px 0}
+.rvnote{margin-top:8px;padding:7px 11px;border-radius:8px;background:rgba(128,128,128,.14);font-size:13px;font-weight:700}
 </style>
 </head>
 <body>
@@ -111,7 +120,7 @@ footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:34px}
 <div style="margin:0 0 12px"><a id="backSel" href="index.html" style="display:inline-block;font-size:13px;font-weight:700;color:#0984e3;background:#fff;padding:8px 14px;border-radius:12px;box-shadow:0 4px 14px rgba(20,100,180,.10);text-decoration:none">← 返回科目选择</a></div>
 
   <header class="hero">
-    <span class="badge">五上语文 · 全8单元 · 15页考点浓缩</span>
+    <span class="badge">五上+五下语文 · 12单元 · 15页考点浓缩</span>
     <h1>🚀 五年级语文 · 速成宝典</h1>
     <p>别再一遍遍通读了！用对方法，考场上该会的全会。</p>
     <div class="method">
@@ -310,9 +319,12 @@ footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:34px}
       userAnswer: item.userAnswer || '',
       mastered: !!item.mastered,
       reviewCount: item.reviewCount || 0,
+      reviewStage: Math.min(5, Math.max(0, parseInt(item.reviewStage, 10) || 0)), // 已通过的复习阶段 0~5
+      reviewFailStreak: Math.max(0, parseInt(item.reviewFailStreak, 10) || 0), // 连续复习未通过次数（>=2 触发 AI 讲解）
       lastReviewedAt: item.lastReviewedAt || null,
       nextReviewAt: item.nextReviewAt || Date.now(),
       rootCause: item.rootCause || null,
+      tid: item.tid || null, // 知识点 topicId（变式题供给与根因标签来源）
       createdAt: item.createdAt || Date.now()
     };
   }
@@ -328,10 +340,12 @@ footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:34px}
     const incoming = normalizeWrong(item, s.wrong.length);
     const exists = s.wrong.find(w => w.qid != null && String(w.qid) === String(incoming.qid));
     if (exists) {
-      // 再次做错：保留掌握状态语义，刷新作答时间与用户答案
+      // 再次做错：复习进度归零，今天重新排队
       exists.userAnswer = incoming.userAnswer || exists.userAnswer;
       exists.lastReviewedAt = now();
-      if (exists.mastered) { exists.mastered = false; exists.nextReviewAt = now(); }
+      exists.mastered = false;
+      exists.reviewStage = 0;
+      exists.nextReviewAt = now();
     } else {
       s.wrong.unshift(incoming);
     }
@@ -346,19 +360,48 @@ footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:34px}
     return s.wrong.find(w => String(w.qid) === String(qid)) || null;
   }
 
-  // 标记已掌握：7 天后进入复习队列（艾宾浩斯）
+  // 间隔复习五阶段：1 / 3 / 7 / 14 / 30 天（走完第 5 阶段即视为已掌握）
+  const REVIEW_STEPS = [1, 3, 7, 14, 30];
+  // 复习通过一次：阶段 +1，并按阶段排下次复习时间
   function markMastered(subject, qid) {
     const state = loadState();
     const s = getSubject(state, subject);
     const w = s.wrong.find(x => String(x.qid) === String(qid));
     if (w) {
-      w.mastered = true;
-      w.lastReviewedAt = now();
+      const st = Math.min(REVIEW_STEPS.length, (w.reviewStage || 0) + 1);
+      w.reviewStage = st;
       w.reviewCount = (w.reviewCount || 0) + 1;
-      w.nextReviewAt = now() + 7 * 24 * 3600 * 1000;
+      w.reviewFailStreak = 0;
+      w.lastReviewedAt = now();
+      w.mastered = st >= REVIEW_STEPS.length;
+      w.nextReviewAt = now() + REVIEW_STEPS[st - 1] * 24 * 3600 * 1000;
       saveState(state);
     }
     return w || null;
+  }
+  // 复习没通过：退回上一阶段，今天立即重排
+  function reviewFail(subject, qid) {
+    const state = loadState();
+    const s = getSubject(state, subject);
+    const w = s.wrong.find(x => String(x.qid) === String(qid));
+    if (w) {
+      w.reviewStage = Math.max(0, (w.reviewStage || 0) - 1);
+      w.mastered = false;
+      w.reviewFailStreak = (w.reviewFailStreak || 0) + 1;
+      w.lastReviewedAt = now();
+      w.nextReviewAt = now();
+      saveState(state);
+    }
+    return w || null;
+  }
+  // 下次复习什么时候（错题卡上显示）
+  function reviewDueText(w) {
+    if (!w) return '';
+    if (w.mastered) return '已完成五轮复习，已掌握';
+    const st = w.reviewStage || 0;
+    const d = Math.ceil(((w.nextReviewAt || 0) - Date.now()) / 86400000);
+    if (d <= 0) return '今天可复习（第 ' + (st + 1) + ' 阶段）';
+    return d + ' 天后复习（第 ' + (st + 1) + ' 阶段）';
   }
 
   // 彻底移除一条错题（清空/纠错用）
@@ -427,7 +470,8 @@ footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:34px}
     DB_KEY, OLD_KEYS, SUBJECTS,
     loadState, saveState, normalizeState, normalizeWrong, getSubject,
     addWrong, findWrong, markMastered, removeWrong, clearWrong, markDone,
-    getActiveWrongIds, getStats, getAllStats, exportState, importState
+    getActiveWrongIds, getStats, getAllStats, exportState, importState,
+    REVIEW_STEPS, reviewFail, reviewDueText
   };
 
   // 兼容浏览器控制台与旧代码直接调用（例：loadState()、getStats('math').pending）
@@ -453,6 +497,9 @@ const UNITS=[
   {id:'u6',name:'第六单元·舐犊情深'},
   {id:'u7',name:'第七单元·四季之美'},
   {id:'u8',name:'第八单元·读书明智'},
+  {id:'u9',name:'九·课文阅读'},
+  {id:'u10',name:'十·古诗与文言'},
+  {id:'u11',name:'十一·习作与语文园地'},
 ];
 
 // 速记卡：q=问题/提示, a=答案
@@ -598,6 +645,94 @@ const QUIZ=[
 {u:'u8',q:'"问渠那得清如许？为有源头活水来"出自？',o:['《观书有感》','《乞巧》','《示儿》','《己亥杂诗》'],a:0,e:'宋代朱熹《观书有感》，说明不断学习才能有新境界。'},
 {u:'u8',q:'下列哪组全是太平景象成语？',o:['兵荒马乱、流离失所','太平盛世、国泰民安','多事之秋、民不聊生','家破人亡、哀鸿遍野'],a:1,e:'太平盛世、国泰民安、丰衣足食、安居乐业等都是太平景象。'},
 ];
+// ===== 扩充题库：cn-math-taxonomy 五年级知识点（按 topicId 对齐，已去重、抽检）=====
+QUIZ.push(
+{"u":"u9","tid":"cnc_p323","kn":"阅读《桂花雨》","q":"桂花在家里还可以做什么？","lv":"standard","id":"cnc_p323_q3","o":["只能看，不能收","用来写字","做桂花糕，也用来送人","用来喂马"],"a":2,"e":"母亲把桂花收起来做糕，也送给别人。它是有用的，不只是好看。"},
+{"u":"u9","tid":"cnc_p324","kn":"阅读《落花生》","q":"父亲希望孩子们做怎样的人？","lv":"standard","id":"cnc_p324_q3","o":["做最会炫耀的人","做不用劳动的人","做只讲外表的人","做有用的人，不要做只讲体面而对别人没有好处的人"],"a":3,"e":"这是课文里父亲说的那句最要紧的话。"},
+{"u":"u9","tid":"cnc_p325","kn":"阅读《珍珠鸟》","q":"后来小鸟做了哪一件事，说明它已经很信任「我」？","lv":"standard","id":"cnc_p325_q3","o":["落到「我」的肩上，还睡着了","把笼子拆掉逃走了","去摇桂花树上的花","把父亲请到书桌前讲花生"],"a":0,"e":"肩头是离人最近的地方。它敢在那里睡觉，信赖才真正有了。"},
+{"u":"u11","tid":"cnc_p326","kn":"习作：我的心爱之物","q":"哪一种结构更完整？","lv":"standard","id":"cnc_p326_q3","o":["只写结果","先写它是什么样子，再写怎么到我手里，最后写为什么舍不得","三段各写一件不相干的事","不写自己和这件东西有什么关系"],"a":1,"e":"样子、经过、心情连在一起，这件东西才立得住。"},
+{"u":"u11","tid":"cnc_p327","kn":"语文园地一·易读错的字音","q":"「参差」的「差」在这个词里读哪一个？","lv":"standard","id":"cnc_p327_q3","o":["chà","chā","cī","chāi"],"a":2,"e":"参差不齐的差读 cī。差不多才读 chà。"},
+{"u":"u9","tid":"cnc_p328","kn":"阅读《冀中的地道战》","q":"迷惑洞是做什么的？","lv":"standard","id":"cnc_p328_q3","o":["给自己人通风报信","专门存放粮食","让白鹭在里面做窝","让进来的敌人走错路"],"a":3,"e":"看起来像路，其实进了死胡同或陷阱。气孔才是用来通气的。"},
+{"u":"u9","tid":"cnc_p329","kn":"阅读《将相和》","q":"廉颇后来为什么背着荆条去请罪？","lv":"standard","id":"cnc_p329_q3","o":["他知道蔺相如忍让是为了赵国，自己错了","蔺相如命令士兵把他抓去","秦王叫他去请罪","他想把和氏璧要回来"],"a":0,"e":"负荆请罪：廉颇脱了上衣，背着荆条，到蔺相如门上请罪。"},
+{"u":"u9","tid":"cnc_p330","kn":"阅读《什么比猎豹的速度更快》","q":"课文认为目前知道的最快的是什么？","lv":"standard","id":"cnc_p330_q3","o":["猎豹","光","和氏璧","地道里的风"],"a":1,"e":"一层层比到最后，光的速度最大。"},
+{"u":"u9","tid":"cnc_p331","kn":"阅读《“诺曼底号”遇难记》","q":"船被撞伤以后，他怎样安排？","lv":"standard","id":"cnc_p331_q3","o":["让船员先离开，乘客留在船上","命令所有人立刻跳海，船不用管","让大家安静，妇女先上救生艇，船员断后","自己先登上救生艇"],"a":2,"e":"他维持秩序，先救乘客。自己不跟他们一起走。"},
+{"u":"u11","tid":"cnc_p332","kn":"习作：“漫画”老师","q":"写老师最好怎样选材料？","lv":"standard","id":"cnc_p332_q3","o":["把所有老师的优点抄成同一句空话","只写学校的名字","写一件和这位老师无关的新闻","选能表现这个特点的一件事"],"a":3,"e":"材料要为特点服务。"},
+{"u":"u11","tid":"cnc_p333","kn":"语文园地二·多音字：强、鲜、弹、模","q":"「子弹」的「弹」读哪一个？","lv":"standard","id":"cnc_p333_q3","o":["dàn","tán","dān","tàn"],"a":0,"e":"子弹、弹药读 dàn。弹琴、弹性才读 tán。"},
+{"u":"u11","tid":"cnc_p334","kn":"语文园地二·成语运用","q":"哪一句的成语用对了？","lv":"standard","id":"cnc_p334_q3","o":["他每天复习，真是临阵磨枪。","他临阵磨枪，直到考试前一夜才翻书。","他事先准备充分，真是临阵磨枪。","他提前一个月做完计划，真是临阵磨枪。"],"a":1,"e":"临阵磨枪是事到临头才匆忙准备。每天复习不是这个意思。"},
+{"u":"u9","tid":"cnc_p335","kn":"阅读《猎人海力布》","q":"他为什么最后变成了石头？","lv":"standard","id":"cnc_p335_q4","o":["宝石自己炸开了","他不愿意离开村庄去搬家","龙王罚他打猎","为了让大家相信，他把原因说了出来"],"a":3,"e":"他宁可自己变石头，也要把灾难说清楚。乡亲们这才搬走，并纪念他。"},
+{"u":"u9","tid":"cnc_p336","kn":"阅读《牛郎织女》","q":"他们哪一天可以相会？","lv":"standard","id":"cnc_p336_q3","o":["正月初一","八月十八","清明那天","七月初七"],"a":3,"e":"七月初七，喜鹊飞来搭成桥，他们才能见一面。"},
+{"u":"u11","tid":"cnc_p337","kn":"语文园地三·习作：故事新编","q":"新编和摘抄的差别，哪一句说得对？","lv":"standard","id":"cnc_p337_q3","o":["新编是借原有的人物另编情节；摘抄是照着课文抄","新编必须把人物换成从没出现过的陌生人","摘抄可以随便改结局，还说作者就是这个意思","新编不许出现原来故事里的名字"],"a":0,"e":"借来的是读者已经认识的人。情节要新，人不能突然变成另一个人。"},
+{"u":"u11","tid":"cnc_p338","kn":"快乐读书吧：从前有座山","q":"读完一则民间故事，最该能说出什么？","lv":"standard","id":"cnc_p338_q3","o":["只记住书有多厚","谁做了什么，这个故事里人们盼的是什么","把结局改成实验报告，还说作者就是这个意思","只看封面的颜色"],"a":1,"e":"救人、团圆、惩恶，各是一种愿望。把民间故事改成实验，就不是原来那则了。"},
+{"u":"u10","tid":"cnc_p339","kn":"古诗《示儿》","q":"《示儿》的作者是谁？","lv":"standard","id":"cnc_p339_q3","o":["林升","龚自珍","陆游","杜甫"],"a":2,"e":"这首诗是陆游写给儿子的。林升写的是《题临安邸》。"},
+{"u":"u10","tid":"cnc_p340","kn":"古诗《题临安邸》","q":"《题临安邸》的作者是谁？","lv":"standard","id":"cnc_p340_q3","o":["陆游","龚自珍","李白","林升"],"a":3,"e":"这首诗是林升写的。《示儿》是陆游的，不要都记成爱国诗人里的同一个人。"},
+{"u":"u10","tid":"cnc_p341","kn":"古诗《己亥杂诗》","q":"《己亥杂诗》（九州生气恃风雷）的作者是谁？","lv":"standard","id":"cnc_p341_q3","o":["龚自珍","陆游","林升","梁启超"],"a":0,"e":"这首是龚自珍的。陆游写《示儿》，林升写《题临安邸》，梁启超写《少年中国说》。"},
+{"u":"u9","tid":"cnc_p342","kn":"阅读《少年中国说》节选","q":"作者把中国的未来寄托在谁身上？","lv":"standard","id":"cnc_p342_q3","o":["老人","少年","外国人","古人"],"a":1,"e":"少年强则国强，强调的是年轻一代。"},
+{"u":"u9","tid":"cnc_p343","kn":"阅读《圆明园的毁灭》","q":"是谁毁灭了圆明园？","lv":"standard","id":"cnc_p343_q3","o":["园里的工匠自己拆掉的","一场地震把它震塌","英法联军放火焚烧","赵国的军队"],"a":2,"e":"一八六零年，英法联军闯进圆明园，抢掠之后放火。"},
+{"u":"u9","tid":"cnc_p344","kn":"阅读《梅兰芳蓄须明志》","q":"没有收入的时候，他怎样坚持？","lv":"standard","id":"cnc_p344_q3","o":["立刻剃掉胡子去演戏赚钱","把房子卖给侵略者换一张戏票","请廉颇来替他唱","宁可卖掉房子度日，也不肯登台"],"a":3,"e":"戏园子老板出再好的条件，他也不演。"},
+{"u":"u11","tid":"cnc_p345","kn":"语文园地四·联系上下文理解词语","q":"「玲珑剔透」适合形容什么？","lv":"standard","id":"cnc_p345_q3","o":["精巧、空灵的建筑或工艺品","一场大火","厚厚的城墙","平平的操场"],"a":0,"e":"玲珑剔透是说精巧得能透出光来。大火和城墙不能这样形容。"},
+{"u":"u9","tid":"cnc_p346","kn":"阅读《太阳》","q":"煤炭、石油这些能源和太阳有什么关系？","lv":"standard","id":"cnc_p346_q3","o":["它们是太阳掉下来的碎块","它们是古代植物把太阳的热量保存下来的","它们是圆明园里的文物","它们是海力布的宝石变的"],"a":1,"e":"植物靠阳光生长，后来埋在地下，才成为这些能源。"},
+{"u":"u9","tid":"cnc_p347","kn":"阅读《金字塔》","q":"读这篇，最该抓住什么？","lv":"standard","id":"cnc_p347_q3","o":["它要求把《示儿》默写一遍","它是牛郎织女的新结局","它从哪几方面介绍这座建筑","它只教人摇桂花"],"a":2,"e":"说明文要看出顺序和方面：样子、用途、建造。"},
+{"u":"u11","tid":"cnc_p348","kn":"习作：介绍一种事物","q":"介绍一种事物，下面哪种做法合适？","lv":"standard","id":"cnc_p348_q3","o":["每个句子只留一个字","把没看见的功能写成已经看见了","一段里换三个不相干的东西","选定几个方面，一个方面写清楚再写下一个"],"a":3,"e":"方面清楚，事物才立得住。没有根据的内容不能写成事实。"},
+{"u":"u9","tid":"cnc_p349","kn":"阅读《慈母情深》","q":"母亲当时在怎样的地方干活？","lv":"standard","id":"cnc_p349_q3","o":["噪声很大的车间里，工作又苦又累","安静的图书馆里看书","在桂花树下摇花","在舰桥上指挥沉船"],"a":0,"e":"课文用车间的环境衬出她挣钱不容易。"},
+{"u":"u9","tid":"cnc_p350","kn":"阅读《父爱之舟》","q":"父亲卖了茧子，给「我」买了什么？","lv":"standard","id":"cnc_p350_q3","o":["一只新书包和一辆车","枇杷和几个鸡蛋","一艘大船","一盒颜料"],"a":1,"e":"万万舍不得花的钱，他却用来给孩子买了枇杷。鸡蛋是给路上吃的。"},
+{"u":"u9","tid":"cnc_p351","kn":"阅读《航天员写给孩子的信》","q":"信里，妈妈对孩子有怎样的叮嘱？","lv":"standard","id":"cnc_p351_q3","o":["叫他们把船开进地道","叫他们去圆明园救火","要有梦想，不怕困难，也要读书、运动，照顾家里的人","叫他们把胡子留起来去唱戏"],"a":2,"e":"牵挂家里，也盼孩子自己长大。开船、救火、唱戏是另外几课。"},
+{"u":"u11","tid":"cnc_p352","kn":"习作：我想对您说","q":"把想说的话写具体，下面哪种做法合适？","lv":"standard","id":"cnc_p352_q3","o":["每个句子只留一个「您」字","把别人的作文本抄一遍换个称呼","只写天气，不写那个人","写出那件事是怎么发生的，当时自己怎么想"],"a":3,"e":"事和心情都要在。没有事，称呼再多也是空的。"},
+{"u":"u11","tid":"cnc_p353","kn":"语文园地六·形近字：戴、载、裁","q":"「____衣服」横线处该写哪一个？","lv":"standard","id":"cnc_p353_q3","o":["裁","戴","载","栽"],"a":0,"e":"裁衣服要用刀剪，是裁。栽花才是栽。"},
+{"u":"u10","tid":"cnc_p354","kn":"古诗《山居秋暝》","q":"「竹喧归浣女」的下一句是哪一句？","lv":"standard","id":"cnc_p354_q3","o":["清泉石上流","莲动下渔舟","莲动下渔船","夜半钟声到客船"],"a":1,"e":"竹林响起来，是洗衣的女子回来了；荷叶动了，是渔舟在下去。诗中是渔舟，不是渔船。"},
+{"u":"u10","tid":"cnc_p355","kn":"古诗《枫桥夜泊》","q":"《枫桥夜泊》的作者是谁？","lv":"standard","id":"cnc_p355_q3","o":["王维","韩愈","张继","陆游"],"a":2,"e":"这首诗是张继写的。王维写《山居秋暝》，不要因为都写了夜就记成同一个人。"},
+{"u":"u10","tid":"cnc_p356","kn":"古诗《早春呈水部张十八员外》","q":"这首诗的作者是谁？","lv":"standard","id":"cnc_p356_q3","o":["王维","张继","龚自珍","韩愈"],"a":3,"e":"写给水部张十八员外的是韩愈。王维、张继是同课另外两首的作者。"},
+{"u":"u9","tid":"cnc_p357","kn":"阅读《第一场雪》","q":"雪停以后，作者主要写什么？","lv":"standard","id":"cnc_p357_q3","o":["天地变白了，静得很，是静态的","雪还在往船上砸","船长正在沉船","车间里的机器声"],"a":0,"e":"粉妆玉砌，静得能听见各种细小的声音。动和静要分开。"},
+{"u":"u9","tid":"cnc_p358","kn":"阅读《白鹭》","q":"白鹤、朱鹭和苍鹭在文中是用来做什么的？","lv":"standard","id":"cnc_p358_q3","o":["说明它们和白鹭是同一种鸟","和白鹭比较，衬出白鹭更精巧","说明白鹭不会站在水里","代替白鹭成为题目"],"a":1,"e":"白鹤嫌生硬，朱鹭、苍鹭嫌太大。比较以后，白鹭才显得适宜。"},
+{"u":"u11","tid":"cnc_p359","kn":"语文园地七·修改病句","q":"「他穿上了衣服、帽子和书包。」毛病在哪里？","lv":"standard","id":"cnc_p359_q3","o":["衣服不能穿","句子太短","书包不能和衣服一样用「穿」","没有写天气"],"a":2,"e":"衣服可以穿，帽子要戴，书包要背，不能共用一个「穿」。"},
+{"u":"u9","tid":"cnc_p360","kn":"阅读《古人谈读书》","q":"曾国藩认为读书人要有哪三样？","lv":"standard","id":"cnc_p360_q3","o":["只要有志，识和恒都可以没有","只要会背《枫桥夜泊》","只要把胡子留起来","有志、有识、有恒，缺一不可"],"a":3,"e":"志是志向，识是见识，恒是恒心。三样少一样都不行。"},
+{"u":"u9","tid":"cnc_p361","kn":"阅读《忆读书》","q":"她用哪三句话总结自己的读书经验？","lv":"standard","id":"cnc_p361_q3","o":["读书好，多读书，读好书","心到，眼到，口到","有志，有识，有恒","少年智则国智"],"a":0,"e":"三句话是冰心自己的体会。三到是朱熹的，有志有识有恒是曾国藩的。"},
+{"u":"u9","tid":"cnc_p362","kn":"阅读《走遍天下书为侣》","q":"为什么一本书也能当伴侣？","lv":"standard","id":"cnc_p362_q3","o":["书读一次就必须扔掉","可以反复读，每次都能读出新的地方","书只能当枕头，不能看","书比光跑得更快"],"a":1,"e":"换一个角度、想一想画面，同一本书也会常读常新。"},
+{"u":"u11","tid":"cnc_p363","kn":"语文园地八·习作：推荐一本书","q":"哪一种不像这篇习作？","lv":"standard","id":"cnc_p363_q3","o":["写出自己读《猎人海力布》时最忘不了的那个情节","写出《走遍天下书为侣》为什么让自己想再读一遍","通篇写第一场雪有多大，一本书的名字也没有","写出把书借给同学以后，同学也喜欢上了"],"a":2,"e":"题目是推荐书。只写一场雪，书就不见了。"},
+{"u":"u10","tid":"cnc_p364","kn":"古诗《四时田园杂兴》（其三十一）","q":"哪一句不属于《四时田园杂兴》（其三十一）？","lv":"standard","id":"cnc_p364_q3","o":["昼出耘田夜绩麻","童孙未解供耕织","也傍桑阴学种瓜","短笛无腔信口吹"],"a":3,"e":"短笛无腔是《村晚》。耘田、耕织、种瓜都在其三十一里。"},
+{"u":"u10","tid":"cnc_p365","kn":"古诗《稚子弄冰》","q":"《稚子弄冰》的作者是谁？","lv":"standard","id":"cnc_p365_q3","o":["杨万里","雷震","范成大","陆游"],"a":0,"e":"这首诗是杨万里的。《村晚》是雷震的，《四时田园杂兴》（其三十一）是范成大的。"},
+{"u":"u10","tid":"cnc_p366","kn":"古诗《村晚》","q":"《村晚》的作者是谁？","lv":"standard","id":"cnc_p366_q3","o":["杨万里","雷震","范成大","王维"],"a":1,"e":"《村晚》是雷震的诗。杨万里写《稚子弄冰》，范成大写《四时田园杂兴》（其三十一）。"},
+{"u":"u9","tid":"cnc_p367","kn":"阅读《祖父的园子》","q":"「我」跟着祖父劳动时做了什么傻事？","lv":"standard","id":"cnc_p367_q3","o":["把园子卖了","把祖父关在门外","把狗尾草当成谷穗留着","一天什么也没碰"],"a":2,"e":"祖父锄草，「我」也锄，却把狗尾草当谷穗留下。祖父并不责备。"},
+{"u":"u9","tid":"cnc_p368","kn":"阅读《月是故乡明》","q":"作者在许多地方都看过月亮，为什么还是忘不了故乡的？","lv":"standard","id":"cnc_p368_q3","o":["因为故乡的月亮比太阳还大","因为他从来没有离开过故乡","因为别处根本没有月亮","故乡的月亮连着童年，他觉得最亲"],"a":3,"e":"广阔地方的大月亮，他仍觉得比不上故乡那轮小月亮。"},
+{"u":"u9","tid":"cnc_p369","kn":"阅读《梅花魂》","q":"外孙女要回祖国时，外祖父把什么交给她？","lv":"standard","id":"cnc_p369_q3","o":["珍藏的墨梅图，让她记住梅花，也记住自己是中国人","让她把画卖掉","让她把画交给周瑜","让她把画扔进海里"],"a":0,"e":"画是他的心爱之物。送走，是把这股气节交到孩子手里。"},
+{"u":"u11","tid":"cnc_p370","kn":"习作：那一刻，我长大了","q":"把那一刻写具体，哪一句更好？","lv":"standard","id":"cnc_p370_q3","o":["我变得勇敢了。","我捏着缴费单，在窗口前站了两次，第三次才把钱递进去。","那一刻我长大了。","窗口两个字。"],"a":1,"e":"站了两次、第三次才递，是看得见的过程。空说勇敢，还是结论。"},
+{"u":"u11","tid":"cnc_p371","kn":"语文园地一·易错字音（削、骨、血、处）","q":"「流了一点血」里，口语中的「血」常读哪一个？","lv":"standard","id":"cnc_p371_q3","o":["xuè","xuě","xiě","xiè"],"a":2,"e":"口语里「流血了」常读 xiě。血液、血脉读 xuè。"},
+{"u":"u9","tid":"cnc_p372","kn":"阅读《草船借箭》","q":"鲁肃在这件事里做了什么？","lv":"standard","id":"cnc_p372_q3","o":["把计划告诉了周瑜","自己去曹操营里取箭","反对他立军令状","按诸葛亮的吩咐准备船和草把，并替他保密"],"a":3,"e":"鲁肃帮他准备，又没有向周瑜告密。"},
+{"u":"u9","tid":"cnc_p373","kn":"阅读《景阳冈》","q":"冈上的老虎后来怎样？","lv":"standard","id":"cnc_p373_q3","o":["被武松打死了","把武松咬伤后跑了","自己掉进坑里","被猎户提前打死了"],"a":0,"e":"哨棒打断以后，武松按住老虎，最后把它打死。"},
+{"u":"u9","tid":"cnc_p374","kn":"阅读《猴王出世》","q":"别的猴子为什么后来拜它为王？","lv":"standard","id":"cnc_p374_q3","o":["它把猴子都赶跑了","它敢第一个跳进瀑布，又邀请大家进去","它从天上带来了王印","瀑布自己封它为王"],"a":1,"e":"它进洞探路，又说谁能再进去谁就是王，大家就拜它。"},
+{"u":"u9","tid":"cnc_p375","kn":"阅读《红楼春趣》","q":"课文里的风筝后来有的怎样了？","lv":"standard","id":"cnc_p375_q3","o":["全部被曹操射下来","变成了老虎","线断了，飞走了","一只也没有放上去"],"a":2,"e":"有的风筝放到天上，线断以后就飞走了。不是射箭，也不是打虎。"},
+{"u":"u11","tid":"cnc_p376","kn":"习作：写读后感","q":"哪一种跑题了？","lv":"standard","id":"cnc_p376_q3","o":["写武松的勇猛，让自己想起不敢承认的害怕","写他不听劝告仍然上冈，自己也有不听劝的时候","写读完以后想把这个故事讲给弟弟听","题目是《景阳冈》读后感，通篇却在介绍怎么养蚕"],"a":3,"e":"感受要和读的这篇有关。养蚕和打虎连不上，就是跑题。"},
+{"u":"u11","tid":"cnc_p377","kn":"语文园地二·成语（神机妙算、完好无缺等）","q":"哪一句的成语用对了？","lv":"standard","id":"cnc_p377_q3","o":["周瑜叹服诸葛亮神机妙算。","这支箭神机妙算，一根也没断。","他完好无缺地把计策想错了。","大雾完好无缺，所以没有船。"],"a":0,"e":"神机妙算的是人。完好无缺不能用来写「想错了」。"},
+{"u":"u11","tid":"cnc_p378","kn":"快乐读书吧：读古典名著，品百味人生","q":"《景阳冈》出自哪一部？","lv":"standard","id":"cnc_p378_q3","o":["《三国演义》","《水浒传》","《西游记》","《红楼梦》"],"a":1,"e":"武松打虎在《水浒传》。石猴出世在《西游记》，放风筝在《红楼梦》。"},
+{"u":"u11","tid":"cnc_p379","kn":"综合性学习·汉字真有趣","q":"「订、记、讨」的言字旁，提示它们多和什么有关？","lv":"standard","id":"cnc_p379_q3","o":["走路","房屋","语言","病痛"],"a":2,"e":"言字旁的字常和说话、语言有关。"},
+{"u":"u11","tid":"cnc_p380","kn":"综合性学习·我爱你，汉字","q":"「明」为什么是会意字？","lv":"standard","id":"cnc_p380_q3","o":["它的样子就像一只眼睛","它和「日」的读音完全一样","它只有一个偏旁","日和月合在一起，表示明亮"],"a":3,"e":"两个都有光的字合起来，意思是亮。这是会意。"},
+{"u":"u10","tid":"cnc_p381","kn":"古诗《从军行》","q":"《从军行》（青海长云）和《出塞》的作者是谁？","lv":"standard","id":"cnc_p381_q3","o":["都是王昌龄","一首是王昌龄，一首是王翰","都是李白","一首是杜甫，一首是陆游"],"a":0,"e":"两首边塞诗都是王昌龄写的，但句子不能装错。王翰写的是《凉州词》。"},
+{"u":"u10","tid":"cnc_p382","kn":"古诗《秋夜将晓出篱门迎凉有感》","q":"这首诗的作者是谁？","lv":"standard","id":"cnc_p382_q3","o":["王昌龄","陆游","杜甫","范成大"],"a":1,"e":"秋夜出篱门的是陆游。王昌龄写《从军行》，杜甫写《闻官军收河南河北》。"},
+{"u":"u10","tid":"cnc_p383","kn":"古诗《闻官军收河南河北》","q":"《闻官军收河南河北》的作者是谁？","lv":"standard","id":"cnc_p383_q3","o":["陆游","王昌龄","杜甫","李白"],"a":2,"e":"听到官军收复失地、喜欲狂的是杜甫。陆游写的是遗民还在盼。"},
+{"u":"u9","tid":"cnc_p384","kn":"阅读《青山处处埋忠骨》","q":"「青山处处埋忠骨，何须马革裹尸还」在这里是什么意思？","lv":"standard","id":"cnc_p384_q3","o":["要把遗体全部运回老家","青山里没有埋过任何人","马革是一种可以吃的食物","忠骨埋在战斗过的青山里，不一定要用马革包着运回家乡"],"a":3,"e":"马革裹尸是用马皮把遗体包回来。这句说不必一定那样。"},
+{"u":"u9","tid":"cnc_p385","kn":"阅读《军神》","q":"沃克医生数了数，手术中一共割了多少刀？","lv":"standard","id":"cnc_p385_q3","o":["七十二刀","七刀","十二刀","一刀也没有割"],"a":0,"e":"刘伯承自己也在数。沃克说一共七十二刀。"},
+{"u":"u9","tid":"cnc_p386","kn":"阅读《清贫》","q":"他经手过许多钱，自己怎样？","lv":"standard","id":"cnc_p386_q3","o":["钱都换成黄金藏在家里","钱用在革命上，自己过得很俭朴，没有积下财产","他承认自己从不管钱","他把钱借给曹操造箭"],"a":1,"e":"经手不等于据为己有。清贫写的就是这一点。"},
+{"u":"u11","tid":"cnc_p387","kn":"习作：他____了","q":"哪一种不像这篇习作？","lv":"standard","id":"cnc_p387_q3","o":["写爷爷听到好消息，从板凳上站了起来","写同学落后时把嘴唇咬住了","通篇写景阳冈的老虎，一个人的变化也没有","写妈妈接完电话，手停在半空"],"a":2,"e":"题目是某一个人怎样了。只有老虎、没有这个人，就跑题了。"},
+{"u":"u11","tid":"cnc_p388","kn":"语文园地四·描写人物的词语","q":"哪一句的词语和人物对得上？","lv":"standard","id":"cnc_p388_q3","o":["他攥紧拳头，目光散漫，所以很坚定。","他目不转睛地睡着了。","他斩钉截铁地一直改主意。","他攥紧拳头，目光炯炯。"],"a":3,"e":"攥拳头、目光炯炯都是有力量的样子。睡着了不能目不转睛。"},
+{"u":"u9","tid":"cnc_p389","kn":"阅读《人物描写一组》","q":"严监生临死为什么伸着两根手指？","lv":"standard","id":"cnc_p389_q3","o":["灯盏里点着两茎灯草，他嫌费油","他想再吃两碗饭","他要留下两个儿子","他在数自己赢了两场马"],"a":0,"e":"赵氏挑掉一茎，他才断气。这个细节写他吝啬。选自《儒林外史》。"},
+{"u":"u9","tid":"cnc_p390","kn":"阅读《刷子李》","q":"那个白点后来是什么？","lv":"standard","id":"cnc_p390_q3","o":["真正的白油漆，说明这一刷失败了","抽烟时不小心烧的小洞，露出了里面的白衬","一滴雨水","一粒米"],"a":1,"e":"洞是烧出来的，不是粉刷沾上的。规矩并没有破。"},
+{"u":"u11","tid":"cnc_p391","kn":"习作：把一个人的特点写具体","q":"写人最好怎样选材料？","lv":"standard","id":"cnc_p391_q3","o":["把所有优点都写成同一句空话","只写名字和年龄","选能表现这个特点的一件事","写一件和这个人无关的事"],"a":2,"e":"材料要为特点服务。名字和年龄还没有特点。"},
+{"u":"u10","tid":"cnc_p392","kn":"文言文《自相矛盾》","q":"有人问「用你的矛刺你的盾」，他为什么答不上？","lv":"standard","id":"cnc_p392_q3","o":["他没听清问题","矛和盾都不在身边","旁人替他回答了","两句话不能同时成立"],"a":3,"e":"盾什么都挡得住，矛什么都刺得破，这两句互相打架。"},
+{"u":"u10","tid":"cnc_p393","kn":"文言文《田忌赛马》","q":"孙膑让田忌怎样安排？","lv":"standard","id":"cnc_p393_q3","o":["下等马对上等马，上等对中等，中等对下等","三等都按原来的顺序出","只出上等马","让齐威王先把马换掉"],"a":0,"e":"先用下等马输一场，再连赢两场。"},
+{"u":"u9","tid":"cnc_p394","kn":"阅读《跳水》","q":"哪一种做法不是船长的做法？","lv":"standard","id":"cnc_p394_q3","o":["船长用枪逼孩子跳水","船长爬上桅杆把孩子抱下来","水手跳进海里救孩子","孩子听命令跳进海里"],"a":1,"e":"船长没有自己爬上去抱他，而是逼他跳水。"},
+{"u":"u11","tid":"cnc_p395","kn":"习作：神奇的探险之旅","q":"哪一种不像这篇习作？","lv":"standard","id":"cnc_p395_q3","o":["写小队在山上迷路以后怎样互相喊","写过河时木筏散了一块，大家怎样绑回去","通篇在讲怎样缩句，一次出发也没有","写进洞以前先检查了水和手电"],"a":2,"e":"题目是探险。只讲缩句，人还停在原地。"},
+{"u":"u11","tid":"cnc_p396","kn":"语文园地六·缩句和扩句","q":"把「燕子飞」扩写，哪一句没有改变意思？","lv":"standard","id":"cnc_p396_q3","o":["燕子停在树上不飞了。","燕子变成了老鹰。","燕子两个字很好听。","活泼的小燕子在空中飞来飞去。"],"a":3,"e":"扩写可以加样子、地点，但不能把飞改成停，或换成别的鸟。"},
+{"u":"u9","tid":"cnc_p397","kn":"阅读《威尼斯的小艇》","q":"课文把小艇比作什么？","lv":"standard","id":"cnc_p397_q3","o":["独木舟、新月和水蛇","白色战马","一座石桥","一棵榕树"],"a":0,"e":"又窄又深像独木舟，两头翘起像新月，行动轻快像水蛇。"},
+{"u":"u9","tid":"cnc_p398","kn":"阅读《牧场之国》","q":"白天的牧场主要是怎样的？","lv":"standard","id":"cnc_p398_q3","o":["所有动物都挤在小艇上比赛","牛、马、羊都很悠闲，像一幅安静的画","牧场被沙漠完全盖住","只有金字塔，没有牛羊"],"a":1,"e":"黑白花牛、骏马、绵羊各有各的样子，都不慌。小艇和金字塔是另外两课。"},
+{"u":"u9","tid":"cnc_p399","kn":"阅读《金字塔夕照》和《不可思议的金字塔》","q":"《不可思议的金字塔》怎样介绍胡夫金字塔？","lv":"standard","id":"cnc_p399_q3","o":["只写成一首七言绝句","写成船长命令孩子跳水","用图和数字写出它的位置、高大的规模和建造的精细","写成外祖父送出墨梅图"],"a":2,"e":"非连续性文本靠图、数据和简短说明。绝句、跳水、梅花是另外几课。"},
+{"u":"u11","tid":"cnc_p400","kn":"习作：中国的世界文化遗产","q":"小小讲解员应该怎样讲？","lv":"standard","id":"cnc_p400_q3","o":["只说欢迎，然后就结束","把没见过的事说成自己亲眼量过的尺寸","改成讲一个和这里无关的笑话","按顺序讲它在哪里、什么样、为什么值得看"],"a":3,"e":"讲解要让人跟着看懂。没有根据的数字不能说成已经量过。"},
+{"u":"u11","tid":"cnc_p401","kn":"语文园地七·用色彩把景物写具体","q":"哪一句没有把颜色用在景物上？","lv":"standard","id":"cnc_p401_q3","o":["我喜欢颜色。","草地绿得发亮，溪水也绿得发亮。","傍晚的云从金黄变成浅紫。","雪停以后，屋顶、树枝、车道都白了。"],"a":0,"e":"喜欢颜色没有写出哪里是什么颜色。另外三句都落在景物上。"},
+{"u":"u10","tid":"cnc_p402","kn":"文言文《杨氏之子》","q":"孩子怎样回答？","lv":"standard","id":"cnc_p402_q3","o":["他承认杨梅就是孔家的果子","没听说孔雀是先生家的鸟","他哭着跑出去","他请孔君平去打虎"],"a":1,"e":"孔雀的孔，对上孔君平的姓。未闻，是说没有听说过。"},
+{"u":"u9","tid":"cnc_p403","kn":"阅读《手指》","q":"作者为什么说五根手指要在一起？","lv":"standard","id":"cnc_p403_q3","o":["可以剪掉四根，只留一根","五根越分开越有力气","各有短处，合在一起才能把事情做成","手指从来不需要配合"],"a":2,"e":"单独一根做不成手上的事。团结，是这篇要说的意思。"},
+{"u":"u9","tid":"cnc_p404","kn":"阅读《童年的发现》","q":"生物课上，老师为什么让他到外面去？","lv":"standard","id":"cnc_p404_q3","o":["他把课本借给了曹操","他在课堂上打虎","他不肯读任何一个字","他想起自己的发现，忍不住想笑，老师以为他不守纪律"],"a":3,"e":"笑是因为想到了那个发现。老师看到的是不守纪律。两边理解的不是同一件事。"},
+{"u":"u11","tid":"cnc_p405","kn":"习作：漫画的启示","q":"启示和画面怎样才算扣上？","lv":"standard","id":"cnc_p405_q3","o":["道理是从这幅画里看出来的，不是另外贴上去的","道理和画里的人完全无关也可以","只要字数够，不必提到画","把《跳水》抄一遍当作启示"],"a":0,"e":"画是因，道理是从画里来的。抄另一篇课文，就不是这幅漫画的启示。"},
+{"u":"u11","tid":"cnc_p406","kn":"语文园地八·日积月累名言","q":"「多行不义，必自毙」是什么意思？","lv":"standard","id":"cnc_p406_q3","o":["不义的事做得越多越好","不义的事做多了，终会害了自己","自毙是得到奖赏","这句话是在鼓励做坏事"],"a":1,"e":"自毙是自己垮掉。这句话是告诫，不是鼓励。"}
+);
+
 
 // 记忆口诀
 const TIPS=[
@@ -634,6 +769,7 @@ let state={
   cardList:[], ci:0,
   filterAll:'all', filterCards:'all', filterTips:'all'
 };
+state.reviewCtx=null; // 复习上下文：{qid 原错题, variant 是否变式题, kn 知识点}
 function safeParse(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
 let doneMap = PlatformStore.loadState().subjects[SUBJECT].done || {};
 let wrongIds = PlatformStore.getActiveWrongIds(SUBJECT);
@@ -643,6 +779,23 @@ function wrongTitle(id){
   const q=QUIZ[id];return q?q.q:'';
 }
 
+/* ---- 变式题：同 topicId + 同题型优先，其次同 topicId，再次同单元同题型 ---- */
+function variantOf(q){
+  if(!q)return null;
+  const pick=a=>a.length?a[Math.floor(Math.random()*a.length)]:null;
+  const ty=x=>(!!x.o===!!q.o);
+  const notSelf=x=>x!==q&&x.q!==q.q;
+  if(q.tid){
+    const same=QUIZ.filter(x=>x.tid===q.tid&&notSelf(x)&&ty(x));
+    if(same.length)return pick(same);
+    const sameAny=QUIZ.filter(x=>x.tid===q.tid&&notSelf(x));
+    if(sameAny.length)return pick(sameAny);
+  }
+  const pool=QUIZ.filter(x=>x.u===q.u&&notSelf(x)&&ty(x)&&x.tid);
+  if(pool.length)return pick(pool);
+  const pool2=QUIZ.filter(x=>x.u===q.u&&notSelf(x)&&ty(x));
+  return pick(pool2);
+}
 function unitName(id){return (UNITS.find(u=>u.id===id)||{}).name||''}
 
 function buildFilters(boxId, key, onChange){
@@ -656,6 +809,7 @@ function buildFilters(boxId, key, onChange){
 
 /* ---- 闯关 ---- */
 function startQuiz(){
+  state.reviewCtx=null;
   state.quizList=state.filterAll==='all'?QUIZ.map((q,i)=>({...q,id:i})):QUIZ.map((q,i)=>({...q,id:i})).filter(q=>q.u===state.filterAll);
   state.qi=0; state.qRight=0; state.combo=0;
   renderQuiz();
@@ -678,7 +832,7 @@ function renderQuiz(){
   $('.combo').textContent=state.combo;
   $('#qBar').style.width=(state.qi/total*100)+'%';
   state.answered=false;
-  let html=`<div class="qmeta">第 ${state.qi+1} 题 · ${unitName(q.u)}</div><div class="qtext">${q.q}</div>`;
+  let html=`<div class="qmeta">第 ${state.qi+1} 题 · ${unitName(q.u)}${state.reviewCtx?' · <span class="vartag">🔁 '+(state.reviewCtx.variant?('变式题'+(state.reviewCtx.kn?' · '+escHtml(state.reviewCtx.kn):'')):'原题')+'</span>':''}</div><div class="qtext">${q.q}</div>`;
   if(q.o){
     html+=`<div class="opts">${q.o.map((o,i)=>`<button class="opt" data-i="${i}">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}</div>`;
   }else{
@@ -709,7 +863,24 @@ function judge(sel,userAns){
   if(state.answered)return; state.answered=true;
   const q=state.quizList[state.qi];
   const correct = sel===q.a;
-  if(sel!==null && correct){state.qRight++;state.combo++;markDone(q.id,true);removeWrong(q.id);}
+  let rvNote='';
+  if(state.reviewCtx){
+    const rc=state.reviewCtx;
+    if(correct){
+      state.qRight++;state.combo++;markDone(q.id,true);
+      const w=PlatformStore.markMastered(SUBJECT,rc.qid);const st=w?(w.reviewStage||0):0;
+      rvNote=st>=5?'🎉 五轮复习全部走完，这道题已掌握！':('⏱ 第 '+st+' 阶段通过，'+PlatformStore.reviewDueText(w)+'。');
+    }else{
+      state.combo=0;markDone(q.id,false);
+      const w=PlatformStore.reviewFail(SUBJECT,rc.qid);
+      if(!rc.variant&&(sel!==null||!q.o))addWrong(q.id,userAns);
+      rvNote='🔁 这一轮没通过，退回到第 '+((w&&w.reviewStage)||0)+' 阶段，今天再练一次。';
+      if(w&&(w.reviewFailStreak||0)>=2&&window.PlatformCloud&&PlatformCloud.aiPromptReview){
+        const uaTxt=q.o?(q.o[sel]!=null?q.o[sel]:''):(userAns||'');
+        setTimeout(()=>PlatformCloud.aiPromptReview({subject:SUBJECT,question:q.q,userAnswer:uaTxt,correctAnswer:q.o?q.o[q.a]:q.a,knowledge:q.kn||w.rootCause||'',rootCause:w.rootCause||'',qid:String(rc.qid)}),450);
+      }
+    }
+  }else if(sel!==null && correct){state.qRight++;state.combo++;markDone(q.id,true);removeWrong(q.id);}
   else{state.combo=0;markDone(q.id,false);if(sel!==null||!q.o)addWrong(q.id,userAns);}
   $('#qRight').textContent=state.qRight; $('.combo').textContent=state.combo;
   if(q.o){
@@ -722,7 +893,7 @@ function judge(sel,userAns){
     $('#fillAns').disabled=true; $('#checkFill').disabled=true;
   }
   const ex=$('#explain');
-  ex.innerHTML=`<b>${correct?'✅ 答对了！':'❌ 正确答案：'+(q.o?q.o[q.a]:q.a)}</b><br>${q.e}`;
+  ex.innerHTML=`<b>${correct?'✅ 答对了！':'❌ 正确答案：'+(q.o?q.o[q.a]:q.a)}</b><br>${q.e}`+(rvNote?'<div class="rvnote">'+rvNote+'</div>':'');
   ex.classList.add('show');
   $('#qFoot').style.display='flex';
 }
@@ -746,7 +917,9 @@ function guessRootCause(questionText){
 }
 function addWrong(id,userAns){
   if(!wrongIds.includes(id))wrongIds.push(id);
-  const qt=wrongTitle(id),item={qid:id,question:qt,rootCause:guessRootCause(qt)};
+  const qq=QUIZ[id]||{};
+  const qt=wrongTitle(id),item={qid:id,question:qt,rootCause:qq.kn||guessRootCause(qt)};
+  if(qq.tid)item.tid=qq.tid;
   if(userAns!=null&&userAns!=='')item.userAnswer=String(userAns);
   PlatformStore.addWrong(SUBJECT,item);
 }
@@ -787,21 +960,23 @@ function renderWrong(){
   }
   $('#wrongList').innerHTML=list.map(w=>{
     const q=QUIZ[w.qid];if(!q)return '';
-    const idx=wrongs.indexOf(w),m=!!w.mastered,ans=q.o?q.o[q.a]:q.a;
-    const act=m?'<button class="btn ghost sm" data-back="'+idx+'">↩ 恢复未掌握</button>':'<button class="btn ghost sm" data-rid="'+idx+'">✅ 标记已掌握</button>';
+    const idx=wrongs.indexOf(w),m=!!w.mastered,ans=q.o?q.o[q.a]:q.a,st=w.reviewStage||0;
+    const act=m?'<button class="btn ghost sm" data-back="'+idx+'">↩ 恢复未掌握</button>':'<button class="btn ghost sm" data-rid="'+idx+'">✅ 本轮通过</button>';
     const ua=w.userAnswer?'<p style="font-size:12.5px;color:var(--sub);margin:3px 0">你的答案：<b style="color:#c0392b">'+escHtml(w.userAnswer)+'</b></p>':'';
-    const rc='<p style="font-size:12.5px;color:#b36100;margin:3px 0">可疑根因：'+(w.rootCause?escHtml(w.rootCause):'待人工确认')+' <button class="btn ghost sm" data-rc="'+idx+'" style="padding:2px 8px;font-size:11px;margin-left:4px">✎ 修改</button></p>';
-    return `<div class="qcard"><div class="qmeta">${unitName(q.u)}${m?' · <span style="color:var(--ok);font-weight:700">已掌握</span>':''}</div>
+    const rc='<p style="font-size:12.5px;color:#b36100;margin:3px 0">🏷️ 根因标签：'+(q.kn||w.rootCause?escHtml(q.kn||w.rootCause):'待人工确认')+' <button class="btn ghost sm" data-ai="'+idx+'" style="padding:2px 8px;font-size:11px;margin-left:4px">✨ AI 讲解</button> <button class="btn ghost sm" data-rc="'+idx+'" style="padding:2px 8px;font-size:11px">✎ 修改</button></p>';
+    return `<div class="qcard"><div class="qmeta">${unitName(q.u)} · 第 ${st}/5 阶段${m?' · <span style="color:var(--ok);font-weight:700">已掌握</span>':''}</div>
     <div class="qtext">${q.q}</div>
     <div style="font-size:14px;color:var(--ok);font-weight:700;margin-bottom:6px">✅ 正确答案：${ans}</div>
     ${ua}${rc}
-    <div style="font-size:12.5px;color:var(--sub);margin:2px 0">复习 ${w.reviewCount||0} 次 · ${q.e}</div>
+    <div class="stageLine">⏱ ${PlatformStore.reviewDueText(w)} · 已复习 ${w.reviewCount||0} 次</div>
+    <div style="font-size:12.5px;color:var(--sub);margin:2px 0">${q.e}</div>
     <div style="text-align:right;margin-top:10px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btn ghost sm" data-retry="${idx}">🔁 再练一次</button>${act}</div></div>`;
   }).join('');
   $$('#wrongList [data-rid]').forEach(b=>b.onclick=()=>removeWrong(wrongs[parseInt(b.dataset.rid)].qid));
   $$('#wrongList [data-back]').forEach(b=>b.onclick=()=>reviveWrong(wrongs[parseInt(b.dataset.back)].qid));
   $$('#wrongList [data-retry]').forEach(b=>b.onclick=()=>retryWrong(wrongs[parseInt(b.dataset.retry)].qid));
   $$('#wrongList [data-rc]').forEach(b=>b.onclick=()=>editRootCause(parseInt(b.dataset.rc)));
+  $$('#wrongList [data-ai]').forEach(b=>b.onclick=()=>{const w=wrongs[parseInt(b.dataset.ai)];const q=QUIZ[w.qid]||{};if(window.PlatformCloud&&PlatformCloud.aiExplain)PlatformCloud.aiExplain({subject:SUBJECT,knowledge:q.kn||w.rootCause||'该知识点',question:q.q||w.question||'',rootCause:w.rootCause||'',qid:String(w.qid)});});
 }
 function editRootCause(wrongIdx){
   const st=PlatformStore.loadState();
@@ -822,7 +997,11 @@ function reviveWrong(qid){
 // 把某道错题作为单题重新载入闯关区，复用现有出题/判题逻辑
 function retryWrong(qid){
   const q=QUIZ[qid];if(!q)return;
-  state.quizList=[{...q,id:qid}];state.qi=0;state.qRight=0;state.combo=0;
+  const v=variantOf(q);
+  const use=v||q;
+  state.quizList=[{...use,id:qid}];
+  state.reviewCtx={qid:qid,variant:!!v,kn:(v&&v.kn)||q.kn||''};
+  state.qi=0;state.qRight=0;state.combo=0;
   const tab=document.querySelector('.tab[data-p="quiz"]');if(tab)tab.click();
   renderQuiz();window.scrollTo({top:0,behavior:'smooth'});
 }

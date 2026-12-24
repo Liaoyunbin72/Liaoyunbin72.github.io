@@ -22,13 +22,49 @@
 
   const DEFAULT_CONFIG = {
     env: 'wonderful-planarian-d4b4568c9394', // CloudBase 环境 ID（体验版，ap-shanghai）
-    table: 'lp_progress'                     // PostgreSQL 表名，含 owner/state/updated_at 列
+    table: 'learning_state'                  // PostgreSQL 表名：owner / subject / state_json / updated_at，每科一条
   };
   // 免费体验版只允许已加白名单的 CloudBase 托管域名直连网关；
   // 个人站域名（github.io）受 CORS 限制，需跳转到该云同步版入口使用云同步。
   const CLOUD_HOST = DEFAULT_CONFIG.env + '-1341934034.tcloudbaseapp.com';
   const CLOUD_URL = 'https://' + CLOUD_HOST + '/learning-platform/';
   function onCloudHost() { return location.hostname === CLOUD_HOST; }
+
+  // 中文名别名：腾讯云开发用户名只允许 字母/数字/_ . -（不支持中文），
+  // 所以给两个学生账号设了「中文显示名 + 英文登录名」，这里做一层映射，登录框可直接填中文名。
+  const ALIAS_KEY = 'lp_user_alias';
+  const DEFAULT_ALIAS = {
+    '文枫': 'wenfeng',
+    '豆豆': 'doudou'
+  };
+  function aliasMap() {
+    const out = {};
+    Object.keys(DEFAULT_ALIAS).forEach(function (k) { out[k] = DEFAULT_ALIAS[k]; });
+    const saved = readJSON(ALIAS_KEY, {});
+    if (saved && typeof saved === 'object') {
+      Object.keys(saved).forEach(function (k) { if (saved[k]) out[k] = saved[k]; });
+    }
+    return out;
+  }
+  function resolveLoginName(name) {
+    const k = String(name || '').trim();
+    const am = aliasMap();
+    return am[k] || k;
+  }
+  // 从 access_token 里取昵称（中文显示名），取不到就回退到登录名
+  function jwtNickname(token) {
+    try {
+      const seg = String(token || '').split('.')[1] || '';
+      if (!seg) return '';
+      const b64 = seg.replace(/-/g, '+').replace(/_/g, '/');
+      const pad = b64 + '==='.slice((b64.length + 3) % 4);
+      const bin = atob(pad);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const payload = JSON.parse(new TextDecoder('utf-8').decode(bytes));
+      return String(payload.name || (payload.user_metadata && payload.user_metadata.full_name) || '').trim();
+    } catch (e) { return ''; }
+  }
 
   const state = {
     config: readJSON(CFG_KEY, DEFAULT_CONFIG),
@@ -104,9 +140,10 @@
         try { data = text ? JSON.parse(text) : {}; }
         catch (e) { data = { message: text }; }
         if (!res.ok) {
-          const err = new Error(data.message || data.code || ('HTTP ' + res.status));
+          const err = new Error(data.error_description || data.message || data.code || ('HTTP ' + res.status));
           err.status = res.status;
           err.code = data.code;
+          err.detail = data;
           throw err;
         }
         return fromEJSON(data);
@@ -115,14 +152,16 @@
   }
 
   function login(username, password) {
-    // CloudBase 用户名密码登录：POST /auth/v1/signin
+    // CloudBase 用户名密码登录：POST /auth/v1/signin（支持直接填中文名，自动映射到登录名）
+    const realName = resolveLoginName(username);
     return request('POST', gateway() + '/auth/v1/signin', {
-      username: username, password: password
+      username: realName, password: password
     }, false).then(function (u) {
       if (!u.access_token) throw new Error('登录响应缺少 access_token');
       state.session = {
-        username: username,
-        uid: u.sub || username,
+        username: realName,
+        displayName: jwtNickname(u.access_token) || realName,
+        uid: u.sub || realName,
         token_type: u.token_type || 'Bearer',
         access_token: u.access_token,
         refresh_token: u.refresh_token || null
@@ -136,6 +175,180 @@
     try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
     setStatus('idle', '已退出登录，数据仍保存在本机');
     return Promise.resolve();
+  }
+
+  // ---------- 学生自助：修改用户名 / 修改密码 ----------
+  function changeUsername(newName) {
+    return request('POST', gateway() + '/auth/v1/user/basic/edit', { username: newName }, true)
+      .then(function () {
+        const oldName = state.session.username;
+        // 若有中文别名指向旧登录名，同步把别名指向新名，避免「文枫」这类中文名登录失效
+        const am = aliasMap();
+        const saved = readJSON(ALIAS_KEY, {}) || {};
+        let changed = false;
+        Object.keys(am).forEach(function (cn) {
+          if (String(am[cn]).toLowerCase() === String(oldName).toLowerCase()) { saved[cn] = newName; changed = true; }
+        });
+        if (changed) writeJSON(ALIAS_KEY, saved);
+        state.session.username = newName;
+        writeJSON(SESSION_KEY, state.session);
+        return true;
+      });
+  }
+  function changePassword(oldPwd, newPwd) {
+    // CloudBase 要求 sudo 二次校验：先 POST /auth/v1/user/sudo 用旧密码换 sudo_token，
+    // 再 PATCH /auth/v1/user/password 提交新密码。全程只需要旧密码，无需短信/邮箱验证码。
+    return request('POST', gateway() + '/auth/v1/user/sudo', { password: oldPwd }, true)
+      .catch(function (err) {
+        if (err && (err.status === 400 || err.status === 401)) throw new Error('当前密码不正确');
+        throw err;
+      })
+      .then(function (r) {
+        if (!r || !r.sudo_token) throw new Error('旧密码验证失败');
+        return request('PATCH', gateway() + '/auth/v1/user/password', {
+          sudo_token: r.sudo_token,
+          new_password: newPwd,
+          confirm_password: newPwd
+        }, true);
+      });
+  }
+
+  // ---------- AI 讲解（云函数 explainWrong → CloudBase AI 网关） ----------
+  // 前端只调用自己的云函数，模型密钥由平台托管，页面里拿不到任何 Key。
+  const FN_EXPLAIN = 'explainWrong';
+  const AI_CACHE_KEY = 'lp_ai_cache_v1';
+  const SUBJECT_CN = { chinese: '语文', math: '数学', english: '英语' };
+  let aiLastPayload = null;
+  let aiBusySeq = 0;
+
+  function escHtml(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function aiCacheRead(key) {
+    const cache = readJSON(AI_CACHE_KEY, {}) || {};
+    const hit = cache[key];
+    if (hit && hit.v && Date.now() - hit.at < 7 * 86400000) return hit.v;
+    return '';
+  }
+  function aiCacheWrite(key, val) {
+    try {
+      const cache = readJSON(AI_CACHE_KEY, {}) || {};
+      cache[key] = { v: val, at: Date.now() };
+      const keys = Object.keys(cache);
+      if (keys.length > 40) {
+        keys.sort(function (a, b) { return cache[a].at - cache[b].at; }).slice(0, keys.length - 40).forEach(function (k) { delete cache[k]; });
+      }
+      writeJSON(AI_CACHE_KEY, cache);
+    } catch (e) {}
+  }
+  function aiFriendlyError(err) {
+    const raw = String((err && err.message) || err || '');
+    if (/AUTH|未登录|access token|401/i.test(raw)) return '请先登录学生账号，登录后就能用 AI 讲解。';
+    if (/DISABLED|403|AI_MODEL_NOT_SUPPORTED|模型未开启套餐抵扣/i.test(raw)) {
+      return 'AI 讲解暂未开通：当前云开发环境还没有开启大模型抵扣（返回 403）。管理员在云开发控制台 → AI+ 里开启模型后即可使用，其他功能不受影响。';
+    }
+    if (/Failed to fetch|NetworkError|timeout|超时/i.test(raw)) return '网络不稳定，AI 老师暂时没回应，请稍后再试。';
+    return 'AI 讲解失败：' + raw.replace(/^[A-Z_]+:/, '').slice(0, 140);
+  }
+  function callExplain(payload) {
+    return request('POST', gateway() + '/v1/functions/' + FN_EXPLAIN, payload, true).then(function (res) {
+      if (res && res.ok && res.explanation) return res.explanation;
+      const msg = (res && (res.code ? res.code + ':' : '') + (res.error || '')) || 'AI 未返回内容';
+      throw new Error(msg);
+    }, function (err) {
+      if (err && (err.status === 401 || err.status === 403)) throw new Error('AUTH:' + (err.message || err.status));
+      throw err;
+    });
+  }
+
+  function aiModal() { return document.getElementById('lpAiMask'); }
+  function closeAi() {
+    const m = aiModal();
+    if (m) m.classList.remove('show');
+    aiBusySeq++;
+  }
+  function aiRenderText(text) {
+    const body = document.getElementById('lpAiBody');
+    body.innerHTML = '<div class="lpAiText">' + escHtml(text) + '</div>'
+      + '<div class="lpAiFoot">以上由 AI 生成，仅供学习参考，以老师讲解为准。</div>';
+    const retry = document.getElementById('lpAiRetry');
+    if (retry) retry.style.display = 'inline-block';
+  }
+  function aiRenderErr(text) {
+    const body = document.getElementById('lpAiBody');
+    body.innerHTML = '<div class="lpAiErr">' + escHtml(text) + '</div>';
+    const retry = document.getElementById('lpAiRetry');
+    if (retry) retry.style.display = 'none';
+  }
+  function aiOpen(payload, opts) {
+    opts = opts || {};
+    const mask = aiModal();
+    if (!mask) return;
+    aiLastPayload = payload;
+    mask.classList.add('show');
+    document.getElementById('lpAiTitle').textContent = opts.title || '💡 AI 老师讲讲这道题';
+    const sub = document.getElementById('lpAiSub');
+    if (sub) sub.textContent = opts.subtitle || '';
+    const retry = document.getElementById('lpAiRetry');
+    if (retry) retry.style.display = 'none';
+    const body = document.getElementById('lpAiBody');
+
+    if (opts.prompt) {
+      // 二次确认（连续两次复习没通过时弹出，不直接扣额度）
+      body.innerHTML = '<div class="lpAiText">' + escHtml(opts.prompt) + '</div>'
+        + '<div class="lpAiActions">'
+        + '<button type="button" class="aiGo" id="lpAiGo">✨ 让 AI 讲讲</button>'
+        + '<button type="button" class="aiSkip" id="lpAiSkip">先自己再看看</button></div>';
+      const go = document.getElementById('lpAiGo');
+      const skip = document.getElementById('lpAiSkip');
+      if (go) go.onclick = function () {
+        const p = Object.assign({}, payload, { mode: payload.mode || 'review' });
+        aiOpen(p, { title: opts.title, subtitle: opts.subtitle });
+      };
+      if (skip) skip.onclick = closeAi;
+      return;
+    }
+
+    if (!isLoggedIn()) {
+      body.innerHTML = '<div class="lpAiErr">登录学生账号后就能用 AI 讲解了（进度同步与错题记录不受影响）。</div>'
+        + '<div class="lpAiActions"><button type="button" class="aiGo" id="lpAiToLogin">去登录</button></div>';
+      const b = document.getElementById('lpAiToLogin');
+      if (b) b.onclick = function () { closeAi(); const panel = document.getElementById('lpCloudPanel'); if (panel) panel.classList.add('show'); renderUI(); };
+      return;
+    }
+
+    const cacheKey = [payload.mode || 'review', payload.subject || '', payload.knowledge || payload.rootCause || '', String(payload.question || '').slice(0, 80), payload.userAnswer || ''].join('|');
+    const cached = aiCacheRead(cacheKey);
+    if (cached) { aiRenderText(cached); return; }
+
+    body.innerHTML = '<div class="lpAiLoading"><span class="spin"></span>AI 老师正在思考…<small>通常需要 5–25 秒，请稍等</small></div>';
+    const seq = ++aiBusySeq;
+    callExplain(payload).then(function (text) {
+      if (seq !== aiBusySeq) return;
+      aiCacheWrite(cacheKey, text);
+      aiRenderText(text);
+    }).catch(function (err) {
+      if (seq !== aiBusySeq) return;
+      aiRenderErr(aiFriendlyError(err));
+    });
+  }
+
+  // 页面调用：错题复习答错（连续两次失败后由页面弹确认框）
+  function aiPromptReview(payload) {
+    if (!payload) return;
+    const p = Object.assign({ mode: 'review', subject: SUBJECT_CN[payload.subject] || payload.subject || '' }, payload);
+    aiOpen(p, {
+      title: '💡 这道题卡住了？让 AI 老师换种讲法',
+      subtitle: (p.knowledge || p.rootCause || ''),
+      prompt: '这道题在间隔复习里已经连续两次没通过了。要不要让 AI 老师用五年级能听懂的话，换一种讲法帮你理一理？'
+    });
+  }
+
+  // 页面调用：点击根因标签 → 围绕知识点讲，不复述整道题答案
+  function aiExplain(payload, opts) {
+    if (!payload) return;
+    const p = Object.assign({ mode: 'knowledge', subject: SUBJECT_CN[payload.subject] || payload.subject || '' }, payload);
+    aiOpen(p, Object.assign({ title: '🏷️ 知识点讲解' + (p.knowledge ? ' · ' + p.knowledge : ''), subtitle: 'AI 老师讲这个知识点，不复述题目答案' }, opts || {}));
   }
 
   // ---------- 进度读写与合并 ----------
@@ -195,25 +408,50 @@
     return { state: out, changed: changed };
   }
 
-  // PostgreSQL RESTful (PostgREST)：每行由 owner(=auth.uid()) 唯一标识，RLS 隔离
+  // PostgreSQL RESTful (PostgREST)：
+  // 表 learning_state(owner, subject, state_json, updated_at)，主键 (owner, subject)，
+  // 三科各存一条 JSON 文档；RLS 策略 owner = auth.uid()，仅本人可读写。
   function ownerFilter() {
     return 'owner=eq.' + encodeURIComponent(state.session.uid);
   }
+  function fetchRemoteRows() {
+    return request('GET', tableBase() + '?select=subject,state_json,updated_at&' + ownerFilter(), undefined, true)
+      .then(function (rows) { return Array.isArray(rows) ? rows : []; });
+  }
+  // 把分科行拼回整包 state（某科还没有记录就留空，交给 mergeStates 用本地补）
+  function rowsToState(rows) {
+    const st = { version: 2, subjects: {} };
+    (rows || []).forEach(function (r) {
+      if (r && SUBJECTS.indexOf(r.subject) >= 0 && r.state_json && typeof r.state_json === 'object') {
+        st.subjects[r.subject] = r.state_json;
+      }
+    });
+    return st;
+  }
   function fetchRemote() {
-    return request('GET', tableBase() + '?select=owner,state,updated_at&' + ownerFilter(), undefined, true)
-      .then(function (rows) { return (Array.isArray(rows) && rows[0]) || null; });
+    return fetchRemoteRows().then(function (rows) {
+      if (!rows.length) return null;
+      return {
+        owner: state.session.uid,
+        state: rowsToState(rows),
+        updated_at: rows.map(function (r) { return r.updated_at || ''; }).sort().pop()
+      };
+    });
   }
-  function createRemote(snapshot) {
-    // upsert：不存在则插入（owner 由数据库默认值 auth.uid() 填入），已存在则合并更新
-    return request('POST', tableBase(), {
-      state: snapshot, updated_at: new Date().toISOString()
-    }, true, 'resolution=merge-duplicates,return=minimal');
+  // 写入：三科各一行，owner 由数据库默认值 auth.uid() 填入；冲突时整行更新
+  function saveRemote(snapshot) {
+    const ts = new Date().toISOString();
+    const rows = SUBJECTS.map(function (s) {
+      return {
+        subject: s,
+        state_json: (snapshot.subjects && snapshot.subjects[s]) || {},
+        updated_at: ts
+      };
+    });
+    return request('POST', tableBase(), rows, true, 'resolution=merge-duplicates,return=minimal');
   }
-  function updateRemote(snapshot) {
-    return request('PATCH', tableBase() + '?' + ownerFilter(), {
-      state: snapshot, updated_at: new Date().toISOString()
-    }, true);
-  }
+  function createRemote(snapshot) { return saveRemote(snapshot); }
+  function updateRemote(snapshot) { return saveRemote(snapshot); }
 
   function localSnapshot() {
     try { return JSON.parse(localStorage.getItem(DB_KEY) || 'null'); }
@@ -249,8 +487,7 @@
           global.dispatchEvent(new CustomEvent('platform:state'));
         }
       }
-      if (record && record.owner) return updateRemote(snapshot);
-      return createRemote(snapshot);
+      return saveRemote(snapshot);
     }).then(function () {
       state.lastSyncAt = Date.now();
       state.dirty = false;
@@ -354,7 +591,31 @@
     '#lpCloudPanel button.ghost{flex:1;border:1px solid #dfe3f0;border-radius:10px;padding:8px 10px;background:#fff;color:#2b2d42;font-weight:700;font-size:13px;cursor:pointer}',
     '#lpCloudPanel .hint{font-size:11.5px;color:#8a8fa3;margin-top:10px;border-top:1px dashed #e8e9f3;padding-top:8px}',
     '#lpCloudPanel .msg{min-height:18px;margin-top:8px;font-size:12px;color:#c0392b}',
-    '#lpCloudPanel .hidden{display:none}'
+    '#lpCloudPanel .hidden{display:none}',
+    '#lpLocalBanner{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9997;display:none;align-items:center;gap:6px;max-width:calc(100vw - 92px);padding:9px 14px;border-radius:999px;background:rgba(43,45,66,.92);color:#fff;font-size:12.5px;line-height:1.3;box-shadow:0 8px 24px rgba(20,60,120,.25);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '#lpLocalBanner.show{display:flex}',
+    '#lpLocalBanner b{color:#ffd166}',
+    '#lpAiMask{position:fixed;left:0;right:0;top:0;bottom:0;z-index:10000;background:rgba(20,30,50,.45);display:none;align-items:flex-end;justify-content:center}',
+    '#lpAiMask.show{display:flex}',
+    '@media(min-width:640px){#lpAiMask{align-items:center;padding:20px}}',
+    '#lpAiModal{width:100%;max-width:440px;max-height:82vh;overflow:auto;box-sizing:border-box;background:#fff;color:#2b2d42;border-radius:20px 20px 0 0;padding:20px 20px 16px;box-shadow:0 -8px 40px rgba(20,60,120,.3);font-family:inherit}',
+    '@media(min-width:640px){#lpAiModal{border-radius:20px}}',
+    '#lpAiModal h4{margin:0 0 4px;font-size:17px;font-weight:800}',
+    '#lpAiSub{font-size:12px;color:#8a8fa3;margin-bottom:8px}',
+    '#lpAiBody{font-size:14px;line-height:1.7;min-height:60px}',
+    '#lpAiBody .lpAiText{white-space:pre-wrap;background:#f7f9fd;border-radius:12px;padding:12px 14px}',
+    '#lpAiBody .lpAiFoot{font-size:11px;color:#8a8fa3;margin-top:8px}',
+    '#lpAiBody .lpAiErr{background:#fff5e8;color:#b36100;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.6}',
+    '#lpAiBody .lpAiLoading{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:#6b6f83;font-size:13px;padding:8px 2px}',
+    '#lpAiBody .lpAiLoading small{width:100%;font-size:11.5px;color:#9aa0b4}',
+    '#lpAiBody .spin{width:14px;height:14px;border:2px solid #d6e4ff;border-top-color:#0984e3;border-radius:50%;animation:lpSpin .9s linear infinite}',
+    '@keyframes lpSpin{to{transform:rotate(360deg)}}',
+    '#lpAiBody .lpAiActions{display:flex;gap:8px;margin-top:12px}',
+    '#lpAiBody .aiGo{flex:1;border:none;border-radius:10px;padding:9px 12px;background:#0984e3;color:#fff;font-weight:700;font-size:13px;cursor:pointer}',
+    '#lpAiBody .aiSkip{flex:1;border:1px solid #dfe3f0;border-radius:10px;padding:9px 12px;background:#fff;color:#2b2d42;font-weight:700;font-size:13px;cursor:pointer}',
+    '#lpAiModal .aiRow{display:flex;gap:8px;margin-top:14px;justify-content:flex-end}',
+    '#lpAiModal .aiRow button{border:1px solid #dfe3f0;border-radius:10px;padding:8px 14px;background:#fff;color:#2b2d42;font-weight:700;font-size:13px;cursor:pointer}',
+    '#lpAiRetry{display:none}'
   ].join('');
 
   function ensureUI() {
@@ -382,16 +643,25 @@
       '<div id="lpCloudStatus">本地模式：进度仅保存在本机</div>',
       '<div id="lpCloudConfigBox">',
       '  <label>云开发环境 ID</label><input id="lpEnv" placeholder="如 wonderful-planarian-xxxx">',
-      '  <label>数据表名（默认 lp_progress）</label><input id="lpCollection" placeholder="lp_progress">',
+      '  <label>数据表名（默认 learning_state）</label><input id="lpCollection" placeholder="learning_state">',
       '  <div class="row"><button type="button" class="primary" id="lpSaveCfg">保存配置</button></div>',
       '</div>',
       '<div id="lpCloudAuthBox" class="hidden">',
-      '  <label>学生账号（老师发放）</label><input id="lpUser" placeholder="用户名">',
+      '  <label>学生账号（老师发放，可填中文名或英文登录名）</label><input id="lpUser" placeholder="如 文枫 / 豆豆 / wenfeng">',
       '  <label>密码</label><input id="lpPass" type="password" placeholder="密码">',
       '  <div class="row"><button type="button" class="primary" id="lpAuthBtn">登录并同步</button></div>',
       '</div>',
       '<div id="lpCloudLoginBox" class="hidden">',
       '  <div class="row"><button type="button" class="primary" id="lpSyncBtn">立即同步</button><button type="button" class="ghost" id="lpLogoutBtn">退出登录</button></div>',
+      '</div>',
+      '<div id="lpCloudAccountBox" class="hidden">',
+      '  <div style="border-top:1px solid #e8e9f3;margin-top:12px;padding-top:10px;font-size:12px;font-weight:800;color:#6b6f83">账号设置（学生可自行修改）</div>',
+      '  <label>新用户名（仅字母/数字/_ . -，不支持中文）</label><input id="lpNewUsername" placeholder="新用户名">',
+      '  <div class="row"><button type="button" class="ghost" id="lpChangeUserBtn">修改用户名</button></div>',
+      '  <label>当前密码</label><input id="lpOldPwd" type="password" placeholder="输入当前密码">',
+      '  <label>新密码（8-64 位，需含字母和数字）</label><input id="lpNewPwd" type="password" placeholder="新密码">',
+      '  <label>确认新密码</label><input id="lpNewPwd2" type="password" placeholder="再输入一次新密码">',
+      '  <div class="row"><button type="button" class="primary" id="lpChangePwdBtn">修改密码</button></div>',
       '</div>',
       '<div class="msg" id="lpCloudMsg"></div>',
       '<div id="lpCloudGuide" class="hidden" style="border-top:1px solid #eee;margin-top:8px;padding-top:8px">',
@@ -402,6 +672,45 @@
     ].join('');
     document.body.appendChild(fab);
     document.body.appendChild(panel);
+
+    // 未登录时的轻量提示条：告诉学生现在写本机、登录后自动同步
+    const banner = document.createElement('div');
+    banner.id = 'lpLocalBanner';
+    banner.title = '点击登录，登录后自动同步';
+    banner.innerHTML = '💾 <span><b>未登录</b>：进度只保存在本机，登录后自动同步</span><span id="lpBannerX" style="margin-left:2px;opacity:.65;font-size:14px">×</span>';
+    banner.onclick = function () {
+      panel.classList.add('show');
+      renderUI();
+      const u = document.getElementById('lpUser');
+      if (u) setTimeout(function () { try { u.focus(); } catch (e) {} }, 60);
+    };
+    const bx = document.getElementById('lpBannerX');
+    if (bx) bx.onclick = function (ev) {
+      ev.stopPropagation();
+      try { sessionStorage.setItem('lp_local_banner_off', '1'); } catch (e) {}
+      banner.classList.remove('show');
+    };
+    document.body.appendChild(banner);
+
+    // AI 讲解弹层（单实例，所有页面共用）
+    const mask = document.createElement('div');
+    mask.id = 'lpAiMask';
+    mask.innerHTML = [
+      '<div id="lpAiModal" role="dialog" aria-modal="true">',
+      '  <h4 id="lpAiTitle">💡 AI 老师讲讲这道题</h4>',
+      '  <div id="lpAiSub"></div>',
+      '  <div id="lpAiBody"></div>',
+      '  <div class="aiRow"><button type="button" id="lpAiRetry">重新讲一次</button><button type="button" id="lpAiClose">关闭</button></div>',
+      '</div>'
+    ].join('');
+    document.body.appendChild(mask);
+    document.getElementById('lpAiClose').onclick = closeAi;
+    document.getElementById('lpAiRetry').onclick = function () {
+      if (!aiLastPayload) return;
+      const p = aiLastPayload;
+      aiOpen(p, { title: document.getElementById('lpAiTitle').textContent, subtitle: document.getElementById('lpAiSub').textContent });
+    };
+    mask.onclick = function (e) { if (e.target === mask) closeAi(); };
 
     document.getElementById('lpCloudClose').onclick = function () { panel.classList.remove('show'); };
     document.getElementById('lpSaveCfg').onclick = function () {
@@ -429,7 +738,9 @@
         if (ok) showMsg('同步完成，进度已与云端合并');
         renderUI();
       }).catch(function (err) {
-        showMsg(err.message || '登录失败', true);
+        let em = err.message || '登录失败';
+        if (/invalid_username_or_password|username or password|4043/i.test(String(em))) em = '用户名或密码不正确';
+        showMsg(em, true);
         renderUI();
       });
     };
@@ -441,6 +752,48 @@
     };
     document.getElementById('lpLogoutBtn').onclick = function () {
       logout().then(function () { showMsg('已退出登录'); renderUI(); });
+    };
+    document.getElementById('lpChangeUserBtn').onclick = function () {
+      if (!isLoggedIn()) { showMsg('请先登录', true); return; }
+      const nu = document.getElementById('lpNewUsername').value.trim();
+      if (!nu) { showMsg('请输入新用户名', true); return; }
+      if (/[\u4e00-\u9fa5]/.test(nu)) { showMsg('用户名不支持中文，请用字母、数字或 _ . -（中文名请用显示昵称）', true); return; }
+      if (!/^[A-Za-z0-9_.\-]{2,48}$/.test(nu)) { showMsg('用户名需为 2-48 位字母、数字或 _ . -', true); return; }
+      if (nu === state.session.username) { showMsg('新用户名与当前用户名相同', true); return; }
+      showMsg('正在修改用户名…');
+      changeUsername(nu).then(function () {
+        document.getElementById('lpNewUsername').value = '';
+        showMsg('用户名已改为 ' + nu + '，下次请用新用户名登录');
+        renderUI();
+      }).catch(function (err) {
+        showMsg('修改失败：' + ((err && err.message) || err), true);
+      });
+    };
+    document.getElementById('lpChangePwdBtn').onclick = function () {
+      if (!isLoggedIn()) { showMsg('请先登录', true); return; }
+      const o = document.getElementById('lpOldPwd').value;
+      const n = document.getElementById('lpNewPwd').value;
+      const n2 = document.getElementById('lpNewPwd2').value;
+      if (!o || !n || !n2) { showMsg('请填写当前密码、新密码和确认密码', true); return; }
+      if (n !== n2) { showMsg('两次输入的新密码不一致', true); return; }
+      if (n.length < 8 || n.length > 64) { showMsg('新密码长度需为 8-64 位', true); return; }
+      if (!(/[A-Za-z]/.test(n) && /\d/.test(n))) {
+        showMsg('新密码需同时包含字母和数字', true); return;
+      }
+      if (/\s/.test(n)) { showMsg('新密码不能包含空格', true); return; }
+      if (n === o) { showMsg('新密码不能与当前密码相同', true); return; }
+      if (state.session.username && n.toLowerCase().indexOf(String(state.session.username).toLowerCase()) >= 0) {
+        showMsg('新密码不能包含用户名', true); return;
+      }
+      showMsg('正在修改密码…');
+      changePassword(o, n).then(function () {
+        document.getElementById('lpOldPwd').value = '';
+        document.getElementById('lpNewPwd').value = '';
+        document.getElementById('lpNewPwd2').value = '';
+        showMsg('密码修改成功，其他设备需用新密码重新登录');
+      }).catch(function (err) {
+        showMsg('修改失败：' + ((err && err.message) || err), true);
+      });
     };
   }
 
@@ -455,27 +808,35 @@
     const cfgBox = document.getElementById('lpCloudConfigBox');
     const authBox = document.getElementById('lpCloudAuthBox');
     const loginBox = document.getElementById('lpCloudLoginBox');
+    const accountBox = document.getElementById('lpCloudAccountBox');
     const guide = document.getElementById('lpCloudGuide');
     if (!fab || !statusEl) return;
     if (guide) guide.classList.toggle('hidden', onCloudHost());
+    const banner = document.getElementById('lpLocalBanner');
+    if (banner) {
+      let off = false;
+      try { off = sessionStorage.getItem('lp_local_banner_off') === '1'; } catch (e) {}
+      banner.classList.toggle('show', isConfigured() && !isLoggedIn() && onCloudHost() && !off);
+    }
 
     fab.className = isLoggedIn() ? 'online' : (state.status === 'error' ? 'error' : '');
-    let text = '本地模式：进度仅保存在本机';
+    let text = '本地模式：进度仅保存在本机，登录后自动同步';
     if (!isConfigured()) text = '本地模式：填写 CloudBase 环境 ID 后开启云同步';
     else if (isLoggedIn()) {
-      text = '已登录：' + state.session.username;
+      text = '已登录：' + (state.session.displayName || state.session.username);
       if (state.lastSyncAt) text += ' · 上次同步 ' + new Date(state.lastSyncAt).toLocaleTimeString('zh-CN', { hour12: false });
       if (state.lastMessage && state.status !== 'synced') text += ' · ' + state.lastMessage;
     } else if (state.lastMessage) text = state.lastMessage;
     statusEl.textContent = text;
     statusEl.className = state.status === 'synced' ? 'synced' : (state.status === 'error' || state.status === 'offline' ? state.status : '');
 
-    cfgBox.classList.toggle('hidden', isConfigured() && isLoggedIn());
+    cfgBox.classList.toggle('hidden', isConfigured()); // 环境已内置，配置区不再打扰学生；仅未配置时露出
     const envIn = document.getElementById('lpEnv'), collIn = document.getElementById('lpCollection');
     if (envIn && !envIn.value) envIn.value = state.config.env || '';
     if (collIn && !collIn.value) collIn.value = state.config.table || DEFAULT_CONFIG.table;
     authBox.classList.toggle('hidden', !isConfigured() || isLoggedIn());
     loginBox.classList.toggle('hidden', !isLoggedIn());
+    if (accountBox) accountBox.classList.toggle('hidden', !isLoggedIn());
   }
 
   // ---------- 启动 ----------
@@ -483,12 +844,15 @@
     ensureUI();
     renderUI();
     if (onCloudHost() && isConfigured() && isLoggedIn()) {
+      // 本地优先：先用 localStorage 渲染，再异步拉云端最新状态做合并覆盖
       pullAndMerge().then(function (changed) {
         setStatus('synced', changed ? '已拉取云端最新进度' : '已连接云端');
         state.lastSyncAt = Date.now();
         refreshViewsIfNeeded(changed);
       }).catch(function (err) { handleError(err); });
       setTimeout(function () { if (state.dirty || navigator.onLine) syncNow(); }, 1200);
+    } else if (isConfigured() && !isLoggedIn()) {
+      setStatus('idle', '未登录：进度只保存在本机，登录后自动同步');
     }
     global.addEventListener('online', function () { if (isLoggedIn()) syncNow(); });
     global.addEventListener('offline', function () { setStatus('offline', '当前离线，进度已保存在本机'); });
@@ -504,7 +868,8 @@
     },
     login, logout, syncNow, pullAndMerge, pushLocal,
     fetchRemote, mergeStates, normalizeState, fromEJSON,
-    isConfigured, isLoggedIn
+    isConfigured, isLoggedIn,
+    aiExplain, aiPromptReview, aiOpen, callExplain
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

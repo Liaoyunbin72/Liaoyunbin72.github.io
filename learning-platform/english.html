@@ -147,6 +147,15 @@ footer{text-align:center;color:#a8b8b3;font-size:12px;margin-top:34px}
 .sword.bad{background:var(--nobg);color:#c0392b}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:rgba(28,48,44,.94);color:#fff;padding:11px 18px;border-radius:12px;font-size:13.5px;z-index:99;opacity:0;pointer-events:none;transition:.25s;max-width:88%;text-align:center}
 .toast.show{opacity:1}
+
+/* ---- 扩充题库：配图 / 变式题 / 根因标签 / 复习阶段 ---- */
+.qfig{max-width:260px;margin:8px auto 2px;color:inherit;opacity:.95}
+.qfig svg{display:block;width:100%;height:auto}
+.vartag{display:inline-block;padding:1px 7px;border-radius:5px;background:rgba(128,128,128,.16);font-size:12px;font-weight:700}
+.kpTag{display:inline-block;margin:4px 0;padding:3px 10px;border-radius:999px;background:rgba(128,128,128,.14);border:1px solid rgba(128,128,128,.28);font-size:12.5px;font-weight:700;cursor:pointer}
+.kpTag .kpHint{font-weight:500;opacity:.7;font-size:11px;margin-left:4px}
+.stageLine{font-size:12.5px;font-weight:600;opacity:.8;margin:3px 0}
+.rvnote{margin-top:8px;padding:7px 11px;border-radius:8px;background:rgba(128,128,128,.14);font-size:13px;font-weight:700}
 </style>
 </head>
 <body>
@@ -154,7 +163,7 @@ footer{text-align:center;color:#a8b8b3;font-size:12px;margin-top:34px}
 <div style="margin:0 0 12px"><a id="backSel" href="index.html" style="display:inline-block;font-size:13px;font-weight:700;color:#0e9f8a;background:#fff;padding:8px 14px;border-radius:12px;box-shadow:0 4px 14px rgba(14,159,138,.12);text-decoration:none">← 返回科目选择</a></div>
 
   <header class="hero">
-    <span class="badge">五上英语 · 全8单元 · 沪教牛津版</span>
+    <span class="badge">五上+五下英语 · 12单元 · 沪教牛津+同步拓展</span>
     <h1>🚀 五年级英语 · 速成宝典</h1>
     <p>句型记牢、单词记熟、表达敢用——英语拿高分就这三步。</p>
     <div class="method">
@@ -402,9 +411,12 @@ footer{text-align:center;color:#a8b8b3;font-size:12px;margin-top:34px}
       userAnswer: item.userAnswer || '',
       mastered: !!item.mastered,
       reviewCount: item.reviewCount || 0,
+      reviewStage: Math.min(5, Math.max(0, parseInt(item.reviewStage, 10) || 0)), // 已通过的复习阶段 0~5
+      reviewFailStreak: Math.max(0, parseInt(item.reviewFailStreak, 10) || 0), // 连续复习未通过次数（>=2 触发 AI 讲解）
       lastReviewedAt: item.lastReviewedAt || null,
       nextReviewAt: item.nextReviewAt || Date.now(),
       rootCause: item.rootCause || null,
+      tid: item.tid || null, // 知识点 topicId（变式题供给与根因标签来源）
       createdAt: item.createdAt || Date.now()
     };
   }
@@ -420,10 +432,12 @@ footer{text-align:center;color:#a8b8b3;font-size:12px;margin-top:34px}
     const incoming = normalizeWrong(item, s.wrong.length);
     const exists = s.wrong.find(w => w.qid != null && String(w.qid) === String(incoming.qid));
     if (exists) {
-      // 再次做错：保留掌握状态语义，刷新作答时间与用户答案
+      // 再次做错：复习进度归零，今天重新排队
       exists.userAnswer = incoming.userAnswer || exists.userAnswer;
       exists.lastReviewedAt = now();
-      if (exists.mastered) { exists.mastered = false; exists.nextReviewAt = now(); }
+      exists.mastered = false;
+      exists.reviewStage = 0;
+      exists.nextReviewAt = now();
     } else {
       s.wrong.unshift(incoming);
     }
@@ -438,19 +452,48 @@ footer{text-align:center;color:#a8b8b3;font-size:12px;margin-top:34px}
     return s.wrong.find(w => String(w.qid) === String(qid)) || null;
   }
 
-  // 标记已掌握：7 天后进入复习队列（艾宾浩斯）
+  // 间隔复习五阶段：1 / 3 / 7 / 14 / 30 天（走完第 5 阶段即视为已掌握）
+  const REVIEW_STEPS = [1, 3, 7, 14, 30];
+  // 复习通过一次：阶段 +1，并按阶段排下次复习时间
   function markMastered(subject, qid) {
     const state = loadState();
     const s = getSubject(state, subject);
     const w = s.wrong.find(x => String(x.qid) === String(qid));
     if (w) {
-      w.mastered = true;
-      w.lastReviewedAt = now();
+      const st = Math.min(REVIEW_STEPS.length, (w.reviewStage || 0) + 1);
+      w.reviewStage = st;
       w.reviewCount = (w.reviewCount || 0) + 1;
-      w.nextReviewAt = now() + 7 * 24 * 3600 * 1000;
+      w.reviewFailStreak = 0;
+      w.lastReviewedAt = now();
+      w.mastered = st >= REVIEW_STEPS.length;
+      w.nextReviewAt = now() + REVIEW_STEPS[st - 1] * 24 * 3600 * 1000;
       saveState(state);
     }
     return w || null;
+  }
+  // 复习没通过：退回上一阶段，今天立即重排
+  function reviewFail(subject, qid) {
+    const state = loadState();
+    const s = getSubject(state, subject);
+    const w = s.wrong.find(x => String(x.qid) === String(qid));
+    if (w) {
+      w.reviewStage = Math.max(0, (w.reviewStage || 0) - 1);
+      w.mastered = false;
+      w.reviewFailStreak = (w.reviewFailStreak || 0) + 1;
+      w.lastReviewedAt = now();
+      w.nextReviewAt = now();
+      saveState(state);
+    }
+    return w || null;
+  }
+  // 下次复习什么时候（错题卡上显示）
+  function reviewDueText(w) {
+    if (!w) return '';
+    if (w.mastered) return '已完成五轮复习，已掌握';
+    const st = w.reviewStage || 0;
+    const d = Math.ceil(((w.nextReviewAt || 0) - Date.now()) / 86400000);
+    if (d <= 0) return '今天可复习（第 ' + (st + 1) + ' 阶段）';
+    return d + ' 天后复习（第 ' + (st + 1) + ' 阶段）';
   }
 
   // 彻底移除一条错题（清空/纠错用）
@@ -519,7 +562,8 @@ footer{text-align:center;color:#a8b8b3;font-size:12px;margin-top:34px}
     DB_KEY, OLD_KEYS, SUBJECTS,
     loadState, saveState, normalizeState, normalizeWrong, getSubject,
     addWrong, findWrong, markMastered, removeWrong, clearWrong, markDone,
-    getActiveWrongIds, getStats, getAllStats, exportState, importState
+    getActiveWrongIds, getStats, getAllStats, exportState, importState,
+    REVIEW_STEPS, reviewFail, reviewDueText
   };
 
   // 兼容浏览器控制台与旧代码直接调用（例：loadState()、getStats('math').pending）
@@ -545,6 +589,9 @@ const UNITS=[
   {id:'u6',name:'六·保护地球'},
   {id:'u7',name:'七·节日庆祝'},
   {id:'u8',name:'八·音乐感受'},
+  {id:'u9',name:'九·语音与词汇'},
+  {id:'u10',name:'十·句型与语法'},
+  {id:'u11',name:'十一·情景交际与阅读'},
 ];
 
 // 速记卡
@@ -713,6 +760,82 @@ const QUIZ=[
 {u:'u8',q:'It makes him imagine waves ___ the sea.',o:['in','on','at','of'],a:0,e:'in the sea 在海里。'},
 {u:'u8',q:'— How does music make you feel? — It makes me ___.',o:['happy','happily','happier','happiness'],a:0,e:'make sb. feel + 形容词：make me feel happy。'},
 ];
+// ===== 扩充题库：cn-math-taxonomy 五年级知识点（按 topicId 对齐，已去重、抽检）=====
+QUIZ.push(
+{"u":"u9","tid":"cne_p108","kn":"开头辅音连缀 bl、cl、fl","q":"哪个单词以 fl 开头？","lv":"standard","id":"cne_p108_q3","o":["black","class","blue","floor"],"a":3,"e":"floor 以 fl 开头。"},
+{"u":"u9","tid":"cne_p198","kn":"ai 和 ay 的读音","q":"哪组单词的划线部分读音相同：ai、ay？","lv":"standard","id":"cne_p198_q3","o":["rain — day","play — apple","rain — hat","day — dog"],"a":0,"e":"ai 和 ay 都读 /eɪ/。"},
+{"u":"u9","tid":"cne_p109","kn":"性格和外貌","q":"选择表示「和蔼的」的单词。","lv":"standard","id":"cne_p109_q3","o":["kind","old","young","strict"],"a":0,"e":"表示和蔼的的单词是 kind。"},
+{"u":"u10","tid":"cne_p110","kn":"What is he like","q":"哪一句表示「她很严格」？","lv":"standard","id":"cne_p110_q3","o":["She is kind.","She is strict.","She is funny.","She is quiet."],"a":1,"e":"严格是 strict。"},
+{"u":"u11","tid":"cne_p111","kn":"描述老师","q":"She is strict but kind. 这句的意思是？","lv":"standard","id":"cne_p111_q3","o":["她只是很年轻","她不严格","她严格但是和蔼","她很有趣"],"a":2,"e":"strict but kind。"},
+{"u":"u11","tid":"cne_p112","kn":"读懂老师介绍","q":"读一读：I like my Chinese teacher. She is funny. 语文老师怎么样？","lv":"standard","id":"cne_p112_q3","o":["很严格","很年老","很安静","很有趣"],"a":3,"e":"funny 是有趣。"},
+{"u":"u9","tid":"cne_p175","kn":"感受","q":"选择表示「难过的」的单词。","lv":"standard","id":"cne_p175_q3","o":["angry","afraid","sad","happy"],"a":2,"e":"表示难过的的单词是 sad。"},
+{"u":"u11","tid":"cne_p177","kn":"询问感受并建议","q":"You should take a deep breath. 这句建议做什么？","lv":"standard","id":"cne_p177_q3","o":["深呼吸","去看医生","穿暖和的衣服","数到十"],"a":0,"e":"take a deep breath 是深呼吸。"},
+{"u":"u9","tid":"cne_p121","kn":"能力动词","q":"选择表示「画画」的单词。","lv":"standard","id":"cne_p121_q3","o":["draw","sing","dance","swim"],"a":0,"e":"表示画画的单词是 draw。"},
+{"u":"u10","tid":"cne_p122","kn":"can 表示能力","q":"Can you sing? 肯定回答应选哪一句？","lv":"standard","id":"cne_p122_q3","o":["Yes, I do.","Yes, I can.","Yes, I am.","Yes, I sing."],"a":1,"e":"Can 的肯定回答是 Yes, I can。"},
+{"u":"u11","tid":"cne_p123","kn":"谈论会做的事","q":"Can you swim? 若不会，应回答哪一句？","lv":"standard","id":"cne_p123_q3","o":["No, I do not.","Yes, I can.","No, I cannot.","No, I am not."],"a":2,"e":"Can 的否定回答是 No, I cannot。"},
+{"u":"u11","tid":"cne_p124","kn":"读懂能力短文","q":"读一读：What can you do? I can dance. 这个人会什么？","lv":"standard","id":"cne_p124_q3","o":["游泳","画画","做饭","跳舞"],"a":3,"e":"I can dance。"},
+{"u":"u9","tid":"cne_p167","kn":"爱好","q":"选择表示「谜题」的单词。","lv":"standard","id":"cne_p167_q3","o":["hobby","hiking","puzzle","dancing"],"a":2,"e":"表示谜题的单词是 puzzle。"},
+{"u":"u10","tid":"cne_p168","kn":"does 与第三人称单数","q":"Does she like dancing? 肯定回答应选哪一句？","lv":"standard","id":"cne_p168_q3","o":["Yes, she do.","Yes, she is.","Yes, she likes.","Yes, she does."],"a":3,"e":"Does 的肯定回答是 Yes, she does。"},
+{"u":"u11","tid":"cne_p169","kn":"谈论笔友和爱好","q":"Does your pen pal live in Sydney? 这句是在问什么？","lv":"standard","id":"cne_p169_q3","o":["你的笔友住在悉尼吗","你的笔友喜欢跳舞吗","你有谜题吗","你打算去旅行吗"],"a":0,"e":"live in Sydney。"},
+{"u":"u11","tid":"cne_p170","kn":"读懂笔友介绍","q":"读一读：Does he like puzzles? Yes, he does. 他喜欢谜题吗？","lv":"standard","id":"cne_p170_q3","o":["不喜欢","喜欢","没说","只喜欢远足"],"a":1,"e":"Yes, he does。"},
+{"u":"u9","tid":"cne_p171","kn":"更多职业","q":"选择表示「邮递员」的单词。","lv":"standard","id":"cne_p171_q3","o":["factory","worker","postman","businessman"],"a":2,"e":"表示邮递员的单词是 postman。"},
+{"u":"u10","tid":"cne_p172","kn":"What does he do","q":"哪一句是正确的？","lv":"standard","id":"cne_p172_q3","o":["She work at sea.","She working at sea.","She does works at sea.","She works at sea."],"a":3,"e":"She 后面用 works。"},
+{"u":"u11","tid":"cne_p173","kn":"介绍职业和工作地点","q":"He is a fisherman. He works at sea. 他在哪里工作？","lv":"standard","id":"cne_p173_q3","o":["在海上","在工厂","在邮局","在医院"],"a":0,"e":"at sea。"},
+{"u":"u11","tid":"cne_p174","kn":"读懂职业短文","q":"读一读：He is a postman. He works in a post office. 哪一句和短文一致？","lv":"standard","id":"cne_p174_q3","o":["他是工人。","他是邮递员，在邮局工作。","他在工厂工作。","他在海上工作。"],"a":1,"e":"postman，post office。"},
+{"u":"u9","tid":"cne_p113","kn":"星期","q":"选择表示「星期三」的单词。","lv":"standard","id":"cne_p113_q3","o":["Wednesday","Monday","Tuesday","Friday"],"a":0,"e":"表示星期三的单词是 Wednesday。"},
+{"u":"u10","tid":"cne_p114","kn":"have 与 on Mondays","q":"Do you often read books? 肯定回答应选哪一句？","lv":"standard","id":"cne_p114_q3","o":["Yes, I does.","Yes, I do.","Yes, I am.","Yes, I have."],"a":1,"e":"Do you 的肯定回答是 Yes, I do。"},
+{"u":"u9","tid":"cne_p115","kn":"周末活动","q":"选择表示「读」的单词。","lv":"standard","id":"cne_p115_q3","o":["wash","watch","read","play"],"a":2,"e":"表示读的单词是 read。"},
+{"u":"u10","tid":"cne_p116","kn":"用 often 谈论日常","q":"I often wash my clothes on Sundays. 星期日经常做什么？","lv":"standard","id":"cne_p116_q3","o":["看书","看电视","踢足球","洗衣服"],"a":3,"e":"wash my clothes 是洗衣服。"},
+{"u":"u11","tid":"cne_p117","kn":"读懂一周课程","q":"读一读：We have PE on Fridays. 哪一天有体育课？","lv":"standard","id":"cne_p117_q3","o":["星期五","星期一","星期二","星期三"],"a":0,"e":"on Fridays。"},
+{"u":"u9","tid":"cne_p118","kn":"餐食","q":"选择表示「沙拉」的单词。","lv":"standard","id":"cne_p118_q3","o":["tea","salad","sandwich","hamburger"],"a":1,"e":"表示沙拉的单词是 salad。"},
+{"u":"u10","tid":"cne_p119","kn":"What would you like to eat","q":"What would you like to drink? 若想喝茶，应说哪一句？","lv":"standard","id":"cne_p119_q3","o":["I would like a hamburger.","I would like a sandwich.","I would like some tea.","I would like some salad."],"a":2,"e":"喝的是 tea。"},
+{"u":"u11","tid":"cne_p120","kn":"读懂点餐","q":"读一读：What would you like to eat? I would like a hamburger. 想吃什么？","lv":"standard","id":"cne_p120_q3","o":["三明治","沙拉","茶","汉堡包"],"a":3,"e":"a hamburger。"},
+{"u":"u9","tid":"cne_p125","kn":"房间里的东西","q":"哪个单词的意思是「时钟」？","lv":"standard","id":"cne_p125_q4","o":["bed","clock","photo","plant"],"a":1,"e":"clock 的意思是时钟。"},
+{"u":"u10","tid":"cne_p126","kn":"There is 与 There are","q":"哪一句是正确的？","lv":"standard","id":"cne_p126_q3","o":["There is some plants.","There are some plants.","There are a plant.","There be plants."],"a":1,"e":"plants 是复数，用 There are。"},
+{"u":"u11","tid":"cne_p127","kn":"描述自己的房间","q":"My grandparents live in a small house. 祖父母住在哪里？","lv":"standard","id":"cne_p127_q3","o":["一所大学校里","一个公园里","一所小房子里","一家商店里"],"a":2,"e":"a small house。"},
+{"u":"u11","tid":"cne_p128","kn":"读懂房间短文","q":"读一读：There are some pictures. There is no computer. 哪一句和短文一致？","lv":"standard","id":"cne_p128_q4","o":["有一些画，没有计算机。","有计算机，没有画。","只有一张床。","什么都没有。"],"a":0,"e":"some pictures，并且 no computer。"},
+{"u":"u9","tid":"cne_p129","kn":"自然公园","q":"选择表示「山」的单词。","lv":"standard","id":"cne_p129_q3","o":["mountain","river","lake","forest"],"a":0,"e":"表示山的单词是 mountain。"},
+{"u":"u10","tid":"cne_p130","kn":"Is there 与 Are there","q":"Are there any mountains? 否定回答应选哪一句？","lv":"standard","id":"cne_p130_q3","o":["No, there is not.","No, there are not.","No, they are not.","No, there not."],"a":1,"e":"Are there 的否定回答是 No, there are not。"},
+{"u":"u11","tid":"cne_p131","kn":"谈论公园里有什么","q":"Are there any tall buildings? 这句是在问什么？","lv":"standard","id":"cne_p131_q3","o":["有河吗","有湖吗","有高楼吗","有森林吗"],"a":2,"e":"tall buildings 是高楼。"},
+{"u":"u11","tid":"cne_p132","kn":"读懂自然公园","q":"读一读：There are no tall buildings. There is a river. 哪一句和短文一致？","lv":"standard","id":"cne_p132_q3","o":["有高楼，没有河。","有一座山。","什么都没有。","没有高楼，有一条河。"],"a":3,"e":"no tall buildings，there is a river。"},
+{"u":"u9","tid":"cne_p133","kn":"一天的活动","q":"选择表示「吃晚饭」的单词。","lv":"standard","id":"cne_p133_q3","o":["eat dinner","get up","go to school","go to bed"],"a":0,"e":"表示吃晚饭的单词是 eat dinner。"},
+{"u":"u10","tid":"cne_p134","kn":"When do you 询问时间","q":"I go to bed at 9 o'clock. 几点睡觉？","lv":"standard","id":"cne_p134_q3","o":["6 点","9 点","7 点","8 点"],"a":1,"e":"at 9 o'clock 是 9 点。"},
+{"u":"u11","tid":"cne_p135","kn":"谈论作息","q":"I often clean my room on the weekend. 周末经常做什么？","lv":"standard","id":"cne_p135_q3","o":["起床","上学","打扫房间","吃晚饭"],"a":2,"e":"clean my room。"},
+{"u":"u11","tid":"cne_p136","kn":"读懂一天的作息","q":"读一读：On the weekend I often wash my clothes. 哪一句和短文一致？","lv":"standard","id":"cne_p136_q3","o":["周末我经常上学。","我 6 点洗衣服。","我从不洗衣服。","周末我经常洗衣服。"],"a":3,"e":"often wash my clothes on the weekend。"},
+{"u":"u9","tid":"cne_p258","kn":"频率词 often usually sometimes","q":"「从不」用哪个词？","lv":"standard","id":"cne_p258_q3","o":["often","usually","never","always"],"a":2,"e":"never 是从不。"},
+{"u":"u11","tid":"cne_p259","kn":"用频率词谈作息","q":"哪一句正确？","lv":"standard","id":"cne_p259_q3","o":["She cleans often her room.","She often cleaning her room.","She often cleans her room on the weekend.","She often clean her room on the weekend."],"a":2,"e":"三单 cleans；often 在动词前。"},
+{"u":"u9","tid":"cne_p137","kn":"季节","q":"选择表示「秋天」的单词。","lv":"standard","id":"cne_p137_q3","o":["autumn","spring","summer","winter"],"a":0,"e":"表示秋天的单词是 autumn。"},
+{"u":"u11","tid":"cne_p138","kn":"谈论最喜欢的季节","q":"It is golden in autumn. 这句在说哪个季节？","lv":"standard","id":"cne_p138_q3","o":["春天","秋天","夏天","冬天"],"a":1,"e":"autumn 是秋天。"},
+{"u":"u11","tid":"cne_p139","kn":"读懂季节短文","q":"读一读：My favourite season is autumn. The colours are beautiful. 哪一句和短文一致？","lv":"standard","id":"cne_p139_q3","o":["我最喜欢冬天。","秋天很冷。","我最喜欢秋天。","没有写颜色。"],"a":2,"e":"favourite season is autumn。"},
+{"u":"u9","tid":"cne_p260","kn":"季节活动词汇","q":"夏天常做的活动是？","lv":"standard","id":"cne_p260_q3","o":["plant flowers in the snow","pick ice","go swimming","make a snowman"],"a":2,"e":"夏天适合游泳。"},
+{"u":"u10","tid":"cne_p261","kn":"Why 与 because 说理由","q":"哪一句正确？","lv":"standard","id":"cne_p261_q3","o":["I like winter so I can snowman.","Because I like winter make snowman.","I like winter because I can make a snowman.","I like winter because I can making a snowman."],"a":2,"e":"because + 完整句。"},
+{"u":"u11","tid":"cne_p262","kn":"读懂季节与理由短文","q":"读一读：My favourite season is spring. There are pretty flowers. 哪一句一致？","lv":"standard","id":"cne_p262_q3","o":["最喜欢冬天。","夏天有雪。","春天有漂亮的花。","春天没有花。"],"a":2,"e":"pretty flowers。"},
+{"u":"u9","tid":"cne_p140","kn":"月份","q":"选择表示「十月」的单词。","lv":"standard","id":"cne_p140_q3","o":["March","May","December","October"],"a":3,"e":"十月是 October。"},
+{"u":"u10","tid":"cne_p141","kn":"in 加月份","q":"一年有几个月？","lv":"standard","id":"cne_p141_q3","type":"fill","a":["12"],"e":"一年有 12 个月。"},
+{"u":"u11","tid":"cne_p142","kn":"谈论节日在几月","q":"We have a school trip in May. 学校旅行在几月？","lv":"standard","id":"cne_p142_q3","o":["三月","五月","十月","十二月"],"a":1,"e":"in May。"},
+{"u":"u11","tid":"cne_p143","kn":"读懂校历","q":"读一读：We have a sports meet in October. 运动会在几月？","lv":"standard","id":"cne_p143_q3","o":["五月","三月","十月","十二月"],"a":2,"e":"October。"},
+{"u":"u9","tid":"cne_p263","kn":"更多月份","q":"「八月」用哪个词？","lv":"standard","id":"cne_p263_q3","o":["Augusts","Autumn","August","April"],"a":2,"e":"August 是八月。"},
+{"u":"u11","tid":"cne_p264","kn":"谈论校历活动月份","q":"哪一句正确？","lv":"standard","id":"cne_p264_q3","o":["The singing contest is at November.","The singing contest in is November.","The singing contest is in November.","The singing contest is on November."],"a":2,"e":"in November。"},
+{"u":"u9","tid":"cne_p144","kn":"序数词","q":"April is the fourth month. April 是第几个月？","lv":"standard","id":"cne_p144_q3","type":"fill","a":["4"],"e":"fourth 表示第 4。"},
+{"u":"u11","tid":"cne_p145","kn":"说出日期","q":"It is on May 4th. 这是几月几日？","lv":"standard","id":"cne_p145_q3","o":["5 月 4 日","4 月 5 日","5 月 1 日","4 月 4 日"],"a":0,"e":"May 是五月，4th 是 4 日。"},
+{"u":"u11","tid":"cne_p146","kn":"读懂日期通知","q":"读一读：School starts on September 1st. 开学是几月的第几天？只填日。","lv":"standard","id":"cne_p146_q3","type":"fill","a":["1"],"e":"September 1st 的日是 1。"},
+{"u":"u9","tid":"cne_p265","kn":"更多序数词","q":"21st 的英文是？","lv":"standard","id":"cne_p265_q3","o":["twenty-firsts","twelve-first","twenty-first","twenty-one"],"a":2,"e":"21st 是 twenty-first。"},
+{"u":"u10","tid":"cne_p266","kn":"When is your birthday","q":"哪一句正确？","lv":"standard","id":"cne_p266_q3","o":["Her birthday is at May 5th.","Her birthday is May on 5th.","Her birthday is on May 5th.","Her birthday is in May 5th."],"a":2,"e":"具体日期用 on。"},
+{"u":"u11","tid":"cne_p267","kn":"读懂活动日程表","q":"读一读：Maths test on March 12th; English test on March 15th. 英语考试在几号？","lv":"standard","id":"cne_p267_q3","o":["13 日","11 日","15 日","12 日"],"a":2,"e":"English … 15th。"},
+{"u":"u10","tid":"cne_p147","kn":"名词性物主代词","q":"The bag is yours. 包是谁的？","lv":"standard","id":"cne_p147_q3","o":["我的","他的","你的","他们的"],"a":2,"e":"yours 是你的。"},
+{"u":"u10","tid":"cne_p148","kn":"现在进行时","q":"I am singing. 这句的意思是？","lv":"standard","id":"cne_p148_q3","o":["我喜欢唱歌","我会唱歌","我昨天唱歌","我正在唱歌"],"a":3,"e":"am singing 是正在唱歌。"},
+{"u":"u10","tid":"cne_p149","kn":"Whose 与正在做的事","q":"The dog is his. 狗是谁的？","lv":"standard","id":"cne_p149_q3","o":["他的","她的","我的","你的"],"a":0,"e":"his 是他的。"},
+{"u":"u11","tid":"cne_p150","kn":"读懂正在做的事","q":"读一读：Whose picture is it? It is mine. I am drawing. 谁在画画？","lv":"standard","id":"cne_p150_q3","o":["John","我","Amy","狗"],"a":1,"e":"I am drawing，而且 picture is mine。"},
+{"u":"u9","tid":"cne_p270","kn":"安静做事用词","q":"keep your desk clean 是在说？","lv":"standard","id":"cne_p270_q3","o":["大声说话","跑步","保持书桌干净","靠右走"],"a":2,"e":"keep … clean。"},
+{"u":"u10","tid":"cne_p271","kn":"Keep 与 No 类规则","q":"哪一句正确？","lv":"standard","id":"cne_p271_q3","o":["Keep your desk to clean.","Keeping your desk clean is no.","Keep your desk clean.","Keep your desk cleaning."],"a":2,"e":"Keep + 名词 + 形容词。"},
+{"u":"u11","tid":"cne_p272","kn":"说图书馆与教室规则","q":"哪一句适合教室？","lv":"standard","id":"cne_p272_q3","o":["Throw paper on the floor.","Run between desks.","Keep your desk clean.","Shout in class."],"a":2,"e":"保持书桌干净。"},
+{"u":"u10","tid":"cne_p273","kn":"正在做与遵守规则","q":"哪一句既写正在做又守规？","lv":"standard","id":"cne_p273_q3","o":["She walking quietly.","She are walking quietly.","She is walking quietly in the hall.","She is running in the hall."],"a":2,"e":"walking quietly。"},
+{"u":"u9","tid":"cne_p274","kn":"排队与轮流","q":"哪一句正确？","lv":"standard","id":"cne_p274_q3","o":["Let's takes turns.","Let's take turnings.","Let's take turns.","Let's take turning."],"a":2,"e":"take turns。"},
+{"u":"u11","tid":"cne_p275","kn":"读懂公共场所规则","q":"读一读：We are in the library. Please work quietly. Keep the books clean. 哪一句一致？","lv":"standard","id":"cne_p275_q3","o":["可以大喊。","可以把书撕坏。","请安静做事并爱护书。","可以吃东西。"],"a":2,"e":"work quietly … books clean。"},
+{"u":"u10","tid":"cne_p268","kn":"现在分词变化","q":"哪一组正确？","lv":"standard","id":"cne_p268_q3","o":["swim → swimmings","swim → swam","swim → swimming","swim → swiming"],"a":2,"e":"双写 m 加 ing。"},
+{"u":"u11","tid":"cne_p269","kn":"看图说谁的与正在做什么","q":"哪一组问答正确？","lv":"standard","id":"cne_p269_q3","o":["Whose cat is it? It's hers. It sleep.","Who cat is it? It's hers.","Whose cat is it? It's hers. It's sleeping.","Whose cat is it? It's her. It sleeping."],"a":2,"e":"hers + is sleeping。"}
+);
+
 
 // 语法句型
 const FORMULAS=[
@@ -1096,6 +1219,7 @@ const SUBJECT='english';
 const LS={q:'eng_quiz_done',w:'eng_wrong',f:'eng_filter_'};
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 let state={quizList:[],qi:0,qRight:0,combo:0,answered:false,cardList:[],ci:0,filterAll:'all',filterCards:'all',filterTips:'all',filterFormulas:'all',filterReading:'all',filterListen:'all',filterOral:'all'};
+state.reviewCtx=null; // 复习上下文：{qid 原错题, variant 是否变式题, kn 知识点}
 function safeParse(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
 let doneMap = PlatformStore.loadState().subjects[SUBJECT].done || {};
 let wrongIds = PlatformStore.getActiveWrongIds(SUBJECT);
@@ -1103,6 +1227,23 @@ let wrongFilter = 'pending'; // 错题本筛选：pending 未掌握 / mastered �
 function wrongTitle(id){
   if(typeof id==='string' && typeof findItem==='function'){const it=findItem(id);return it?it.q:'';}
   const q=QUIZ[id];return q?q.q:'';
+}
+/* ---- 变式题：同 topicId + 同题型优先，其次同 topicId，再次同单元同题型 ---- */
+function variantOf(q){
+  if(!q)return null;
+  const pick=a=>a.length?a[Math.floor(Math.random()*a.length)]:null;
+  const ty=x=>(!!x.o===!!q.o);
+  const notSelf=x=>x!==q&&x.q!==q.q;
+  if(q.tid){
+    const same=QUIZ.filter(x=>x.tid===q.tid&&notSelf(x)&&ty(x));
+    if(same.length)return pick(same);
+    const sameAny=QUIZ.filter(x=>x.tid===q.tid&&notSelf(x));
+    if(sameAny.length)return pick(sameAny);
+  }
+  const pool=QUIZ.filter(x=>x.u===q.u&&notSelf(x)&&ty(x)&&x.tid);
+  if(pool.length)return pick(pool);
+  const pool2=QUIZ.filter(x=>x.u===q.u&&notSelf(x)&&ty(x));
+  return pick(pool2);
 }
 function unitName(id){return (UNITS.find(u=>u.id===id)||{}).name||''}
 
@@ -1113,6 +1254,7 @@ function buildFilters(boxId,key,onChange){
 }
 
 function startQuiz(){
+  state.reviewCtx=null;
   state.quizList=QUIZ.map((q,i)=>({...q,id:i}));
   if(state.filterAll!=='all')state.quizList=state.quizList.filter(q=>q.u===state.filterAll);
   state.qi=0;state.qRight=0;state.combo=0;renderQuiz();
@@ -1132,7 +1274,7 @@ function renderQuiz(){
   $('#qProg').textContent=state.qi+'/'+total;$('#qRight').textContent=state.qRight;$('.combo').textContent=state.combo;
   $('#qBar').style.width=(state.qi/total*100)+'%';
   state.answered=false;
-  let html=`<div class="qmeta">第 ${state.qi+1} 题 · ${unitName(q.u)} ${q.type==='fill'?'· 填空':''}</div><div class="qtext">${q.q}</div>`;
+  let html=`<div class="qmeta">第 ${state.qi+1} 题 · ${unitName(q.u)} ${q.type==='fill'?'· 填空':''}${state.reviewCtx?' · <span class="vartag">🔁 '+(state.reviewCtx.variant?('变式题'+(state.reviewCtx.kn?' · '+escHtml(state.reviewCtx.kn):'')):'原题')+'</span>':''}</div><div class="qtext">${q.q}</div>`;
   if(q.o){
     html+=`<div class="opts">${q.o.map((o,i)=>`<button class="opt" data-i="${i}">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}</div>`;
   }else{
@@ -1160,7 +1302,24 @@ function submitAnswer(sel,userAns){
   if(state.answered)return;state.answered=true;
   const q=state.quizList[state.qi];
   const correct = q.o ? (sel===q.a) : (sel===true);
-  if(correct){state.qRight++;state.combo++;markDone(q.id,true);removeWrong(q.id);}
+  let rvNote='';
+  if(state.reviewCtx){
+    const rc=state.reviewCtx;
+    if(correct){
+      state.qRight++;state.combo++;markDone(q.id,true);
+      const w=PlatformStore.markMastered(SUBJECT,rc.qid);const st=w?(w.reviewStage||0):0;
+      rvNote=st>=5?'🎉 五轮复习全部走完，这道题已掌握！':('⏱ 第 '+st+' 阶段通过，'+PlatformStore.reviewDueText(w)+'。');
+    }else{
+      state.combo=0;markDone(q.id,false);
+      const w=PlatformStore.reviewFail(SUBJECT,rc.qid);
+      if(!rc.variant)addWrong(q.id,userAns);
+      rvNote='🔁 这一轮没通过，退回到第 '+((w&&w.reviewStage)||0)+' 阶段，今天再练一次。';
+      if(w&&(w.reviewFailStreak||0)>=2&&window.PlatformCloud&&PlatformCloud.aiPromptReview){
+        const uaTxt=q.o?(q.o[sel]!=null?q.o[sel]:''):(userAns||'');
+        setTimeout(()=>PlatformCloud.aiPromptReview({subject:SUBJECT,question:q.q,userAnswer:uaTxt,correctAnswer:q.o?q.o[q.a]:q.a[0],knowledge:q.kn||w.rootCause||'',rootCause:w.rootCause||'',qid:String(rc.qid)}),450);
+      }
+    }
+  }else if(correct){state.qRight++;state.combo++;markDone(q.id,true);removeWrong(q.id);}
   else{state.combo=0;markDone(q.id,false);addWrong(q.id,userAns);}
   $('#qRight').textContent=state.qRight;$('.combo').textContent=state.combo;
   if(q.o){
@@ -1168,7 +1327,7 @@ function submitAnswer(sel,userAns){
   }else{$('#fillAns').disabled=true;$('#checkFill').disabled=true;}
   const ans=q.o?q.o[q.a]:q.a[0];
   const ex=$('#explain');
-  ex.innerHTML=`<b>${correct?'✅ 答对了！':'❌ 正确答案：'+ans}</b><br>${q.e}`;
+  ex.innerHTML=`<b>${correct?'✅ 答对了！':'❌ 正确答案：'+ans}</b><br>${q.e}`+(rvNote?'<div class="rvnote">'+rvNote+'</div>':'');
   ex.classList.add('show');$('#qFoot').style.display='flex';
 }
 function markDone(id,ok){const c=doneMap[id];if(!c||!c.ok)doneMap[id]={ok:!!ok,n:(c?.n||0)+1};else if(!ok)doneMap[id]={ok:false,n:c.n+1};PlatformStore.markDone(SUBJECT,id,ok);}
@@ -1250,16 +1409,18 @@ function renderWrong(){
   $('#wrongList').innerHTML=items.map(x=>{
     const idx=wrongs.indexOf(x.w);
     const q=x.it,m=!!x.w.mastered,ans=q.o?q.o[q.a]:q.a[0],key=x.w.id||('q_'+x.w.qid);
-    const act=m?'<button class="btn ghost sm" data-back="'+key+'">↩ 恢复未掌握</button>':'<button class="btn ghost sm" data-wid="'+key+'">✅ 标记已掌握</button>';
+    const act=m?'<button class="btn ghost sm" data-back="'+key+'">↩ 恢复未掌握</button>':'<button class="btn ghost sm" data-wid="'+key+'">✅ 本轮通过</button>';
+    const st=x.w.reviewStage||0;
     const ua=x.w.userAnswer?'<p style="font-size:12.5px;color:var(--sub);margin:3px 0">你的答案：<b style="color:#c0392b">'+escHtml(x.w.userAnswer)+'</b></p>':'';
-    const rc='<p style="font-size:12.5px;color:#b36100;margin:3px 0">可疑根因：'+(x.w.rootCause?escHtml(x.w.rootCause):'待人工确认')+' <button class="btn ghost sm" data-rc="'+idx+'" style="padding:2px 8px;font-size:11px;margin-left:4px">✎ 修改</button></p>';
-    return `<div class="qcard"><div class="qmeta">${q.label}${m?' · <span style="color:var(--ok);font-weight:700">已掌握</span>':''}</div><div class="qtext">${q.q}</div><div style="font-size:14px;color:var(--ok);font-weight:700;margin-bottom:6px">✅ 正确答案：${ans}</div>${ua}${rc}<div style="font-size:12.5px;color:var(--sub);margin:2px 0">复习 ${x.w.reviewCount||0} 次 · ${q.e}</div><div style="text-align:right;margin-top:10px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btn ghost sm" data-retry="${key}">🔁 再练一次</button>${act}</div></div>`;
+    const rc='<p style="font-size:12.5px;color:#b36100;margin:3px 0">🏷️ 根因标签：'+(q.kn||x.w.rootCause?escHtml(q.kn||x.w.rootCause):'待人工确认')+' <button class="btn ghost sm" data-ai="'+idx+'" style="padding:2px 8px;font-size:11px;margin-left:4px">✨ AI 讲解</button> <button class="btn ghost sm" data-rc="'+idx+'" style="padding:2px 8px;font-size:11px">✎ 修改</button></p>';
+    return `<div class="qcard"><div class="qmeta">${q.label} · 第 ${st}/5 阶段${m?' · <span style="color:var(--ok);font-weight:700">已掌握</span>':''}</div><div class="qtext">${q.q}</div><div style="font-size:14px;color:var(--ok);font-weight:700;margin-bottom:6px">✅ 正确答案：${ans}</div>${ua}${rc}<div class="stageLine">⏱ ${PlatformStore.reviewDueText(x.w)} · 已复习 ${x.w.reviewCount||0} 次</div><div style="font-size:12.5px;color:var(--sub);margin:2px 0">${q.e}</div><div style="text-align:right;margin-top:10px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btn ghost sm" data-retry="${key}">🔁 再练一次</button>${act}</div></div>`;
   }).join('');
   const findByKey=k=>wrongs.find(x=>(x.id||('q_'+x.qid))===k);
   $$('#wrongList [data-wid]').forEach(b=>b.onclick=()=>{const w=findByKey(b.dataset.wid);if(w)removeWrong(w.qid);});
   $$('#wrongList [data-back]').forEach(b=>b.onclick=()=>{const w=findByKey(b.dataset.back);if(w)reviveWrong(w.qid);});
   $$('#wrongList [data-retry]').forEach(b=>b.onclick=()=>{const w=findByKey(b.dataset.retry);if(w)retryWrong(w.qid);});
   $$('#wrongList [data-rc]').forEach(b=>b.onclick=()=>editRootCause(parseInt(b.dataset.rc)));
+  $$('#wrongList [data-ai]').forEach(b=>b.onclick=()=>{const w=wrongs[parseInt(b.dataset.ai)];const it=findItem(w.qid)||{};if(window.PlatformCloud&&PlatformCloud.aiExplain)PlatformCloud.aiExplain({subject:SUBJECT,knowledge:it.kn||w.rootCause||'该知识点',question:it.q||w.question||'',rootCause:w.rootCause||'',qid:String(w.qid)});});
 }
 function editRootCause(wrongIdx){
   const st=PlatformStore.loadState();
@@ -1280,7 +1441,12 @@ function reviveWrong(qid){
 // 把某道错题作为单题重新载入闯关区，复用现有出题/判题逻辑（兼容闯关数字id与阅读/听力/语法字符串id）
 function retryWrong(qid){
   const it=findItem(qid);if(!it)return;
-  state.quizList=[{u:it.u,q:it.q,o:it.o,a:it.a,e:it.e,id:qid}];state.qi=0;state.qRight=0;state.combo=0;
+  const base=(typeof qid==='number')?QUIZ[qid]:null;
+  const v=base?variantOf(base):null;
+  const src=v?{u:v.u,q:v.q,o:v.o,a:v.a,e:v.e}:it;
+  state.quizList=[{u:src.u,q:src.q,o:src.o,a:src.a,e:src.e,id:qid}];
+  state.reviewCtx={qid:qid,variant:!!v,kn:(v&&v.kn)||(base&&base.kn)||''};
+  state.qi=0;state.qRight=0;state.combo=0;
   const tab=document.querySelector('.tab[data-p="quiz"]');if(tab)tab.click();
   renderQuiz();window.scrollTo({top:0,behavior:'smooth'});
 }
