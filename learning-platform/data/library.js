@@ -32194,26 +32194,6 @@ window.__LIBRARY__=[
   "subjectName": "英语",
   "grade": 5,
   "unit": "",
-  "topic": "语音：字母y在词尾的发音",
-  "title": "单词 'my' 和 'baby' 中的词尾 y 发音相同。",
-  "text": "单词 'my' 和 'baby' 中的词尾 y 发音相同。",
-  "tags": "英语 拓展练习 拓展练习 同步练习 语音：字母y在词尾的发音",
-  "aliases": "拓展练习 练习题 题库 巩固练习 同步练习 语音：字母y在词尾的发音 拓展练习 练习题",
-  "detail": "【答案】对　【解析】my 的词尾 y 发 /aɪ/，而 baby 的词尾 y 发 /i/，两者不同。",
-  "answer": "对",
-  "book": "",
-  "relatedQuestionIds": [],
-  "source": "聪聪学堂题库（AI 生成，未逐题复核）",
-  "quality": "medium",
-  "ref": "english.html"
- },
- {
-  "id": "xp-english-075",
-  "type": "extended_practice",
-  "subject": "english",
-  "subjectName": "英语",
-  "grade": 5,
-  "unit": "",
   "topic": "频度副词often的用法",
   "title": "连词成句：",
   "text": "连词成句：",
@@ -32228,7 +32208,7 @@ window.__LIBRARY__=[
   "ref": "english.html"
  },
  {
-  "id": "xp-english-076",
+  "id": "xp-english-075",
   "type": "extended_practice",
   "subject": "english",
   "subjectName": "英语",
@@ -32248,7 +32228,7 @@ window.__LIBRARY__=[
   "ref": "english.html"
  },
  {
-  "id": "xp-english-077",
+  "id": "xp-english-076",
   "type": "extended_practice",
   "subject": "english",
   "subjectName": "英语",
@@ -32268,7 +32248,7 @@ window.__LIBRARY__=[
   "ref": "english.html"
  },
  {
-  "id": "xp-english-078",
+  "id": "xp-english-077",
   "type": "extended_practice",
   "subject": "english",
   "subjectName": "英语",
@@ -32288,7 +32268,7 @@ window.__LIBRARY__=[
   "ref": "english.html"
  },
  {
-  "id": "xp-english-079",
+  "id": "xp-english-078",
   "type": "extended_practice",
   "subject": "english",
   "subjectName": "英语",
@@ -32308,7 +32288,7 @@ window.__LIBRARY__=[
   "ref": "english.html"
  },
  {
-  "id": "xp-english-080",
+  "id": "xp-english-079",
   "type": "extended_practice",
   "subject": "english",
   "subjectName": "英语",
@@ -32328,7 +32308,7 @@ window.__LIBRARY__=[
   "ref": "english.html"
  },
  {
-  "id": "xp-english-081",
+  "id": "xp-english-080",
   "type": "extended_practice",
   "subject": "english",
   "subjectName": "英语",
@@ -32348,7 +32328,7 @@ window.__LIBRARY__=[
   "ref": "english.html"
  },
  {
-  "id": "xp-english-082",
+  "id": "xp-english-081",
   "type": "extended_practice",
   "subject": "english",
   "subjectName": "英语",
@@ -32368,7 +32348,7 @@ window.__LIBRARY__=[
   "ref": "english.html"
  },
  {
-  "id": "xp-english-083",
+  "id": "xp-english-082",
   "type": "extended_practice",
   "subject": "english",
   "subjectName": "英语",
@@ -32388,7 +32368,7 @@ window.__LIBRARY__=[
   "ref": "english.html"
  },
  {
-  "id": "xp-english-084",
+  "id": "xp-english-083",
   "type": "extended_practice",
   "subject": "english",
   "subjectName": "英语",
@@ -32408,7 +32388,7 @@ window.__LIBRARY__=[
   "ref": "english.html"
  },
  {
-  "id": "xp-english-085",
+  "id": "xp-english-084",
   "type": "extended_practice",
   "subject": "english",
   "subjectName": "英语",
@@ -32428,7 +32408,7 @@ window.__LIBRARY__=[
   "ref": "english.html"
  },
  {
-  "id": "xp-english-086",
+  "id": "xp-english-085",
   "type": "extended_practice",
   "subject": "english",
   "subjectName": "英语",
@@ -32448,7 +32428,7 @@ window.__LIBRARY__=[
   "ref": "english.html"
  },
  {
-  "id": "xp-english-087",
+  "id": "xp-english-086",
   "type": "extended_practice",
   "subject": "english",
   "subjectName": "英语",
@@ -32468,7 +32448,7 @@ window.__LIBRARY__=[
   "ref": "english.html"
  },
  {
-  "id": "xp-english-088",
+  "id": "xp-english-087",
   "type": "extended_practice",
   "subject": "english",
   "subjectName": "英语",
@@ -32488,7 +32468,7 @@ window.__LIBRARY__=[
   "ref": "english.html"
  },
  {
-  "id": "xp-english-089",
+  "id": "xp-english-088",
   "type": "extended_practice",
   "subject": "english",
   "subjectName": "英语",
@@ -32508,7 +32488,7 @@ window.__LIBRARY__=[
   "ref": "english.html"
  },
  {
-  "id": "xp-english-090",
+  "id": "xp-english-089",
   "type": "extended_practice",
   "subject": "english",
   "subjectName": "英语",
@@ -32528,7 +32508,7 @@ window.__LIBRARY__=[
   "ref": "english.html"
  },
  {
-  "id": "xp-english-091",
+  "id": "xp-english-090",
   "type": "extended_practice",
   "subject": "english",
   "subjectName": "英语",
@@ -32548,7 +32528,7 @@ window.__LIBRARY__=[
   "ref": "english.html"
  },
  {
-  "id": "xp-english-092",
+  "id": "xp-english-091",
   "type": "extended_practice",
   "subject": "english",
   "subjectName": "英语",
@@ -32568,7 +32548,7 @@ window.__LIBRARY__=[
   "ref": "english.html"
  },
  {
-  "id": "xp-english-093",
+  "id": "xp-english-092",
   "type": "extended_practice",
   "subject": "english",
   "subjectName": "英语",
@@ -32588,7 +32568,7 @@ window.__LIBRARY__=[
   "ref": "english.html"
  },
  {
-  "id": "xp-english-094",
+  "id": "xp-english-093",
   "type": "extended_practice",
   "subject": "english",
   "subjectName": "英语",
@@ -32608,7 +32588,7 @@ window.__LIBRARY__=[
   "ref": "english.html"
  },
  {
-  "id": "xp-english-095",
+  "id": "xp-english-094",
   "type": "extended_practice",
   "subject": "english",
   "subjectName": "英语",
@@ -32628,7 +32608,7 @@ window.__LIBRARY__=[
   "ref": "english.html"
  },
  {
-  "id": "xp-english-096",
+  "id": "xp-english-095",
   "type": "extended_practice",
   "subject": "english",
   "subjectName": "英语",
@@ -32648,7 +32628,7 @@ window.__LIBRARY__=[
   "ref": "english.html"
  },
  {
-  "id": "xp-english-097",
+  "id": "xp-english-096",
   "type": "extended_practice",
   "subject": "english",
   "subjectName": "英语",
@@ -32668,7 +32648,7 @@ window.__LIBRARY__=[
   "ref": "english.html"
  },
  {
-  "id": "xp-english-098",
+  "id": "xp-english-097",
   "type": "extended_practice",
   "subject": "english",
   "subjectName": "英语",
@@ -32688,7 +32668,7 @@ window.__LIBRARY__=[
   "ref": "english.html"
  },
  {
-  "id": "xp-english-099",
+  "id": "xp-english-098",
   "type": "extended_practice",
   "subject": "english",
   "subjectName": "英语",
@@ -32708,7 +32688,7 @@ window.__LIBRARY__=[
   "ref": "english.html"
  },
  {
-  "id": "xp-english-100",
+  "id": "xp-english-099",
   "type": "extended_practice",
   "subject": "english",
   "subjectName": "英语",
@@ -32728,7 +32708,7 @@ window.__LIBRARY__=[
   "ref": "english.html"
  },
  {
-  "id": "xp-english-101",
+  "id": "xp-english-100",
   "type": "extended_practice",
   "subject": "english",
   "subjectName": "英语",
@@ -32748,7 +32728,7 @@ window.__LIBRARY__=[
   "ref": "english.html"
  },
  {
-  "id": "xp-english-102",
+  "id": "xp-english-101",
   "type": "extended_practice",
   "subject": "english",
   "subjectName": "英语",
@@ -32768,7 +32748,7 @@ window.__LIBRARY__=[
   "ref": "english.html"
  },
  {
-  "id": "xp-english-103",
+  "id": "xp-english-102",
   "type": "extended_practice",
   "subject": "english",
   "subjectName": "英语",
@@ -32788,7 +32768,7 @@ window.__LIBRARY__=[
   "ref": "english.html"
  },
  {
-  "id": "xp-english-104",
+  "id": "xp-english-103",
   "type": "extended_practice",
   "subject": "english",
   "subjectName": "英语",
@@ -32808,7 +32788,7 @@ window.__LIBRARY__=[
   "ref": "english.html"
  },
  {
-  "id": "xp-english-105",
+  "id": "xp-english-104",
   "type": "extended_practice",
   "subject": "english",
   "subjectName": "英语",
@@ -32828,7 +32808,7 @@ window.__LIBRARY__=[
   "ref": "english.html"
  },
  {
-  "id": "xp-english-106",
+  "id": "xp-english-105",
   "type": "extended_practice",
   "subject": "english",
   "subjectName": "英语",
@@ -32848,7 +32828,7 @@ window.__LIBRARY__=[
   "ref": "english.html"
  },
  {
-  "id": "xp-english-107",
+  "id": "xp-english-106",
   "type": "extended_practice",
   "subject": "english",
   "subjectName": "英语",
@@ -32868,7 +32848,7 @@ window.__LIBRARY__=[
   "ref": "english.html"
  },
  {
-  "id": "xp-english-108",
+  "id": "xp-english-107",
   "type": "extended_practice",
   "subject": "english",
   "subjectName": "英语",
@@ -32888,7 +32868,7 @@ window.__LIBRARY__=[
   "ref": "english.html"
  },
  {
-  "id": "xp-english-109",
+  "id": "xp-english-108",
   "type": "extended_practice",
   "subject": "english",
   "subjectName": "英语",
@@ -32908,7 +32888,7 @@ window.__LIBRARY__=[
   "ref": "english.html"
  },
  {
-  "id": "xp-english-110",
+  "id": "xp-english-109",
   "type": "extended_practice",
   "subject": "english",
   "subjectName": "英语",
@@ -32928,7 +32908,7 @@ window.__LIBRARY__=[
   "ref": "english.html"
  },
  {
-  "id": "xp-english-111",
+  "id": "xp-english-110",
   "type": "extended_practice",
   "subject": "english",
   "subjectName": "英语",
@@ -32948,7 +32928,7 @@ window.__LIBRARY__=[
   "ref": "english.html"
  },
  {
-  "id": "xp-english-112",
+  "id": "xp-english-111",
   "type": "extended_practice",
   "subject": "english",
   "subjectName": "英语",
@@ -32968,7 +32948,7 @@ window.__LIBRARY__=[
   "ref": "english.html"
  },
  {
-  "id": "xp-english-113",
+  "id": "xp-english-112",
   "type": "extended_practice",
   "subject": "english",
   "subjectName": "英语",
@@ -32988,7 +32968,7 @@ window.__LIBRARY__=[
   "ref": "english.html"
  },
  {
-  "id": "xp-english-114",
+  "id": "xp-english-113",
   "type": "extended_practice",
   "subject": "english",
   "subjectName": "英语",
@@ -33008,7 +32988,7 @@ window.__LIBRARY__=[
   "ref": "english.html"
  },
  {
-  "id": "xp-english-115",
+  "id": "xp-english-114",
   "type": "extended_practice",
   "subject": "english",
   "subjectName": "英语",
@@ -33028,7 +33008,7 @@ window.__LIBRARY__=[
   "ref": "english.html"
  },
  {
-  "id": "xp-english-116",
+  "id": "xp-english-115",
   "type": "extended_practice",
   "subject": "english",
   "subjectName": "英语",
@@ -33048,7 +33028,7 @@ window.__LIBRARY__=[
   "ref": "english.html"
  },
  {
-  "id": "xp-english-117",
+  "id": "xp-english-116",
   "type": "extended_practice",
   "subject": "english",
   "subjectName": "英语",
@@ -33068,7 +33048,7 @@ window.__LIBRARY__=[
   "ref": "english.html"
  },
  {
-  "id": "xp-english-118",
+  "id": "xp-english-117",
   "type": "extended_practice",
   "subject": "english",
   "subjectName": "英语",
@@ -33088,7 +33068,7 @@ window.__LIBRARY__=[
   "ref": "english.html"
  },
  {
-  "id": "xp-english-119",
+  "id": "xp-english-118",
   "type": "extended_practice",
   "subject": "english",
   "subjectName": "英语",
@@ -33108,7 +33088,7 @@ window.__LIBRARY__=[
   "ref": "english.html"
  },
  {
-  "id": "xp-english-120",
+  "id": "xp-english-119",
   "type": "extended_practice",
   "subject": "english",
   "subjectName": "英语",
@@ -33128,7 +33108,7 @@ window.__LIBRARY__=[
   "ref": "english.html"
  },
  {
-  "id": "xp-english-121",
+  "id": "xp-english-120",
   "type": "extended_practice",
   "subject": "english",
   "subjectName": "英语",
@@ -33141,6 +33121,26 @@ window.__LIBRARY__=[
   "aliases": "拓展练习 练习题 题库 巩固练习 同步练习 询问数量 拓展练习 练习题",
   "detail": "【答案】How many　【解析】由Three可知是在询问数量，用How many。",
   "answer": "How many",
+  "book": "",
+  "relatedQuestionIds": [],
+  "source": "聪聪学堂题库（AI 生成，未逐题复核）",
+  "quality": "medium",
+  "ref": "english.html"
+ },
+ {
+  "id": "xp-english-121",
+  "type": "extended_practice",
+  "subject": "english",
+  "subjectName": "英语",
+  "grade": 5,
+  "unit": "",
+  "topic": "语音：字母y在词尾的发音",
+  "title": "单词 'baby' 和 'happy' 中字母 y 的发音是相同的。",
+  "text": "单词 'baby' 和 'happy' 中字母 y 的发音是相同的。",
+  "tags": "英语 拓展练习 拓展练习 同步练习 语音：字母y在词尾的发音",
+  "aliases": "拓展练习 练习题 题库 巩固练习 同步练习 语音：字母y在词尾的发音 拓展练习 练习题",
+  "detail": "【答案】对　【解析】baby 和 happy 的词尾 y 都发 /i/。",
+  "answer": "对",
   "book": "",
   "relatedQuestionIds": [],
   "source": "聪聪学堂题库（AI 生成，未逐题复核）",
