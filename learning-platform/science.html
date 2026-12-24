@@ -196,7 +196,7 @@ footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:34px}
 /* ===== 统一数据层 storage.js（内联，单文件离线可用）===== */
 /* ============================================================
  * storage.js —— 龙高初小部五年级学习平台 统一数据层
- * 三科（语文/数学/英语）共用一个 localStorage key，集中管理进度与错题。
+ * 四科（语文/数学/英语/科学）共用一个 localStorage key，集中管理进度与错题。
  * 在用户提供的原始版本基础上，做了三点适配以便对接现有宝典：
  *   1) 错题对象额外保留 qid（题号索引或字符串ID），错题本才能回查原题渲染；
  *   2) OLD_KEYS 改为现有宝典真实使用的 key，首次加载自动迁移旧数据；
@@ -756,7 +756,7 @@ $('#nextC').onclick=()=>{state.ci=(state.ci+1)%state.cardList.length;renderCard(
 $('#shuffleC').onclick=()=>{state.cardList.sort(()=>Math.random()-.5);state.ci=0;renderCard();};
 $('#clearWrong').onclick=()=>{if(confirm('确定清空所有错题？')){wrongIds=[];PlatformStore.clearWrong(SUBJECT);renderWrong();}};
 
-/* ---- 数据备份 / 恢复（三科统一存储） ---- */
+/* ---- 数据备份 / 恢复（四科统一存储） ---- */
 function downloadBackup(){
   try{
     const blob=new Blob([PlatformStore.exportState()],{type:'application/json'});
@@ -780,7 +780,7 @@ function restoreBackup(){
     reader.onload=()=>{
       try{
         PlatformStore.importState(reader.result);
-        alert('✅ 已恢复，三科数据已同步，点击确定刷新页面');
+        alert('✅ 已恢复，四科数据已同步，点击确定刷新页面');
         location.reload();
       }catch(err){
         alert('❌ 恢复失败：'+((err&&err.message)||'文件格式不正确'));

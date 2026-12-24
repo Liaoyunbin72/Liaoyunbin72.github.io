@@ -18,7 +18,7 @@
   const CFG_KEY = 'lp_cloud_config';
   const SESSION_KEY = 'lp_cloud_session';
   const RELOAD_FLAG = 'lp_cloud_did_reload';
-  const SUBJECTS = ['chinese', 'math', 'english'];
+  const SUBJECTS = ['chinese', 'math', 'english', 'science'];
 
   const DEFAULT_CONFIG = {
     env: 'wonderful-planarian-d4b4568c9394', // CloudBase 环境 ID（体验版，ap-shanghai）
@@ -217,7 +217,7 @@
   // 前端只调用自己的云函数，模型密钥由平台托管，页面里拿不到任何 Key。
   const FN_EXPLAIN = 'explainWrong';
   const AI_CACHE_KEY = 'lp_ai_cache_v1';
-  const SUBJECT_CN = { chinese: '语文', math: '数学', english: '英语' };
+  const SUBJECT_CN = { chinese: '语文', math: '数学', english: '英语', science: '科学' };
   let aiLastPayload = null;
   let aiBusySeq = 0;
 
@@ -410,7 +410,7 @@
 
   // PostgreSQL RESTful (PostgREST)：
   // 表 learning_state(owner, subject, state_json, updated_at)，主键 (owner, subject)，
-  // 三科各存一条 JSON 文档；RLS 策略 owner = auth.uid()，仅本人可读写。
+  // 四科各存一条 JSON 文档；RLS 策略 owner = auth.uid()，仅本人可读写。
   function ownerFilter() {
     return 'owner=eq.' + encodeURIComponent(state.session.uid);
   }
@@ -438,7 +438,7 @@
       };
     });
   }
-  // 写入：三科各一行，owner 由数据库默认值 auth.uid() 填入；冲突时整行更新
+  // 写入：四科各一行，owner 由数据库默认值 auth.uid() 填入；冲突时整行更新
   function saveRemote(snapshot) {
     const ts = new Date().toISOString();
     const rows = SUBJECTS.map(function (s) {
