@@ -177,6 +177,7 @@ footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:28px;line-heigh
       <button class="chip" data-sf-type="question_explanation">易错讲解</button>
       <button class="chip" data-sf-type="writing_prompt">英语写作</button>
       <button class="chip" data-sf-type="textbook">📕 教材原文</button>
+      <button class="chip" data-sf-type="extended_practice">拓展练习</button>
     </div>
     <div class="searchhints"><span>试试：</span>
       <span class="kw" data-kw="分数 通分">分数 通分</span>
@@ -640,7 +641,7 @@ footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:28px;line-heigh
 <script>
 /* ===== 知识点检索：Fuse.js 模糊搜索（内容来自 data/library.json） ===== */
 (function(){
-  var TYPE_NAME={question:'闯关题',card:'速记卡',tip:'口诀',formula:'公式',reading:'阅读',grammar:'语法',listen:'听力',oral:'口语',template:'答题模板',explanation:'知识讲解',model_essay:'范文',worked_example:'典型例题',writing_prompt:'英语写作',calc_card:'计算题',word_problem:'应用题',reading_formula:'阅读公式',question_explanation:'易错讲解',textbook:'📕 教材原文'};
+  var TYPE_NAME={question:'闯关题',card:'速记卡',tip:'口诀',formula:'公式',reading:'阅读',grammar:'语法',listen:'听力',oral:'口语',template:'答题模板',explanation:'知识讲解',model_essay:'范文',worked_example:'典型例题',writing_prompt:'英语写作',calc_card:'计算题',word_problem:'应用题',reading_formula:'阅读公式',question_explanation:'易错讲解',textbook:'📕 教材原文',extended_practice:'拓展练习'};
   var TYPE_GROUP={
     question:['question'],
     explanation:['explanation','card','tip','formula','grammar','reading','listen','oral','question_explanation'],
@@ -649,9 +650,10 @@ footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:28px;line-heigh
     worked_example:['worked_example','calc_card','word_problem'],
     writing_prompt:['writing_prompt'],
     question_explanation:['question_explanation'],
-    textbook:['textbook']
+    textbook:['textbook'],
+    extended_practice:['extended_practice']
   };
-  var TYPE_ICON={question:'📝',card:'🗂️',tip:'💡',formula:'🧮',reading:'📖',grammar:'🔤',listen:'🎧',oral:'🗣️',template:'📐',explanation:'📘',model_essay:'✍️',worked_example:'✅',writing_prompt:'✍️',calc_card:'🧮',word_problem:'📐',reading_formula:'📖',question_explanation:'⚠️',textbook:''};
+  var TYPE_ICON={question:'📝',card:'🗂️',tip:'💡',formula:'🧮',reading:'📖',grammar:'🔤',listen:'🎧',oral:'🗣️',template:'📐',explanation:'📘',model_essay:'✍️',worked_example:'✅',writing_prompt:'✍️',calc_card:'🧮',word_problem:'📐',reading_formula:'📖',question_explanation:'⚠️',textbook:'',extended_practice:'🧩'};
   var input=document.getElementById('searchInput');
   var clearBtn=document.getElementById('searchClear');
   var metaEl=document.getElementById('searchMeta');
@@ -712,7 +714,7 @@ footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:28px;line-heigh
         .catch(function(e){metaEl.textContent='⚠️ 检索资料库加载失败：'+e.message;});
     }
   }
-  var TYPE_ORDER={question_explanation:1,worked_example:2,template:3,reading_formula:4,writing_prompt:5,model_essay:6,explanation:7,question:8,card:9,formula:10,tip:11,reading:12,grammar:13,listen:14,oral:15,calc_card:16,word_problem:17,textbook:18};
+  var TYPE_ORDER={question_explanation:1,worked_example:2,template:3,reading_formula:4,writing_prompt:5,model_essay:6,explanation:7,question:8,card:9,formula:10,tip:11,reading:12,grammar:13,listen:14,oral:15,calc_card:16,word_problem:17,textbook:18,extended_practice:19};
   var STOP={'问题':1,'怎么':1,'如何':1,'什么':1,'方法':1,'的':1};
   // 宽泛词别名映射：原词命中不足 3 条时，并入扩展词重搜（不改 Fuse 本身）
   var ALIAS_MAP={
@@ -784,7 +786,8 @@ footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:28px;line-heigh
   }
   function cardHtml(x,hl){
     var it=x.item;
-    var snip=(it.detail||it.text||'').replace(/\s+/g,' ').slice(0,150);
+    var raw=it.type==='extended_practice'?(it.title+'　'+it.detail):(it.detail||it.text||'');
+    var snip=raw.replace(/\s+/g,' ').slice(0,it.type==='extended_practice'?180:150);
     var href=it.ref+(sc?'?sharecode='+encodeURIComponent(sc):'');
     var rel=it.relatedQuestionIds||[];
     var practice=rel.length?'<button type="button" class="practice-btn '+it.subject+'" data-qid="'+esc(rel[0])+'" data-sub="'+esc(it.subject)+'">🎯 去练一练'+(rel.length>1?'（'+rel.length+'题）':'')+'</button>':'';
@@ -819,11 +822,39 @@ footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:28px;line-heigh
       k.addEventListener('click',function(){input.value=k.getAttribute('data-kw');clearTimeout(timer);runSearch();});
     });
   }
+  function renderGroups(list,hl,maxPer){
+    maxPer=maxPer||8;
+    var groups={};
+    list.forEach(function(x){(groups[x.item.type]=groups[x.item.type]||[]).push(x);});
+    var types=Object.keys(groups).sort(function(a,b){return (TYPE_ORDER[a]||99)-(TYPE_ORDER[b]||99);});
+    var budget=30, per={};
+    types.forEach(function(t){if(budget>0){per[t]=1;budget--;}});
+    for(var round=2;round<=maxPer&&budget>0;round++){
+      types.forEach(function(t){
+        if(budget>0&&per[t]&&groups[t].length>=round){per[t]=round;budget--;}
+      });
+    }
+    var html='';
+    types.forEach(function(t){
+      if(!per[t])return;
+      var arr=groups[t].slice(0,per[t]);
+      html+='<div class="sgroup"><div class="sgroup-title">'+((TYPE_ICON[t]||'')?(TYPE_ICON[t]+' '):'')+
+        esc(TYPE_NAME[t]||t)+' <span class="cnt">'+groups[t].length+' 条</span></div>'+
+        '<div class="sgroup-items">'+arr.map(function(x){return cardHtml(x,hl);}).join('')+'</div></div>';
+    });
+    return {html:html,types:types};
+  }
   function runSearch(){
     if(!fuse){metaEl.textContent='⏳ 检索资料库载入中，请稍候…';return;}
     var q=input.value.trim();
     clearBtn.classList.toggle('show',!!q);
-    if(!q){metaEl.textContent='✅ 已载入 '+library.length+' 条知识点，输入关键词开始搜索';resEl.innerHTML='';return;}
+    if(!q){
+      if(filterType==='all'&&filterSub==='all'){metaEl.textContent='✅ 已载入 '+library.length+' 条知识点，输入关键词开始搜索';resEl.innerHTML='';return;}
+      var browse=filterList(library.map(function(it){return {item:it};}));
+      var br=renderGroups(browse,[],30);
+      metaEl.textContent='📂 筛选结果共 '+browse.length+' 条'+(browse.length>30?'（每类均匀展示，共 30 条）':'');
+      resEl.innerHTML=br.html;return;
+    }
     var terms=segmentQuery(q);
     var bigrams=[];
     terms.forEach(function(t){
@@ -873,20 +904,9 @@ footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:28px;line-heigh
       }
       return;
     }
-    // 管道 4：结果按 type 分组，组内按相关性排序
-    var groups={};
-    list.forEach(function(x){(groups[x.item.type]=groups[x.item.type]||[]).push(x);});
-    var types=Object.keys(groups).sort(function(a,b){return (TYPE_ORDER[a]||99)-(TYPE_ORDER[b]||99);});
-    var shown=0,html='';
-    types.forEach(function(t){
-      if(shown>=30)return;
-      var arr=groups[t].slice(0,Math.min(8,30-shown));shown+=arr.length;
-      html+='<div class="sgroup"><div class="sgroup-title">'+((TYPE_ICON[t]||'')?(TYPE_ICON[t]+' '):'')+
-        esc(TYPE_NAME[t]||t)+' <span class="cnt">'+groups[t].length+' 条</span></div>'+
-        '<div class="sgroup-items">'+arr.map(function(x){return cardHtml(x,hl);}).join('')+'</div></div>';
-    });
+    var rr=renderGroups(list,hl), types=rr.types;
     metaEl.textContent='找到 '+list.length+' 条相关内容 · 分 '+types.length+' 类 · 按相关度排序'+(list.length>origCount?'（含别名扩展）':'');
-    resEl.innerHTML=html;
+    resEl.innerHTML=rr.html;
   }
   var timer=null;
   input.addEventListener('input',function(){clearTimeout(timer);timer=setTimeout(runSearch,120);});
