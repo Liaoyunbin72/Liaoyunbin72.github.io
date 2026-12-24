@@ -320,14 +320,15 @@ footer{text-align:center;color:#a8b8b3;font-size:12px;margin-top:34px}
     { key: 'progress',        subject: 'math',    type: 'done'  },
     { key: 'studyData',       subject: 'math',    type: 'raw'   }
   ];
-  const SUBJECTS = ['chinese', 'math', 'english'];
+  const SUBJECTS = ['chinese', 'math', 'english', 'science'];
 
   const DEFAULT_STATE = {
     version: 2,
     subjects: {
       chinese: { progress: 0, lastPracticeAt: null, wrong: [], done: {} },
       math:    { progress: 0, lastPracticeAt: null, wrong: [], done: {} },
-      english: { progress: 0, lastPracticeAt: null, wrong: [], done: {} }
+      english: { progress: 0, lastPracticeAt: null, wrong: [], done: {} },
+      science: { progress: 0, lastPracticeAt: null, wrong: [], done: {} }
     }
   };
 

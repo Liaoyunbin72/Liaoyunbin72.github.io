@@ -4,7 +4,7 @@
 <base href="/learning-platform/">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>五年级上册 · 速成宝典（语文 + 数学 + 英语）</title>
+<title>五年级 · 速成宝典（语文 + 数学 + 英语 + 科学）</title>
 <style>
 :root{
   --bg:#f5f7fb; --card:#fff; --ink:#2b2d42; --sub:#6b6f83; --line:#e8e9f3;
@@ -31,7 +31,7 @@ body{
 .hero h1{font-size:30px;font-weight:800;letter-spacing:.5px;position:relative;z-index:1}
 .hero p{opacity:.94;font-size:14.5px;margin-top:8px;position:relative;z-index:1}
 .hero .hint{margin-top:14px;font-size:13px;opacity:.9;position:relative;z-index:1}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:22px}
 .card{
   display:block;text-decoration:none;color:var(--ink);background:var(--card);
   border-radius:22px;padding:24px 22px;box-shadow:var(--shadow);
@@ -57,6 +57,10 @@ body{
 .card.english .tags span{background:#e2f7f2;color:#0b7d6b}
 .card.english .go{background:#0e9f8a}
 .card.english:hover{border-color:#7ad9c8}
+.card.science .tags span{background:#e8f7ec;color:#1b7a3e}
+.card.science .go{background:#2f9e44}
+.card.science:hover{border-color:#7bd389}
+.card.science .card-status.has{background:#eaf7ee;color:#1b7a3e}
 .card .stat{position:absolute;right:18px;top:20px;font-size:12px;color:var(--sub);background:#f4f6fb;padding:4px 10px;border-radius:12px;font-weight:700}
 footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:28px;line-height:1.9}
 .tipbox{margin-top:20px;background:#fff;border-radius:16px;padding:16px 18px;box-shadow:var(--shadow);border-left:5px solid var(--gold);font-size:13.5px;color:#4a4a6a}
@@ -115,6 +119,7 @@ footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:28px;line-heigh
 .sres .b-subject{background:#eaf4ff;color:#0a6fc4}
 .sres .b-subject.math{background:#fff3e6;color:#b36100}
 .sres .b-subject.english{background:#e2f7f2;color:#0b7d6b}
+.sres .b-subject.science{background:#e8f7ec;color:#1b7a3e}
 .sres .b-type{background:#f1f0fb;color:#5b4bb7}
 .sres .b-type.template,.sres .b-type.model_essay{background:#fff4e0;color:#a35c00}
 .sres .b-type.worked_example{background:#eafaf5;color:#0b7d6b}
@@ -131,6 +136,8 @@ footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:28px;line-heigh
 .sres .practice-btn.math:hover{background:#d98200;color:#fff}
 .sres .practice-btn.chinese{border-color:#0a6fc4;background:#eaf4ff;color:#0a6fc4}
 .sres .practice-btn.chinese:hover{background:#0a6fc4;color:#fff}
+.sres .practice-btn.science{border-color:#2f9e44;background:#e8f7ec;color:#1b7a3e}
+.sres .practice-btn.science:hover{background:#2f9e44;color:#fff}
 .sres mark{background:#ffe9a8;color:#5a3d00;border-radius:2px;padding:0 1px}
 .sempty{text-align:center;color:var(--sub);font-size:13px;padding:24px 10px;grid-column:1/-1}
 .sgroup{grid-column:1/-1;margin-top:4px}
@@ -150,13 +157,13 @@ footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:28px;line-heigh
   <header class="hero">
     <span class="badge">五年级上册 · 语文 + 数学 + 英语 · 共 38 个单元</span>
     <h1>🚀 五年级速成宝典</h1>
-    <p>语数英三科，一个入口。想学哪科点哪科，进度各自独立保存。</p>
+    <p>语数英科四科，一个入口。想学哪科点哪科，进度各自独立保存。</p>
     <div class="hint">👇 请选择要学习的科目：📖 语文 / 📐 数学 / 🔤 英语（建议：先闯关测漏洞 → 只攻错题 → 睡前翻速记卡和口诀）</div>
   </header>
 
 <section class="searchbox" id="searchbox">
     <h2>🔍 搜知识点</h2>
-    <div class="sub">输入关键词，模糊搜索三科的题目、速记卡、公式、讲解、答题模板、范文与典型例题（支持错别字容错）</div>
+    <div class="sub">输入关键词，模糊搜索四科的题目、速记卡、公式、讲解、答题模板、范文与典型例题（支持错别字容错）</div>
     <div class="searchbar">
       <div class="searchinput"><span>🔎</span><input type="search" id="searchInput" placeholder="例如：分数 通分、书信写作、be going to、中心思想" autocomplete="off"><span class="clr" id="searchClear" title="清空">×</span></div>
     </div>
@@ -166,6 +173,7 @@ footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:28px;line-heigh
       <button class="chip" data-sf-sub="chinese">语文</button>
       <button class="chip" data-sf-sub="math">数学</button>
       <button class="chip" data-sf-sub="english">英语</button>
+      <button class="chip" data-sf-sub="science">科学</button>
       <span class="sep"></span>
       <span style="font-size:12px;color:var(--sub);font-weight:700">类型</span>
       <button class="chip on" data-sf-type="all">全部</button>
@@ -239,12 +247,26 @@ footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:28px;line-heigh
       <p class="card-status" id="status-english">加载中…</p>
       <span class="go">进入英语 →</span>
     </a>
+
+    <a class="card science" data-subject="science" href="science.html">
+      <span class="stat">12 专题</span>
+      <div class="ico">🔬</div>
+      <h2>科学 · 速成宝典</h2>
+      <div class="desc">微小世界、光、工具与技术、运动和力、船、热、人体与地球宇宙——12 专题闯关 + 速记卡。</div>
+      <div class="tags">
+        <span>36 道闯关题</span>
+        <span>46 张速记卡</span>
+        <span>错题本</span>
+      </div>
+      <p class="card-status" id="status-science">加载中…</p>
+      <span class="go">进入科学 →</span>
+    </a>
   </div>
 
 
   <section class="overview">
     <h2>📊 学习总览</h2>
-    <div class="sub">三科数据统一保存在当前设备，实时统计 · 待复习=做错后到艾宾浩斯复习期的错题</div>
+    <div class="sub">四科数据统一保存在当前设备，实时统计 · 待复习=做错后到艾宾浩斯复习期的错题</div>
     <div class="ovgrid" id="ovGrid"></div>
     <div class="backup">
       <button class="btn-exp" id="btnExport">⬇️ 导出备份</button>
@@ -252,12 +274,12 @@ footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:28px;line-heigh
       <input type="file" id="fileImport" accept="application/json,.json">
       <button class="btn-clr" id="btnClear">🗑️ 清空全部数据</button>
     </div>
-    <div class="tipline">💡 换设备时：在旧设备「导出备份」得到 JSON 文件，在新设备「导入备份」即可恢复三科进度与错题。清空不可撤销，请先导出备份。</div>
+    <div class="tipline">💡 换设备时：在旧设备「导出备份」得到 JSON 文件，在新设备「导入备份」即可恢复四科进度与错题。清空不可撤销，请先导出备份。</div>
   </section>
 
   <div class="tipbox">
     <b>小提示：</b>在平板浏览器里打开后，可以点「分享 → 添加到主屏幕」，以后像一个 App 一样一点就开。
-    三科的闯关进度和错题本分别存在当前设备的浏览器里，换设备不会同步。
+    四科的闯关进度和错题本分别存在当前设备的浏览器里，换设备不会同步。
   </div>
 
   <footer>
@@ -269,7 +291,7 @@ footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:28px;line-heigh
 /* ===== 统一数据层 storage.js（内联，单文件离线可用）===== */
 /* ============================================================
  * storage.js —— 龙高初小部五年级学习平台 统一数据层
- * 三科（语文/数学/英语）共用一个 localStorage key，集中管理进度与错题。
+ * 四科（语文/数学/英语/科学）共用一个 localStorage key，集中管理进度与错题。
  * 在用户提供的原始版本基础上，做了三点适配以便对接现有宝典：
  *   1) 错题对象额外保留 qid（题号索引或字符串ID），错题本才能回查原题渲染；
  *   2) OLD_KEYS 改为现有宝典真实使用的 key，首次加载自动迁移旧数据；
@@ -294,14 +316,15 @@ footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:28px;line-heigh
     { key: 'progress',        subject: 'math',    type: 'done'  },
     { key: 'studyData',       subject: 'math',    type: 'raw'   }
   ];
-  const SUBJECTS = ['chinese', 'math', 'english'];
+  const SUBJECTS = ['chinese', 'math', 'english', 'science'];
 
   const DEFAULT_STATE = {
     version: 2,
     subjects: {
       chinese: { progress: 0, lastPracticeAt: null, wrong: [], done: {} },
       math:    { progress: 0, lastPracticeAt: null, wrong: [], done: {} },
-      english: { progress: 0, lastPracticeAt: null, wrong: [], done: {} }
+      english: { progress: 0, lastPracticeAt: null, wrong: [], done: {} },
+      science: { progress: 0, lastPracticeAt: null, wrong: [], done: {} }
     }
   };
 
@@ -565,10 +588,10 @@ footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:28px;line-heigh
 
 /* ===== 学习总览渲染 ===== */
 (function(){
-  var colors={chinese:'#0984e3',math:'#f39c12',english:'#0e9f8a'};
-  var icons={chinese:'📖',math:'📐',english:'🔤'};
-  var names={chinese:'语文',math:'数学',english:'英语'};
-  var quizTotal={chinese:139,math:272,english:136};
+  var colors={chinese:'#0984e3',math:'#f39c12',english:'#0e9f8a',science:'#2f9e44'};
+  var icons={chinese:'📖',math:'📐',english:'🔤',science:'🔬'};
+  var names={chinese:'语文',math:'数学',english:'英语',science:'科学'};
+  var quizTotal={chinese:139,math:272,english:136,science:36};
   function renderOverview(){
     var stats=PlatformStore.getAllStats();
     var html='';
@@ -619,20 +642,20 @@ footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:28px;line-heigh
     var file=e.target.files[0];if(!file)return;
     var reader=new FileReader();
     reader.onload=function(){
-      try{PlatformStore.importState(reader.result);renderOverview();renderDashboard();alert('✅ 导入成功，三科数据已恢复！');}
+      try{PlatformStore.importState(reader.result);renderOverview();renderDashboard();alert('✅ 导入成功，四科数据已恢复！');}
       catch(err){alert('❌ 导入失败：'+err.message);}
     };
     reader.readAsText(file);
     e.target.value='';
   };
   document.getElementById('btnClear').onclick=function(){
-    if(!confirm('⚠️ 确定清空三科全部进度与错题？此操作不可撤销，建议先导出备份。'))return;
+    if(!confirm('⚠️ 确定清空四科全部进度与错题？此操作不可撤销，建议先导出备份。'))return;
     PlatformStore.SUBJECTS.forEach(function(k){PlatformStore.clearWrong(k);});
     var st=PlatformStore.loadState();
     PlatformStore.SUBJECTS.forEach(function(k){st.subjects[k].done={};st.subjects[k].progress=0;st.subjects[k].lastPracticeAt=null;});
     PlatformStore.saveState(st);
     renderOverview();renderDashboard();
-    alert('已清空三科数据。');
+    alert('已清空四科数据。');
   };
 })();
 

@@ -1,0 +1,2 @@
+/* 由 data/*.json 自动生成，仅作 file:// 离线兜底；线上以 JSON 实时 length 为准 */
+window.__BANK_META__={"chinese":{"UNITS":9,"CARDS":73,"QUIZ":55,"TIPS":22},"math":{"UNITS":9,"CARDS":72,"QUIZ":61,"FORMULAS":16,"TIPS":21},"english":{"UNITS":9,"CARDS":79,"QUIZ":64,"FORMULAS":16,"TIPS":18,"READING":8,"LISTEN":24,"ORAL":40,"GEXTRA":9,"readingQuestions":32,"grammarGroups":9,"grammarQuiz":27},"science":{"UNITS":13,"CARDS":46,"QUIZ":36,"TIPS":0}};
