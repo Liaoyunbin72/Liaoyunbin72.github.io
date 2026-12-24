@@ -1,0 +1,18 @@
+name: 四科一致性守护
+on:
+  push:
+    branches: [main]
+    paths: ['learning-platform/**']
+  pull_request:
+    branches: [main]
+    paths: ['learning-platform/**']
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: 校验四科页面 / 数据 / 检索库 / 云同步齐全
+        run: node .github/scripts/check-sync.js
