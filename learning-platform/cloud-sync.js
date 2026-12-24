@@ -19,6 +19,11 @@
   const SESSION_KEY = 'lp_cloud_session';
   const RELOAD_FLAG = 'lp_cloud_did_reload';
   const SUBJECTS = ['chinese', 'math', 'english', 'science'];
+  // 云端表 learning_state 的 subject 列有 CHECK 约束 learning_state_subject_chk，
+  // 只允许 chinese/math/english，直接写 science 行会整批失败。
+  // 因此云端固定只写这 3 行，把 science 打包进 chinese 行的 state_json.__extra 字段，读取时解包。
+  const DB_SUBJECTS = ['chinese', 'math', 'english'];
+  const EXTRA_FIELD = '__extra';
 
   const DEFAULT_CONFIG = {
     env: 'wonderful-planarian-d4b4568c9394', // CloudBase 环境 ID（体验版，ap-shanghai）
@@ -410,7 +415,8 @@
 
   // PostgreSQL RESTful (PostgREST)：
   // 表 learning_state(owner, subject, state_json, updated_at)，主键 (owner, subject)，
-  // 四科各存一条 JSON 文档；RLS 策略 owner = auth.uid()，仅本人可读写。
+  // 受 CHECK 约束只写 chinese/math/english 三行，science 打包进 chinese 行的 __extra 字段；
+  // RLS 策略 owner = auth.uid()，仅本人可读写。
   function ownerFilter() {
     return 'owner=eq.' + encodeURIComponent(state.session.uid);
   }
@@ -419,11 +425,20 @@
       .then(function (rows) { return Array.isArray(rows) ? rows : []; });
   }
   // 把分科行拼回整包 state（某科还没有记录就留空，交给 mergeStates 用本地补）
+  // 同时从 chinese 行的 __extra 字段解包出 science（兼容旧版无 __extra 的云端数据）
   function rowsToState(rows) {
     const st = { version: 2, subjects: {} };
     (rows || []).forEach(function (r) {
       if (r && SUBJECTS.indexOf(r.subject) >= 0 && r.state_json && typeof r.state_json === 'object') {
-        st.subjects[r.subject] = r.state_json;
+        const doc = Object.assign({}, r.state_json);
+        if (r.subject === 'chinese' && doc[EXTRA_FIELD] && typeof doc[EXTRA_FIELD] === 'object') {
+          const extra = doc[EXTRA_FIELD];
+          delete doc[EXTRA_FIELD];
+          SUBJECTS.forEach(function (s) {
+            if (s !== 'chinese' && extra[s] && typeof extra[s] === 'object') st.subjects[s] = extra[s];
+          });
+        }
+        st.subjects[r.subject] = doc;
       }
     });
     return st;
@@ -438,13 +453,24 @@
       };
     });
   }
-  // 写入：四科各一行，owner 由数据库默认值 auth.uid() 填入；冲突时整行更新
+  // 写入：只写数据库允许的 3 行（chinese/math/english），science 打包进 chinese 行的 __extra；
+  // owner 由数据库默认值 auth.uid() 填入；冲突时整行更新
   function saveRemote(snapshot) {
     const ts = new Date().toISOString();
-    const rows = SUBJECTS.map(function (s) {
+    const subjects = (snapshot && snapshot.subjects) || {};
+    const extra = {};
+    SUBJECTS.forEach(function (s) {
+      if (DB_SUBJECTS.indexOf(s) < 0) extra[s] = subjects[s] || {};
+    });
+    const rows = DB_SUBJECTS.map(function (s) {
+      const doc = Object.assign({}, subjects[s] || {});
+      if (s === 'chinese') {
+        if (Object.keys(extra).length) doc[EXTRA_FIELD] = extra;
+        else delete doc[EXTRA_FIELD];
+      }
       return {
         subject: s,
-        state_json: (snapshot.subjects && snapshot.subjects[s]) || {},
+        state_json: doc,
         updated_at: ts
       };
     });
