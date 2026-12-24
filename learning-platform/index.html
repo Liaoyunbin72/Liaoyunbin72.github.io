@@ -89,6 +89,60 @@ footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:28px;line-heigh
 .backup input[type=file]{display:none}
 .tipline{font-size:12px;color:var(--sub);margin-top:12px;line-height:1.7}
 @media(max-width:860px){.ovgrid{grid-template-columns:1fr}}
+
+/* 知识点检索 */
+.searchbox{margin-top:22px;background:#fff;border-radius:20px;padding:20px 22px;box-shadow:var(--shadow)}
+.searchbox h2{font-size:18px;font-weight:800;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.searchbox .sub{font-size:12.5px;color:var(--sub);margin-bottom:14px}
+.searchbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.searchinput{flex:1;min-width:220px;display:flex;align-items:center;gap:8px;background:#f5f7fb;border:2px solid var(--line);border-radius:13px;padding:10px 14px;transition:.15s}
+.searchinput:focus-within{border-color:var(--p1);background:#fff}
+.searchinput input{flex:1;border:none;outline:none;background:transparent;font-size:15px;color:var(--ink);min-width:0}
+.searchinput .clr{cursor:pointer;color:var(--sub);font-size:18px;line-height:1;padding:0 4px;display:none}
+.searchinput .clr.show{display:inline}
+.searchfilters{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.searchfilters .chip{cursor:pointer;font-size:12px;font-weight:700;padding:5px 12px;border-radius:16px;border:1.5px solid var(--line);background:#f8f9fd;color:var(--sub);transition:.15s}
+.searchfilters .chip.on{background:var(--p1);color:#fff;border-color:var(--p1)}
+.searchfilters .sep{width:1px;height:16px;background:var(--line);margin:0 4px}
+.searchhints{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px;align-items:center;font-size:12px;color:var(--sub)}
+.searchhints .kw{cursor:pointer;background:#eaf4ff;color:#0a6fc4;padding:3px 10px;border-radius:12px;font-weight:700}
+.searchmeta{font-size:12.5px;color:var(--sub);margin-top:14px;min-height:18px}
+.searchresults{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px;max-height:560px;overflow:auto}
+.sres{border:1.5px solid var(--line);border-radius:13px;padding:12px 14px;background:#fbfcff;display:block;text-decoration:none;color:var(--ink);transition:.15s}
+.sres:hover{border-color:var(--p2);background:#fff;transform:translateY(-1px)}
+.sres .top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.sres .badge{font-size:11px;font-weight:800;padding:2px 8px;border-radius:10px}
+.sres .b-subject{background:#eaf4ff;color:#0a6fc4}
+.sres .b-subject.math{background:#fff3e6;color:#b36100}
+.sres .b-subject.english{background:#e2f7f2;color:#0b7d6b}
+.sres .b-type{background:#f1f0fb;color:#5b4bb7}
+.sres .b-type.template,.sres .b-type.model_essay{background:#fff4e0;color:#a35c00}
+.sres .b-type.worked_example{background:#eafaf5;color:#0b7d6b}
+.sres .topic{font-weight:800;font-size:14px;line-height:1.45;margin-bottom:5px}
+.sres .src{font-size:11.5px;color:#0984e3;background:#eef6ff;display:inline-block;padding:1px 7px;border-radius:5px;margin-bottom:5px;font-weight:600}
+.sres .snip{font-size:12.5px;color:var(--sub);line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.sres .go{font-size:12px;font-weight:800;color:var(--p1);display:inline-block}
+.sres .go.math{color:#e08a00}.sres .go.english{color:#0b8f7b}
+.sres .qsrc{font-size:11px;color:var(--sub);margin-bottom:5px;display:block}
+.sres .sres-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px;flex-wrap:wrap}
+.sres .practice-btn{font-size:12px;font-weight:800;cursor:pointer;border:1.5px solid #0b8f7b;background:#e2f7f2;color:#0b7d6b;border-radius:9px;padding:4px 10px;transition:.15s}
+.sres .practice-btn:hover{background:#0b8f7b;color:#fff}
+.sres .practice-btn.math{border-color:#d98200;background:#fff3e6;color:#b36100}
+.sres .practice-btn.math:hover{background:#d98200;color:#fff}
+.sres .practice-btn.chinese{border-color:#0a6fc4;background:#eaf4ff;color:#0a6fc4}
+.sres .practice-btn.chinese:hover{background:#0a6fc4;color:#fff}
+.sres mark{background:#ffe9a8;color:#5a3d00;border-radius:2px;padding:0 1px}
+.sempty{text-align:center;color:var(--sub);font-size:13px;padding:24px 10px;grid-column:1/-1}
+.sgroup{grid-column:1/-1;margin-top:4px}
+.sgroup-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:var(--ink);padding:6px 2px 8px;border-bottom:1.5px solid var(--line);margin-bottom:2px}
+.sgroup-title .cnt{font-size:11px;font-weight:700;color:var(--sub);background:#eef1f8;padding:1px 8px;border-radius:10px}
+.sgroup-items{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.ssuggest{grid-column:1/-1;background:#fffaf0;border:1.5px solid #f6dfb0;border-radius:13px;padding:14px 16px;font-size:13px;color:var(--ink)}
+.ssuggest .st{font-weight:800;margin-bottom:9px}
+.ssuggest .kw,.srec .kw{cursor:pointer;background:#fff0d6;color:#a35c00;border:1px solid #f3d9a8;padding:4px 11px;border-radius:14px;font-weight:700;font-size:12px;margin:0 6px 6px 0;display:inline-block}
+.srec{grid-column:1/-1;background:#f6f9ff;border:1.5px solid #dbe8ff;border-radius:13px;padding:14px 16px;font-size:13px;color:var(--sub)}
+.srec .st{font-weight:800;color:var(--ink);margin-bottom:9px}
+@media(max-width:860px){.searchresults,.sgroup-items{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -99,6 +153,45 @@ footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:28px;line-heigh
     <p>语数英三科，一个入口。想学哪科点哪科，进度各自独立保存。</p>
     <div class="hint">👇 请选择要学习的科目：📖 语文 / 📐 数学 / 🔤 英语（建议：先闯关测漏洞 → 只攻错题 → 睡前翻速记卡和口诀）</div>
   </header>
+
+<section class="searchbox" id="searchbox">
+    <h2>🔍 搜知识点</h2>
+    <div class="sub">输入关键词，模糊搜索三科的题目、速记卡、公式、讲解、答题模板、范文与典型例题（支持错别字容错）</div>
+    <div class="searchbar">
+      <div class="searchinput"><span>🔎</span><input type="search" id="searchInput" placeholder="例如：分数 通分、书信写作、be going to、中心思想" autocomplete="off"><span class="clr" id="searchClear" title="清空">×</span></div>
+    </div>
+    <div class="searchfilters" id="searchFilters">
+      <span style="font-size:12px;color:var(--sub);font-weight:700">科目</span>
+      <button class="chip on" data-sf-sub="all">全部</button>
+      <button class="chip" data-sf-sub="chinese">语文</button>
+      <button class="chip" data-sf-sub="math">数学</button>
+      <button class="chip" data-sf-sub="english">英语</button>
+      <span class="sep"></span>
+      <span style="font-size:12px;color:var(--sub);font-weight:700">类型</span>
+      <button class="chip on" data-sf-type="all">全部</button>
+      <button class="chip" data-sf-type="question">闯关题</button>
+      <button class="chip" data-sf-type="explanation">讲解</button>
+      <button class="chip" data-sf-type="template">模板</button>
+      <button class="chip" data-sf-type="model_essay">范文</button>
+      <button class="chip" data-sf-type="worked_example">例题</button>
+      <button class="chip" data-sf-type="question_explanation">易错讲解</button>
+      <button class="chip" data-sf-type="writing_prompt">英语写作</button>
+      <button class="chip" data-sf-type="textbook">📕 教材原文</button>
+    </div>
+    <div class="searchhints"><span>试试：</span>
+      <span class="kw" data-kw="分数 通分">分数 通分</span>
+      <span class="kw" data-kw="书信写作">书信写作</span>
+      <span class="kw" data-kw="be going to">be going to</span>
+      <span class="kw" data-kw="中心思想">中心思想</span>
+      <span class="kw" data-kw="梯形面积">梯形面积</span>
+      <span class="kw" data-kw="桂花雨">桂花雨</span>
+      <span class="kw" data-kw="小数除法">小数除法</span>
+      <span class="kw" data-kw="对比的作用">对比的作用</span>
+      <span class="kw" data-kw="作文">作文</span>
+    </div>
+    <div class="searchmeta" id="searchMeta"></div>
+    <div class="searchresults" id="searchResults"></div>
+  </section>
 
   <div class="cards">
     <a class="card chinese" data-subject="chinese" href="chinese.html">
@@ -542,6 +635,274 @@ footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:28px;line-heigh
   };
 })();
 
+</script>
+<script src="vendor/fuse.min.js"></script>
+<script>
+/* ===== 知识点检索：Fuse.js 模糊搜索（内容来自 data/library.json） ===== */
+(function(){
+  var TYPE_NAME={question:'闯关题',card:'速记卡',tip:'口诀',formula:'公式',reading:'阅读',grammar:'语法',listen:'听力',oral:'口语',template:'答题模板',explanation:'知识讲解',model_essay:'范文',worked_example:'典型例题',writing_prompt:'英语写作',calc_card:'计算题',word_problem:'应用题',reading_formula:'阅读公式',question_explanation:'易错讲解',textbook:'📕 教材原文'};
+  var TYPE_GROUP={
+    question:['question'],
+    explanation:['explanation','card','tip','formula','grammar','reading','listen','oral','question_explanation'],
+    template:['template','reading_formula'],
+    model_essay:['model_essay'],
+    worked_example:['worked_example','calc_card','word_problem'],
+    writing_prompt:['writing_prompt'],
+    question_explanation:['question_explanation'],
+    textbook:['textbook']
+  };
+  var TYPE_ICON={question:'📝',card:'🗂️',tip:'💡',formula:'🧮',reading:'📖',grammar:'🔤',listen:'🎧',oral:'🗣️',template:'📐',explanation:'📘',model_essay:'✍️',worked_example:'✅',writing_prompt:'✍️',calc_card:'🧮',word_problem:'📐',reading_formula:'📖',question_explanation:'⚠️',textbook:''};
+  var input=document.getElementById('searchInput');
+  var clearBtn=document.getElementById('searchClear');
+  var metaEl=document.getElementById('searchMeta');
+  var resEl=document.getElementById('searchResults');
+  var filterSub='all', filterType='all';
+  var fuse=null, suggestFuse=null, library=[];
+  var sc=new URLSearchParams(location.search).get('sharecode');
+
+  function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function highlight(s,terms){
+    s=esc(s);
+    terms.forEach(function(t){
+      t=t.trim();if(!t)return;
+      var re=new RegExp('('+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');
+      s=s.replace(re,'<mark>$1</mark>');
+    });
+    return s;
+  }
+  function initFuse(data){
+    library=data||[];
+    if(typeof Fuse==='undefined'){metaEl.textContent='⚠️ 检索组件未加载，请检查 vendor/fuse.min.js';return;}
+    fuse=new Fuse(library,{
+      keys:[
+        {name:'topic',weight:4},
+        {name:'aliases',weight:3},
+        {name:'tags',weight:2},
+        {name:'text',weight:1},
+        {name:'subjectName',weight:1}
+      ],
+      threshold:0.4,
+      ignoreLocation:true,
+      ignoreFieldNorm:true,
+      includeScore:true,
+      minMatchCharLength:1
+    });
+    // 低置信度建议索引：仅标题/别名，阈值 0.65，用于"你是不是想找"
+    suggestFuse=new Fuse(library,{
+      keys:[{name:'topic',weight:3},{name:'aliases',weight:2}],
+      threshold:0.65,
+      ignoreLocation:true,
+      ignoreFieldNorm:true,
+      includeScore:true
+    });
+    metaEl.textContent='✅ 已载入 '+library.length+' 条知识点（题目 / 速记卡 / 公式 / 讲解 / 模板 / 范文 / 例题 / 易错讲解 / 写作 / 教材原文）';
+    if(input.value.trim())runSearch();
+  }
+  function loadLibrary(){
+    if(location.protocol==='file:'){
+      var s=document.createElement('script');
+      s.src='data/library.js';
+      s.onload=function(){initFuse(window.__LIBRARY__);};
+      s.onerror=function(){metaEl.textContent='⚠️ 离线检索数据加载失败，请确认 data/library.js 存在';};
+      document.head.appendChild(s);
+    }else{
+      fetch('data/library.json',{cache:'no-store'})
+        .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+        .then(initFuse)
+        .catch(function(e){metaEl.textContent='⚠️ 检索资料库加载失败：'+e.message;});
+    }
+  }
+  var TYPE_ORDER={question_explanation:1,worked_example:2,template:3,reading_formula:4,writing_prompt:5,model_essay:6,explanation:7,question:8,card:9,formula:10,tip:11,reading:12,grammar:13,listen:14,oral:15,calc_card:16,word_problem:17,textbook:18};
+  var STOP={'问题':1,'怎么':1,'如何':1,'什么':1,'方法':1,'的':1};
+  // 宽泛词别名映射：原词命中不足 3 条时，并入扩展词重搜（不改 Fuse 本身）
+  var ALIAS_MAP={
+    '作文':['书面表达','writing_prompt','范文','model_essay','英语作文','写作'],
+    '阅读理解':['答题模板','template','阅读要素','reading_formula','精读'],
+    '应用题':['解决问题','word_problem','解题思路','question_explanation'],
+    '计算题':['计算','运算律','口算','calc_card'],
+    '易错':['rootCause','典型错误','易错点','question_explanation'],
+    '公式':['formula','公式卡','运算律']
+  };
+  function expandQuery(q){
+    var out=[];
+    Object.keys(ALIAS_MAP).forEach(function(k){
+      if(q.indexOf(k)>=0)out=out.concat(ALIAS_MAP[k]);
+    });
+    return out;
+  }
+  // 中文分词：Intl.Segmenter 让"分数 通分"与"通分 分数"拆出一致词条，词序无关
+  function segmentQuery(q){
+    var out=[];
+    if(typeof Intl!=='undefined'&&Intl.Segmenter){
+      try{
+        var seg=new Intl.Segmenter('zh',{granularity:'word'});
+        for(var s of seg.segment(q))if(s.isWordLike&&s.segment.trim())out.push(s.segment.trim());
+      }catch(e){}
+    }
+    if(!out.length)out=q.split(/\s+/).filter(Boolean);
+    return out;
+  }
+  // Token Search：查询拆成独立词条，各自模糊匹配，用 IDF 给稀有词更高权重，词序无关
+  function scoreQuery(q,th,terms,bigrams){
+    var scoreMap={};
+    function addHits(term,limit,threshold,weight){
+      var hits=fuse.search(term,{limit:limit,threshold:threshold});
+      if(!hits.length)return;
+      var idf=Math.log(1+library.length/(hits.length+1)); // 命中越少越稀有，权重越高
+      hits.forEach(function(r){
+        var id=r.item.id,sc0=r.score==null?1:r.score;
+        var gain=(1-sc0)*idf*(weight==null?1:weight);
+        if(!scoreMap[id])scoreMap[id]={item:r.item,score:0,hits:0};
+        scoreMap[id].score+=gain;scoreMap[id].hits++;
+      });
+    }
+    var latin=/[a-zA-Z]/.test(q);
+    if(latin){
+      addHits(q,80,th,1);
+      if(terms.length>1)terms.forEach(function(t){addHits(t,40,Math.min(th,0.15),0.25);});
+    }else{
+      terms.forEach(function(t){addHits(t,80,th,1);});
+      if(bigrams.length)bigrams.forEach(function(b){addHits(b,50,0.22,1.4);});
+    }
+    var QB={high:0.08,medium:0.02,low:-0.18};
+    return Object.keys(scoreMap).map(function(k){
+      var e=scoreMap[k];
+      var qb=QB[e.item.quality||'high']||0;
+      return {item:e.item,rank:-(e.score+e.hits*0.02+qb)};
+    }).sort(function(a,b){
+      var d=Math.round((a.rank-b.rank)*10000)/10000;
+      return d!==0?d:(a.item.id<b.item.id?-1:a.item.id>b.item.id?1:0);
+    });
+  }
+  function filterList(list){
+    return list.filter(function(x){
+      var it=x.item;
+      if(filterSub!=='all'&&it.subject!==filterSub)return false;
+      if(filterType!=='all'&&(TYPE_GROUP[filterType]||[]).indexOf(it.type)<0)return false;
+      return true;
+    });
+  }
+  function cardHtml(x,hl){
+    var it=x.item;
+    var snip=(it.detail||it.text||'').replace(/\s+/g,' ').slice(0,150);
+    var href=it.ref+(sc?'?sharecode='+encodeURIComponent(sc):'');
+    var rel=it.relatedQuestionIds||[];
+    var practice=rel.length?'<button type="button" class="practice-btn '+it.subject+'" data-qid="'+esc(rel[0])+'" data-sub="'+esc(it.subject)+'">🎯 去练一练'+(rel.length>1?'（'+rel.length+'题）':'')+'</button>':'';
+    var srcLine=it.book?'<div class="src">📕 '+esc(it.book)+(it.unit?' · '+esc(it.unit):'')+'</div>':
+      (it.source&&it.type!=='question'?'<span class="qsrc">📚 '+esc(it.source)+(it.quality==='low'?' · 待校对':'')+'</span>':'');
+    return '<div class="sres">'+
+      '<div class="top"><span class="badge b-subject '+it.subject+'">'+esc(it.subjectName)+'</span>'+
+      '<span class="badge b-type">'+esc(TYPE_NAME[it.type]||it.type)+'</span></div>'+
+      '<div class="topic">'+highlight(it.topic,hl)+'</div>'+
+      srcLine+
+      '<div class="snip">'+highlight(snip,hl)+'</div>'+
+      '<div class="sres-foot"><a class="go '+it.subject+'" href="'+href+'">进入'+esc(it.subjectName)+'宝典 →</a>'+practice+'</div></div>';
+  }
+  function goPractice(qid,sub){
+    if(!qid||!sub)return;
+    var url=sub+'.html?practice='+encodeURIComponent(qid)+(sc?'&sharecode='+encodeURIComponent(sc):'');
+    location.href=url;
+  }
+  resEl.addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('.practice-btn'):null;
+    if(!b)return;
+    e.preventDefault();
+    goPractice(b.getAttribute('data-qid'),b.getAttribute('data-sub'));
+  });
+  function recHtml(){
+    return [...document.querySelectorAll('.searchhints .kw')].map(function(k){
+      return '<span class="kw" data-kw="'+esc(k.getAttribute('data-kw'))+'">'+esc(k.getAttribute('data-kw'))+'</span>';
+    }).join('');
+  }
+  function bindKw(scope){
+    scope.querySelectorAll('.kw[data-kw]').forEach(function(k){
+      k.addEventListener('click',function(){input.value=k.getAttribute('data-kw');clearTimeout(timer);runSearch();});
+    });
+  }
+  function runSearch(){
+    if(!fuse){metaEl.textContent='⏳ 检索资料库载入中，请稍候…';return;}
+    var q=input.value.trim();
+    clearBtn.classList.toggle('show',!!q);
+    if(!q){metaEl.textContent='✅ 已载入 '+library.length+' 条知识点，输入关键词开始搜索';resEl.innerHTML='';return;}
+    var terms=segmentQuery(q);
+    var bigrams=[];
+    terms.forEach(function(t){
+      if(!/[a-zA-Z0-9]/.test(t)&&t.length>=4){
+        for(var i=0;i<t.length-1;i+=2){var b=t.slice(i,i+2);if(!STOP[b])bigrams.push(b);}
+      }
+    });
+    var hl=terms.concat(bigrams);
+    // 管道 1：正常阈值匹配
+    var th=/[a-zA-Z]/.test(q)?0.2:0.3;
+    var list=filterList(scoreQuery(q,th,terms,bigrams));
+    var origCount=list.length;
+    // 管道 1b：宽泛词命中不足 3 条时，用别名映射扩展重搜并合并
+    if(list.length<3){
+      var exWords=expandQuery(q);
+      if(exWords.length){
+        var seen={};list.forEach(function(x){seen[x.item.id]=1;});
+        exWords.forEach(function(ew){
+          var et=segmentQuery(ew), eb=[];
+          et.forEach(function(t){
+            if(!/[a-zA-Z0-9]/.test(t)&&t.length>=4){for(var i=0;i<t.length-1;i+=2){var b=t.slice(i,i+2);if(!STOP[b])eb.push(b);}}
+          });
+          filterList(scoreQuery(ew,th,et,eb)).forEach(function(x){
+            if(!seen[x.item.id]){seen[x.item.id]=1;list.push(x);}
+          });
+        });
+        list.sort(function(a,b){return a.rank-b.rank;});
+      }
+    }
+    if(!list.length){
+      // 管道 2：阈值放宽到 0.65（标题/别名宽松索引），返回前 3 条"你是不是想找"
+      var loose=(suggestFuse?suggestFuse.search(q,{limit:20}):[])
+        .map(function(r){return r.item;})
+        .filter(function(it){return filterSub==='all'||it.subject===filterSub;})
+        .slice(0,3);
+      if(loose.length){
+        metaEl.textContent='未找到「'+esc(q)+'」的精确匹配，为你推荐相近内容';
+        resEl.innerHTML='<div class="ssuggest"><div class="st">🔍 你是不是想找：</div>'+
+          loose.map(function(it){return '<span class="kw" data-kw="'+esc(it.topic)+'">'+esc(it.topic)+'</span>';}).join('')+
+          '</div><div class="srec"><div class="st">更多试试：</div>'+recHtml()+'</div>';
+        bindKw(resEl);
+      }else{
+        // 管道 3：仍无结果，展示推荐关键词而非空白
+        metaEl.textContent='资料库暂无「'+esc(q)+'」相关内容';
+        resEl.innerHTML='<div class="srec"><div class="st">试试这些关键词：</div>'+recHtml()+'</div>';
+        bindKw(resEl);
+      }
+      return;
+    }
+    // 管道 4：结果按 type 分组，组内按相关性排序
+    var groups={};
+    list.forEach(function(x){(groups[x.item.type]=groups[x.item.type]||[]).push(x);});
+    var types=Object.keys(groups).sort(function(a,b){return (TYPE_ORDER[a]||99)-(TYPE_ORDER[b]||99);});
+    var shown=0,html='';
+    types.forEach(function(t){
+      if(shown>=30)return;
+      var arr=groups[t].slice(0,Math.min(8,30-shown));shown+=arr.length;
+      html+='<div class="sgroup"><div class="sgroup-title">'+((TYPE_ICON[t]||'')?(TYPE_ICON[t]+' '):'')+
+        esc(TYPE_NAME[t]||t)+' <span class="cnt">'+groups[t].length+' 条</span></div>'+
+        '<div class="sgroup-items">'+arr.map(function(x){return cardHtml(x,hl);}).join('')+'</div></div>';
+    });
+    metaEl.textContent='找到 '+list.length+' 条相关内容 · 分 '+types.length+' 类 · 按相关度排序'+(list.length>origCount?'（含别名扩展）':'');
+    resEl.innerHTML=html;
+  }
+  var timer=null;
+  input.addEventListener('input',function(){clearTimeout(timer);timer=setTimeout(runSearch,120);});
+  input.addEventListener('keydown',function(e){if(e.key==='Enter'){clearTimeout(timer);runSearch();}});
+  clearBtn.addEventListener('click',function(){input.value='';clearBtn.classList.remove('show');resEl.innerHTML='';metaEl.textContent='✅ 已载入 '+library.length+' 条知识点，输入关键词开始搜索';input.focus();});
+  document.querySelectorAll('#searchFilters .chip').forEach(function(b){
+    b.addEventListener('click',function(){
+      var sub=b.getAttribute('data-sf-sub'),type=b.getAttribute('data-sf-type');
+      if(sub){filterSub=sub;document.querySelectorAll('#searchFilters .chip[data-sf-sub]').forEach(function(x){x.classList.toggle('on',x===b);});}
+      if(type){filterType=type;document.querySelectorAll('#searchFilters .chip[data-sf-type]').forEach(function(x){x.classList.toggle('on',x===b);});}
+      runSearch();
+    });
+  });
+  bindKw(document.querySelector('.searchhints'));
+  loadLibrary();
+})();
 </script>
 <script src="cloud-sync.js"></script>
 </body>

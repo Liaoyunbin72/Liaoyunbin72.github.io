@@ -1780,6 +1780,16 @@ function init(){
 }
 init();
 
+/* ---- 检索联动：?practice=<subject>-quiz-<索引> 直达对应闯关题 ---- */
+(function(){
+  var p=new URLSearchParams(location.search).get('practice');
+  if(!p)return;
+  var m=/^([a-z]+)-quiz-(\d+)$/.exec(p);
+  if(!m||m[1]!==SUBJECT)return;
+  var qid=Number(m[2]);
+  if(typeof QUIZ!=='undefined'&&QUIZ[qid])retryWrong(qid);
+})();
+
 /* ---- 错题主动召回：科目页顶部横幅（待复习>0 时出现，点击直达错题本） ---- */
 function renderReviewBanner(){
   const el=document.getElementById('reviewBanner');if(!el)return;
