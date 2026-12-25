@@ -248,7 +248,13 @@
   }
   function aiFriendlyError(err) {
     const raw = String((err && err.message) || err || '');
-    if (/AUTH|未登录|access token|401/i.test(raw)) return '请先登录学生账号，登录后就能用 AI 讲解。';
+    // callExplain 把网关层 401/403（学生登录态失效）统一标记为 AUTH: 前缀，须最先识别
+    if (/^AUTH:/.test(raw)) return '登录状态已失效，请点右下角「☁️」重新登录学生账号后再用 AI 讲解。';
+    // 云函数返回体里的 401「令牌已过期或验证不正确」是第三方模型 Key 的问题，不是学生没登录
+    if (/令牌已过期|验证不正确|API.?KEY|第三方模型|401|未授权/i.test(raw)) {
+      return 'AI 讲解暂不可用：模型密钥验证失败（401），请管理员在云开发控制台 →「第三方模型」重新填写正确的 API Key，保存后约 5 分钟生效。其他功能不受影响。';
+    }
+    if (/未登录|access token/i.test(raw)) return '请先登录学生账号，登录后就能用 AI 讲解。';
     if (/DISABLED|403|AI_MODEL_NOT_SUPPORTED|模型未开启套餐抵扣/i.test(raw)) {
       return 'AI 讲解暂未开通：当前云开发环境还没有开启大模型抵扣（返回 403）。管理员在云开发控制台 → AI+ 里开启模型后即可使用，其他功能不受影响。';
     }
@@ -354,6 +360,78 @@
     if (!payload) return;
     const p = Object.assign({ mode: 'knowledge', subject: SUBJECT_CN[payload.subject] || payload.subject || '' }, payload);
     aiOpen(p, Object.assign({ title: '🏷️ 知识点讲解' + (p.knowledge ? ' · ' + p.knowledge : ''), subtitle: 'AI 老师讲这个知识点，不复述题目答案' }, opts || {}));
+  }
+
+  // 常驻「✨ AI 老师」入口：输入任意知识点，或直接点一道待掌握错题让 AI 讲
+  function aiHub() {
+    const mask = aiModal();
+    if (!mask) return;
+    mask.classList.add('show');
+    aiBusySeq++;
+    document.getElementById('lpAiTitle').textContent = '✨ AI 老师 · 随时讲题';
+    const sub = document.getElementById('lpAiSub');
+    if (sub) sub.textContent = '输入想弄懂的知识点，或直接点一道错题';
+    const retry = document.getElementById('lpAiRetry');
+    if (retry) retry.style.display = 'none';
+    const body = document.getElementById('lpAiBody');
+
+    // 从当前页面文件名推断默认科目
+    const file = (location.pathname.split('/').pop() || '').toLowerCase();
+    const defSub = SUBJECTS.find(function (s) { return file.indexOf(s) === 0; }) || 'math';
+    const stateObj = readJSON(DB_KEY, null) || {};
+    const subs = stateObj.subjects || {};
+
+    let html = '<div class="lpAiHub">'
+      + '<div class="lpAiHubSec"><b>想弄懂哪个知识点？</b>'
+      + '<div class="lpAiHubIn">'
+      + '<select id="lpHubSub">' + SUBJECTS.map(function (s) {
+          return '<option value="' + s + '"' + (s === defSub ? ' selected' : '') + '>' + (SUBJECT_CN[s] || s) + '</option>';
+        }).join('') + '</select>'
+      + '<input id="lpHubKp" type="text" maxlength="60" placeholder="如：3 的倍数的特征">'
+      + '<button type="button" id="lpHubGo">讲讲</button>'
+      + '</div></div>';
+
+    const wrongs = [];
+    SUBJECTS.forEach(function (s) {
+      ((subs[s] && subs[s].wrong) || []).forEach(function (w) {
+        if (!w || w.mastered || (!w.question && !w.qid)) return;
+        wrongs.push({ s: s, w: w });
+      });
+    });
+    if (wrongs.length) {
+      html += '<div class="lpAiHubSec"><b>我的待掌握错题（' + wrongs.length + '）</b><div class="lpAiHubList">'
+        + wrongs.slice(0, 15).map(function (it, i) {
+            const title = String(it.w.question || ('第 ' + it.w.qid + ' 题')).replace(/\s+/g, ' ').slice(0, 62);
+            return '<button type="button" class="lpAiHubItem" data-i="' + i + '">[' + (SUBJECT_CN[it.s] || it.s) + '] ' + escHtml(title) + '</button>';
+          }).join('')
+        + '</div></div>';
+    } else {
+      html += '<div class="lpAiHubTip">错题本还是空的～ 闯关时答错会自动收进来，也可以直接在上方输入知识点提问。</div>';
+    }
+    html += '</div>';
+    body.innerHTML = html;
+
+    const go = document.getElementById('lpHubGo');
+    const kpIn = document.getElementById('lpHubKp');
+    const subSel = document.getElementById('lpHubSub');
+    function askKp() {
+      const kp = String(kpIn && kpIn.value || '').trim();
+      if (!kp) { if (kpIn) kpIn.focus(); return; }
+      const sj = subSel ? subSel.value : defSub;
+      aiOpen({ mode: 'knowledge', subject: SUBJECT_CN[sj] || sj, knowledge: kp },
+        { title: '🏷️ 知识点讲解 · ' + kp, subtitle: 'AI 老师讲这个知识点，不复述题目答案' });
+    }
+    if (go) go.onclick = askKp;
+    if (kpIn) kpIn.onkeydown = function (e) { if (e.key === 'Enter') askKp(); };
+    body.querySelectorAll('.lpAiHubItem').forEach(function (b) {
+      b.onclick = function () {
+        const it = wrongs[parseInt(b.dataset.i, 10)];
+        if (!it) return;
+        aiOpen({ mode: 'review', subject: SUBJECT_CN[it.s] || it.s, question: String(it.w.question || ''),
+          knowledge: it.w.rootCause || '', rootCause: it.w.rootCause || '', qid: String(it.w.qid || '') },
+          { title: '💡 AI 老师讲讲这道错题' });
+      };
+    });
   }
 
   // ---------- 进度读写与合并 ----------
@@ -641,7 +719,22 @@
     '#lpAiBody .aiSkip{flex:1;border:1px solid #dfe3f0;border-radius:10px;padding:9px 12px;background:#fff;color:#2b2d42;font-weight:700;font-size:13px;cursor:pointer}',
     '#lpAiModal .aiRow{display:flex;gap:8px;margin-top:14px;justify-content:flex-end}',
     '#lpAiModal .aiRow button{border:1px solid #dfe3f0;border-radius:10px;padding:8px 14px;background:#fff;color:#2b2d42;font-weight:700;font-size:13px;cursor:pointer}',
-    '#lpAiRetry{display:none}'
+    '#lpAiRetry{display:none}',
+    '#lpAiFab{position:fixed;right:80px;bottom:18px;z-index:9998;border:none;border-radius:999px;padding:0 16px;height:52px;',
+    'background:linear-gradient(135deg,#6c5ce7,#a29bfe);color:#fff;font-weight:800;font-size:14px;font-family:inherit;',
+    'box-shadow:0 6px 20px rgba(108,92,231,.38);cursor:pointer;display:flex;align-items:center;gap:4px;transition:transform .2s}',
+    '#lpAiFab:hover{transform:translateY(-2px) scale(1.03)}',
+    '#lpAiBody .lpAiHubSec{margin-bottom:14px}',
+    '#lpAiBody .lpAiHubSec b{display:block;font-size:13px;margin-bottom:6px;color:#2b2d42}',
+    '#lpAiBody .lpAiHubIn{display:flex;gap:6px;flex-wrap:wrap}',
+    '#lpAiBody .lpAiHubIn input{flex:1;min-width:140px;box-sizing:border-box;border:1px solid #dfe3f0;border-radius:10px;padding:8px 10px;font-size:13px;outline:none}',
+    '#lpAiBody .lpAiHubIn input:focus{border-color:#0984e3}',
+    '#lpAiBody .lpAiHubIn select{border:1px solid #dfe3f0;border-radius:10px;padding:8px;font-size:13px;background:#fff;color:#2b2d42}',
+    '#lpAiBody .lpAiHubIn button{border:none;border-radius:10px;padding:8px 14px;background:#0984e3;color:#fff;font-weight:700;font-size:13px;cursor:pointer}',
+    '#lpAiBody .lpAiHubList{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto}',
+    '#lpAiBody .lpAiHubItem{text-align:left;border:1px solid #e8e9f3;border-radius:10px;padding:8px 10px;background:#f7f9fd;color:#2b2d42;font-size:12.5px;cursor:pointer}',
+    '#lpAiBody .lpAiHubItem:hover{border-color:#a29bfe;background:#f3f0ff}',
+    '#lpAiBody .lpAiHubTip{font-size:12px;color:#8a8fa3;line-height:1.6}'
   ].join('');
 
   function ensureUI() {
@@ -661,6 +754,15 @@
       panel.classList.toggle('show');
       if (panel.classList.contains('show')) renderUI();
     };
+
+    // 常驻「✨ AI 老师」入口，首页与四科页面共用，无需绕进错题本找小按钮
+    const aiFab = document.createElement('button');
+    aiFab.id = 'lpAiFab';
+    aiFab.type = 'button';
+    aiFab.title = '让 AI 老师讲题或讲知识点';
+    aiFab.innerHTML = '✨ AI 老师';
+    aiFab.onclick = aiHub;
+    document.body.appendChild(aiFab);
 
     const panel = document.createElement('div');
     panel.id = 'lpCloudPanel';
@@ -895,7 +997,7 @@
     login, logout, syncNow, pullAndMerge, pushLocal,
     fetchRemote, mergeStates, normalizeState, fromEJSON,
     isConfigured, isLoggedIn,
-    aiExplain, aiPromptReview, aiOpen, callExplain
+    aiExplain, aiPromptReview, aiOpen, aiHub, callExplain
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
