@@ -93,6 +93,13 @@ footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:28px;line-heigh
 .backup input[type=file]{display:none}
 .tipline{font-size:12px;color:var(--sub);margin-top:12px;line-height:1.7}
 @media(max-width:860px){.ovgrid{grid-template-columns:1fr}}
+.drgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.drgrid .ovcard{display:block;text-decoration:none;color:inherit;transition:.16s}
+.drgrid .ovcard:hover{transform:translateY(-2px);border-color:var(--p2)}
+.drgrid .ovcard .feat{font-size:13px;font-weight:700;color:var(--ink);margin:5px 0}
+.drgrid .ovcard .note{font-size:11.5px;color:var(--sub);line-height:1.55;margin-top:4px}
+@media(max-width:860px){.drgrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.drgrid{grid-template-columns:1fr}}
 
 /* 知识点检索 */
 .searchbox{margin-top:22px;background:#fff;border-radius:20px;padding:20px 22px;box-shadow:var(--shadow)}
@@ -212,6 +219,8 @@ footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:28px;line-heigh
         <span>139 道闯关题</span>
         <span>73 张速记卡</span>
         <span>22 条口诀</span>
+        <span>✍️ 字词默写</span>
+        <span>📖 必背默写</span>
         <span>错题本</span>
       </div>
       <p class="card-status" id="status-chinese">加载中…</p>
@@ -228,6 +237,8 @@ footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:28px;line-heigh
         <span>72 张速记卡</span>
         <span>16 组公式</span>
         <span>21 条口诀</span>
+        <span>🧮 计算练习</span>
+        <span>🧠 应用题</span>
       </div>
       <p class="card-status" id="status-math">加载中…</p>
       <span class="go">进入数学 →</span>
@@ -243,6 +254,8 @@ footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:28px;line-heigh
         <span>9 组语法易错 + 27 道小测</span>
         <span>24 道听力 · 40 句口语跟读</span>
         <span>136 道闯关题 · 79 张卡</span>
+        <span>🔤 单词听写</span>
+        <span>🃏 认读自测</span>
       </div>
       <p class="card-status" id="status-english">加载中…</p>
       <span class="go">进入英语 →</span>
@@ -256,6 +269,7 @@ footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:28px;line-heigh
       <div class="tags">
         <span>36 道闯关题</span>
         <span>46 张速记卡</span>
+        <span>🔬 图形讲解（5 个互动实验）</span>
         <span>错题本</span>
       </div>
       <p class="card-status" id="status-science">加载中…</p>
@@ -263,6 +277,38 @@ footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:28px;line-heigh
     </a>
   </div>
 
+  <section class="overview">
+    <h2>🧩 专项练习 · 每科都有新玩法</h2>
+    <div class="sub">进入任意一科后，点顶部「🧩 专项练习」标签即可使用。先补内容形态，再练熟：默写、计算、应用题、图形讲解都在这里。</div>
+    <div class="drgrid">
+      <a class="ovcard" href="chinese.html">
+        <div class="name">📖 语文</div>
+        <div class="feat">✍️ 字词默写（听写流）</div>
+        <div class="note">看拼音、听读音 → 写词语 → 逐字批改，写错的词进错词本，下次优先重练。</div>
+        <div class="feat" style="margin-top:10px">📖 必背默写（填空式）</div>
+        <div class="note">古诗、课文关键句挖空补写，比整篇默写门槛低，逐空批改。</div>
+      </a>
+      <a class="ovcard" href="math.html">
+        <div class="name">📐 数学</div>
+        <div class="feat">🧮 计算练习（每次新题）</div>
+        <div class="note">小数加减乘除、解方程、分数加减、简便运算随机生成，附分步解析与典型错误。</div>
+        <div class="feat" style="margin-top:10px">🧠 应用题（按方法生成）</div>
+        <div class="note">归一、和差倍、鸡兔同笼、行程、植树、盈亏、年龄等 13 种模型，参数化不重样。</div>
+      </a>
+      <a class="ovcard" href="english.html">
+        <div class="name">🔤 英语</div>
+        <div class="feat">🔤 单词听写（拼写）</div>
+        <div class="note">看中文、听发音 → 拼写英文 → 自动批改，错词进错词本。</div>
+        <div class="feat" style="margin-top:10px">🃏 单词认读（遮罩自测）</div>
+        <div class="note">英→中 / 中→英 双向遮罩卡片，先回忆再翻面，不会的自动排回队尾。</div>
+      </a>
+      <a class="ovcard" href="science.html">
+        <div class="name">🔬 科学</div>
+        <div class="feat">🔬 图形讲解（互动动画）</div>
+        <div class="note">月相变化、太阳系、光的传播与影子、杠杆平衡、光合作用，拖滑块、点图形看原理。</div>
+      </a>
+    </div>
+  </section>
 
   <section class="overview">
     <h2>📊 学习总览</h2>
