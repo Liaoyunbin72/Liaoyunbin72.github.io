@@ -273,48 +273,161 @@
   }
 
   function aiModal() { return document.getElementById('lpAiMask'); }
-  // ---------- 语音朗读：浏览器原生 speechSynthesis，零成本、无需密钥 ----------
+  // ---------- 语音朗读：原生 speechSynthesis 优先，无声时自动切云端 Edge TTS 兜底 ----------
   let aiSpeechOn = false;
+  let aiSpeechSeq = 0;
+  let aiAudioEl = null;
+  const aiUtterances = []; // 全局持有引用，防止部分浏览器提前回收导致无声
+  const aiAudioCache = {}; // 文本 → { audio, mime }，避免同一讲解重复生成
+  function aiVoiceList() {
+    try { return (window.speechSynthesis && window.speechSynthesis.getVoices()) || []; }
+    catch (e) { return []; }
+  }
+  if (typeof window !== 'undefined' && window.speechSynthesis) {
+    try { window.speechSynthesis.onvoiceschanged = aiVoiceList; } catch (e) {}
+  }
+  function aiStopAudio() {
+    if (aiAudioEl) {
+      try { aiAudioEl.onended = null; aiAudioEl.onerror = null; aiAudioEl.pause(); aiAudioEl.src = ''; } catch (e) {}
+      aiAudioEl = null;
+    }
+  }
   function aiStopSpeak() {
+    aiSpeechSeq++;
     aiSpeechOn = false;
+    aiUtterances.length = 0;
+    aiStopAudio();
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
     const b = document.getElementById('lpAiSpeak');
-    if (b) { b.textContent = '🔊 语音朗读'; b.classList.remove('speaking'); }
+    if (b) { b.textContent = '🔊 语音朗读'; b.classList.remove('speaking'); b.title = ''; }
+  }
+  // 云端兜底：调云函数 tts 模式（edge-tts 生成 mp3 base64，密钥不出云端）
+  function callSpeak(text) {
+    return request('POST', gateway() + '/v1/functions/' + FN_EXPLAIN, { mode: 'tts', text: String(text || '').slice(0, 1000) }, true)
+      .then(function (res) {
+        if (res && res.ok && res.audio) return res;
+        const msg = (res && (res.code ? res.code + ':' : '') + (res.error || '')) || '语音生成失败';
+        throw new Error(msg);
+      });
+  }
+  function aiBase64ToBlobUrl(b64, mime) {
+    try {
+      const bin = atob(b64);
+      const len = bin.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+      return URL.createObjectURL(new Blob([bytes], { type: mime || 'audio/mpeg' }));
+    } catch (e) { return 'data:' + (mime || 'audio/mpeg') + ';base64,' + b64; }
+  }
+  function aiSpeakCloud(text, btn, mySeq) {
+    function play(item) {
+      if (mySeq !== aiSpeechSeq || !aiSpeechOn) return;
+      aiStopAudio();
+      let a;
+      try {
+        if (!item.url) item.url = aiBase64ToBlobUrl(item.audio, item.mime);
+        a = new Audio(item.url);
+      }
+      catch (e) { aiStopSpeak(); if (btn) btn.textContent = '🔇 语音播放失败'; return; }
+      aiAudioEl = a;
+      a.onended = function () { if (mySeq === aiSpeechSeq) aiStopSpeak(); };
+      a.onerror = function () {
+        if (mySeq !== aiSpeechSeq) return;
+        aiStopSpeak();
+        if (btn) { btn.textContent = '🔇 语音播放失败'; btn.title = '请检查网络后重试'; }
+      };
+      const p = a.play();
+      if (p && p.then) {
+        p.then(function () {
+          if (btn && mySeq === aiSpeechSeq) btn.textContent = '⏹ 停止朗读';
+        }).catch(function () {
+          if (mySeq !== aiSpeechSeq) return;
+          aiStopSpeak();
+          if (btn) { btn.textContent = '🔇 点我再试一次朗读'; btn.title = '浏览器拦截了自动播放，请再点一次按钮'; }
+        });
+      }
+    }
+    const cached = aiAudioCache[text];
+    if (cached) { play(cached); return; }
+    if (btn) btn.textContent = '⏳ 正在准备语音…';
+    callSpeak(text).then(function (res) {
+      if (mySeq !== aiSpeechSeq || !aiSpeechOn) return;
+      const item = { audio: res.audio, mime: res.mime };
+      aiAudioCache[text] = item;
+      play(item);
+    }).catch(function (err) {
+      if (mySeq !== aiSpeechSeq) return;
+      aiStopSpeak();
+      if (btn) {
+        btn.textContent = '🔇 语音暂不可用';
+        btn.title = '朗读失败：' + String((err && err.message) || err).slice(0, 80);
+      }
+    });
   }
   function aiSpeak(text, btn) {
-    const synth = window.speechSynthesis;
-    if (!synth || typeof SpeechSynthesisUtterance === 'undefined') {
-      if (btn) { btn.textContent = '当前浏览器不支持朗读'; btn.disabled = true; }
-      return;
-    }
     if (aiSpeechOn) { aiStopSpeak(); return; }
+    const synth = window.speechSynthesis;
+    const canNative = !!(synth && typeof SpeechSynthesisUtterance !== 'undefined');
     // 去掉 emoji 与 Markdown 标记，按句切分逐句朗读（长文本一次朗读易被截断/超时）
     const clean = String(text || '')
       .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
       .replace(/[*`#_>]+/g, '')
       .replace(/\s+/g, ' ').trim();
+    if (!clean) return;
     const parts = clean.match(/[^。！？；.!?;：:\n]+[。！？；.!?;：:\n]?/g) || [clean];
     if (!parts.length) return;
+    aiStopSpeak(); // 先清遗留队列，规避 Chrome 语音队列卡顿
+    const mySeq = aiSpeechSeq;
     aiSpeechOn = true;
-    if (btn) { btn.textContent = '⏹ 停止朗读'; btn.classList.add('speaking'); }
-    let voice = null;
-    try {
-      const vs = synth.getVoices() || [];
-      voice = vs.find(function (v) { return /zh[-_]?CN/i.test(v.lang); })
-        || vs.find(function (v) { return /^zh/i.test(v.lang); });
-    } catch (e) {}
+    if (btn) { btn.classList.add('speaking'); btn.title = ''; }
+
+    if (!canNative) { // 不支持原生朗读 → 直接云端
+      if (btn) btn.textContent = '⏳ 正在准备语音…';
+      aiSpeakCloud(text, btn, mySeq);
+      return;
+    }
+
+    if (btn) btn.textContent = '⏹ 停止朗读';
+    // 语音列表异步加载：首次为空时先预热一次空朗读，触发引擎就绪
+    const vs = aiVoiceList();
+    if (!vs.length) {
+      try { synth.speak(new SpeechSynthesisUtterance('')); } catch (e) {}
+    }
+    const voice = vs.find(function (v) { return /zh[-_]?CN/i.test(v.lang); })
+      || vs.find(function (v) { return /^zh/i.test(v.lang); }) || null;
     let idx = 0;
+    let started = false;
+    let diag = null;
+    function cancelNative() {
+      try { synth.cancel(); } catch (e) {}
+      aiUtterances.length = 0;
+    }
+    function fallbackCloud() { // 原生没出声 → 自动切云端，不打扰用户
+      if (mySeq !== aiSpeechSeq || !aiSpeechOn) return;
+      clearTimeout(diag);
+      cancelNative();
+      if (btn) btn.textContent = '⏳ 正在准备语音…';
+      aiSpeakCloud(text, btn, mySeq);
+    }
+    // 2 秒内没有任何一句开始朗读 → 判为设备无中文语音/被拦截，自动走云端
+    diag = setTimeout(function () {
+      if (mySeq !== aiSpeechSeq || !aiSpeechOn || started) return;
+      fallbackCloud();
+    }, 2000);
     function next() {
-      if (!aiSpeechOn) return;
-      if (idx >= parts.length) { aiStopSpeak(); return; }
+      if (mySeq !== aiSpeechSeq || !aiSpeechOn) return;
+      if (idx >= parts.length) { clearTimeout(diag); aiStopSpeak(); return; }
       const u = new SpeechSynthesisUtterance(parts[idx++]);
       u.lang = 'zh-CN';
       if (voice) u.voice = voice;
       u.rate = 0.92;
       u.pitch = 1;
+      u.volume = 1;
+      u.onstart = function () { started = true; clearTimeout(diag); };
       u.onend = next;
-      u.onerror = aiStopSpeak;
-      try { synth.speak(u); } catch (e) { aiStopSpeak(); }
+      u.onerror = function () { fallbackCloud(); };
+      aiUtterances.push(u);
+      try { synth.speak(u); } catch (e) { fallbackCloud(); }
     }
     next();
   }
@@ -326,9 +439,9 @@
   }
   function aiRenderText(text) {
     const body = document.getElementById('lpAiBody');
-    const canSpeak = !!(window.speechSynthesis && typeof SpeechSynthesisUtterance !== 'undefined');
+    // 原生朗读不可用时云端会兜底，按钮始终显示
     body.innerHTML = '<div class="lpAiText">' + escHtml(text) + '</div>'
-      + (canSpeak ? '<div class="lpAiSpeakRow"><button type="button" id="lpAiSpeak" class="lpAiSpeakBtn">🔊 语音朗读</button></div>' : '')
+      + '<div class="lpAiSpeakRow"><button type="button" id="lpAiSpeak" class="lpAiSpeakBtn">🔊 语音朗读</button></div>'
       + '<div class="lpAiFoot">以上由 AI 生成，仅供学习参考，以老师讲解为准。</div>';
     const sb = document.getElementById('lpAiSpeak');
     if (sb) sb.onclick = function () { aiSpeak(text, sb); };
