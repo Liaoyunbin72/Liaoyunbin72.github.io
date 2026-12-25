@@ -273,19 +273,70 @@
   }
 
   function aiModal() { return document.getElementById('lpAiMask'); }
+  // ---------- 语音朗读：浏览器原生 speechSynthesis，零成本、无需密钥 ----------
+  let aiSpeechOn = false;
+  function aiStopSpeak() {
+    aiSpeechOn = false;
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+    const b = document.getElementById('lpAiSpeak');
+    if (b) { b.textContent = '🔊 语音朗读'; b.classList.remove('speaking'); }
+  }
+  function aiSpeak(text, btn) {
+    const synth = window.speechSynthesis;
+    if (!synth || typeof SpeechSynthesisUtterance === 'undefined') {
+      if (btn) { btn.textContent = '当前浏览器不支持朗读'; btn.disabled = true; }
+      return;
+    }
+    if (aiSpeechOn) { aiStopSpeak(); return; }
+    // 去掉 emoji 与 Markdown 标记，按句切分逐句朗读（长文本一次朗读易被截断/超时）
+    const clean = String(text || '')
+      .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
+      .replace(/[*`#_>]+/g, '')
+      .replace(/\s+/g, ' ').trim();
+    const parts = clean.match(/[^。！？；.!?;：:\n]+[。！？；.!?;：:\n]?/g) || [clean];
+    if (!parts.length) return;
+    aiSpeechOn = true;
+    if (btn) { btn.textContent = '⏹ 停止朗读'; btn.classList.add('speaking'); }
+    let voice = null;
+    try {
+      const vs = synth.getVoices() || [];
+      voice = vs.find(function (v) { return /zh[-_]?CN/i.test(v.lang); })
+        || vs.find(function (v) { return /^zh/i.test(v.lang); });
+    } catch (e) {}
+    let idx = 0;
+    function next() {
+      if (!aiSpeechOn) return;
+      if (idx >= parts.length) { aiStopSpeak(); return; }
+      const u = new SpeechSynthesisUtterance(parts[idx++]);
+      u.lang = 'zh-CN';
+      if (voice) u.voice = voice;
+      u.rate = 0.92;
+      u.pitch = 1;
+      u.onend = next;
+      u.onerror = aiStopSpeak;
+      try { synth.speak(u); } catch (e) { aiStopSpeak(); }
+    }
+    next();
+  }
   function closeAi() {
+    aiStopSpeak();
     const m = aiModal();
     if (m) m.classList.remove('show');
     aiBusySeq++;
   }
   function aiRenderText(text) {
     const body = document.getElementById('lpAiBody');
+    const canSpeak = !!(window.speechSynthesis && typeof SpeechSynthesisUtterance !== 'undefined');
     body.innerHTML = '<div class="lpAiText">' + escHtml(text) + '</div>'
+      + (canSpeak ? '<div class="lpAiSpeakRow"><button type="button" id="lpAiSpeak" class="lpAiSpeakBtn">🔊 语音朗读</button></div>' : '')
       + '<div class="lpAiFoot">以上由 AI 生成，仅供学习参考，以老师讲解为准。</div>';
+    const sb = document.getElementById('lpAiSpeak');
+    if (sb) sb.onclick = function () { aiSpeak(text, sb); };
     const retry = document.getElementById('lpAiRetry');
     if (retry) retry.style.display = 'inline-block';
   }
   function aiRenderErr(text) {
+    aiStopSpeak();
     const body = document.getElementById('lpAiBody');
     body.innerHTML = '<div class="lpAiErr">' + escHtml(text) + '</div>';
     const retry = document.getElementById('lpAiRetry');
@@ -293,6 +344,7 @@
   }
   function aiOpen(payload, opts) {
     opts = opts || {};
+    aiStopSpeak();
     const mask = aiModal();
     if (!mask) return;
     aiLastPayload = payload;
@@ -708,6 +760,9 @@
     '#lpAiSub{font-size:12px;color:#8a8fa3;margin-bottom:8px}',
     '#lpAiBody{font-size:14px;line-height:1.7;min-height:60px}',
     '#lpAiBody .lpAiText{white-space:pre-wrap;background:#f7f9fd;border-radius:12px;padding:12px 14px}',
+    '#lpAiBody .lpAiSpeakRow{margin-top:10px}',
+    '#lpAiBody .lpAiSpeakBtn{border:1px solid #c9c2ff;border-radius:999px;padding:7px 14px;background:#f3f0ff;color:#5b4bd6;font-weight:700;font-size:13px;cursor:pointer}',
+    '#lpAiBody .lpAiSpeakBtn.speaking{background:#6c5ce7;color:#fff;border-color:#6c5ce7}',
     '#lpAiBody .lpAiFoot{font-size:11px;color:#8a8fa3;margin-top:8px}',
     '#lpAiBody .lpAiErr{background:#fff5e8;color:#b36100;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.6}',
     '#lpAiBody .lpAiLoading{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:#6b6f83;font-size:13px;padding:8px 2px}',
