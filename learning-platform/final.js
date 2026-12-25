@@ -33,17 +33,55 @@
   }
   function qKey(q) { return (q.q || '').slice(0, 40); }
 
-  // ---------- 本地存储 ----------
-  var KEY = 'lp_final_v1';
-  function loadStore() {
+  // ---------- 存储：挂在统一数据层 DB_KEY 的 final 字段，随 cloud-sync.js 自动云同步 ----------
+  var DB_KEY = (window.PlatformStore && window.PlatformStore.DB_KEY) || 'lp_longgao_platform_v2';
+  var FINAL_FIELD = 'final';
+  var LEGACY_KEY = 'lp_final_v1';
+  var PLAN_KEY = 'lp_final_plan_v1';
+  function rootState() {
+    var root = null;
+    try { root = JSON.parse(localStorage.getItem(DB_KEY) || 'null'); } catch (e) {}
+    if (!root || typeof root !== 'object' || !root.version || !root.subjects) {
+      root = window.PlatformStore ? window.PlatformStore.loadState() : { version: 2, subjects: {} };
+    }
+    return root;
+  }
+  function saveStoreToRoot(st) {
     try {
-      var d = JSON.parse(localStorage.getItem(KEY) || 'null');
-      if (d && typeof d === 'object') { if (!d.wrongs) d.wrongs = {}; if (!d.best) d.best = {}; return d; }
+      var root = rootState();
+      root[FINAL_FIELD] = { wrongs: st.wrongs, best: st.best, plan: st.plan };
+      localStorage.setItem(DB_KEY, JSON.stringify(root));
+      return true;
+    } catch (e) { return false; }
+  }
+  function loadStore() {
+    var base = { wrongs: {}, best: {}, plan: {} };
+    var migrated = false;
+    try {
+      var old = JSON.parse(localStorage.getItem(LEGACY_KEY) || 'null');
+      if (old && typeof old === 'object') {
+        if (old.wrongs && typeof old.wrongs === 'object') { base.wrongs = old.wrongs; migrated = true; }
+        if (old.best && typeof old.best === 'object') { base.best = old.best; migrated = true; }
+        localStorage.removeItem(LEGACY_KEY);
+      }
+      var oldPlan = JSON.parse(localStorage.getItem(PLAN_KEY) || 'null');
+      if (oldPlan && typeof oldPlan === 'object') { base.plan = oldPlan; migrated = true; localStorage.removeItem(PLAN_KEY); }
     } catch (e) {}
-    return { wrongs: {}, best: {} };
+    var f = rootState()[FINAL_FIELD];
+    if (f && typeof f === 'object') {
+      if (f.wrongs && typeof f.wrongs === 'object') base.wrongs = f.wrongs;
+      if (f.best && typeof f.best === 'object') base.best = f.best;
+      if (f.plan && typeof f.plan === 'object') base.plan = f.plan;
+    }
+    if (!base.wrongs || typeof base.wrongs !== 'object') base.wrongs = {};
+    if (!base.best || typeof base.best !== 'object') base.best = {};
+    if (!base.plan || typeof base.plan !== 'object') base.plan = {};
+    var st = { wrongs: base.wrongs, best: base.best, plan: base.plan };
+    if (migrated) saveStoreToRoot(st);
+    return st;
   }
   var STORE = loadStore();
-  function saveStore() { try { localStorage.setItem(KEY, JSON.stringify(STORE)); } catch (e) {} }
+  function saveStore() { saveStoreToRoot(STORE); }
   function wrongsOf(sub) { if (!Array.isArray(STORE.wrongs[sub])) STORE.wrongs[sub] = []; return STORE.wrongs[sub]; }
   function addWrong(sub, item) {
     var list = wrongsOf(sub);
@@ -66,11 +104,8 @@
   }
   function clearWrongs(sub) { STORE.wrongs[sub] = []; saveStore(); }
 
-  var PLAN_KEY = 'lp_final_plan_v1';
-  function loadPlan() {
-    try { var d = JSON.parse(localStorage.getItem(PLAN_KEY) || '{}'); return d && typeof d === 'object' ? d : {}; } catch (e) { return {}; }
-  }
-  function savePlan(d) { try { localStorage.setItem(PLAN_KEY, JSON.stringify(d)); } catch (e) {} }
+  function loadPlan() { return STORE.plan; }
+  function savePlan(d) { STORE.plan = d; saveStore(); }
 
   // ---------- 判题 ----------
   function normAns(s) {
@@ -284,7 +319,7 @@
     var done = 0;
     for (var i = 0; i < d.plan.length; i++) if (subPlan[i]) done++;
     var box = $('#sec-plan');
-    box.innerHTML = '<div class="sec-h"><h2>🗓️ 考前 7 天冲刺计划</h2><div class="sec-sub">每天 15–20 分钟，做完打个勾（保存在本机）。已完成 <b id="planDone">' + done + '</b> / ' + d.plan.length + ' 天。</div></div>'
+    box.innerHTML = '<div class="sec-h"><h2>🗓️ 考前 7 天冲刺计划</h2><div class="sec-sub">每天 15–20 分钟，做完打个勾（登录学生账号后自动同步到云端）。已完成 <b id="planDone">' + done + '</b> / ' + d.plan.length + ' 天。</div></div>'
       + '<div class="fcard plancard">' + d.plan.map(function (t, idx) {
         return '<label class="plan-item' + (subPlan[idx] ? ' done' : '') + '"><input type="checkbox" data-plan="' + idx + '"' + (subPlan[idx] ? ' checked' : '') + '><span>' + esc(t) + '</span></label>';
       }).join('') + '</div>';
@@ -329,7 +364,7 @@
     var box = $('#sec-wrongs');
     var countEl = $('#wcount');
     if (countEl) countEl.textContent = list.length ? '（' + list.length + '）' : '';
-    var html = '<div class="sec-h"><h2>📕 本页错题</h2><div class="sec-sub">模拟卷和小测做错、或者填空没写对的题会收在这里（只保存在本机，最多 60 题）。</div></div>';
+    var html = '<div class="sec-h"><h2>📕 本页错题</h2><div class="sec-sub">模拟卷和小测做错、或者填空没写对的题会收在这里（每科最多 60 题，登录学生账号后自动同步到云端）。</div></div>';
     if (!list.length) {
       html += '<div class="fcard emptycard">还没有错题。去做一套模拟卷或练一个单元，错题会自动出现在这里。</div>';
     } else {
@@ -598,6 +633,19 @@
     });
     window.scrollTo({ top: Math.max(0, $('#sec-paper').offsetTop - 20), behavior: 'smooth' });
   }
+
+  // ---------- 云端数据拉回后刷新视图 ----------
+  function syncFromCloud() {
+    var f = rootState()[FINAL_FIELD];
+    if (!f || typeof f !== 'object') return;
+    var cur = JSON.stringify({ wrongs: STORE.wrongs, best: STORE.best, plan: STORE.plan });
+    var inc = JSON.stringify({ wrongs: f.wrongs || {}, best: f.best || {}, plan: f.plan || {} });
+    if (cur === inc) return;
+    STORE.wrongs = f.wrongs || {}; STORE.best = f.best || {}; STORE.plan = f.plan || {};
+    PLAN = STORE.plan;
+    renderAll();
+  }
+  window.addEventListener('platform:state', syncFromCloud);
 
   // ---------- 初始化 ----------
   function init() {

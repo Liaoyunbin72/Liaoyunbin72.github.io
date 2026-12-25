@@ -24,6 +24,9 @@
   // 因此云端固定只写这 3 行，把 science 打包进 chinese 行的 state_json.__extra 字段，读取时解包。
   const DB_SUBJECTS = ['chinese', 'math', 'english'];
   const EXTRA_FIELD = '__extra';
+  // 期末冲刺（模拟卷成绩/错题/7天打卡）不属于四科进度表，同样打包进 chinese 行的 __extra.final，
+  // 这样不改动数据库 CHECK 约束，就能和平台错题一起云同步。
+  const FINAL_FIELD = 'final';
 
   const DEFAULT_CONFIG = {
     env: 'wonderful-planarian-d4b4568c9394', // CloudBase 环境 ID（体验版，ap-shanghai）
@@ -600,8 +603,58 @@
   }
 
   // ---------- 进度读写与合并 ----------
+  function normalizeFinal(f) {
+    const out = { wrongs: {}, best: {}, plan: {} };
+    if (!f || typeof f !== 'object') return out;
+    if (f.wrongs && typeof f.wrongs === 'object') {
+      SUBJECTS.forEach(function (s) {
+        if (Array.isArray(f.wrongs[s])) out.wrongs[s] = f.wrongs[s].slice(0, 60);
+      });
+    }
+    if (f.best && typeof f.best === 'object') out.best = Object.assign({}, f.best);
+    if (f.plan && typeof f.plan === 'object') {
+      SUBJECTS.forEach(function (s) {
+        const p = f.plan[s];
+        if (Array.isArray(p)) out.plan[s] = p.slice(0, 30);
+        else if (p && typeof p === 'object') {
+          const arr = [];
+          Object.keys(p).forEach(function (k) { arr[Number(k)] = !!p[k]; });
+          out.plan[s] = arr;
+        }
+      });
+    }
+    return out;
+  }
+  function mergeFinal(a, b) {
+    const A = normalizeFinal(a), B = normalizeFinal(b);
+    const out = { wrongs: {}, best: {}, plan: {} };
+    SUBJECTS.forEach(function (s) {
+      const map = new Map();
+      (A.wrongs[s] || []).concat(B.wrongs[s] || []).forEach(function (w) {
+        if (!w || w.k == null) return;
+        const key = String(w.k);
+        const cur = map.get(key);
+        const ta = Number(w.at) || 0, tc = cur ? (Number(cur.at) || 0) : -1;
+        if (!cur || ta > tc || (ta === tc && (Number(w.n) || 0) > (Number(cur.n) || 0))) {
+          map.set(key, Object.assign({}, cur || {}, w));
+        }
+      });
+      out.wrongs[s] = Array.from(map.values())
+        .sort(function (x, y) { return (Number(y.at) || 0) - (Number(x.at) || 0); }).slice(0, 60);
+      const x = A.best[s], y = B.best[s];
+      if (x && y) out.best[s] = (Number(y.score) || 0) > (Number(x.score) || 0) ? y : x;
+      else if (x || y) out.best[s] = x || y;
+      const pa = A.plan[s] || [], pb = B.plan[s] || [];
+      const len = Math.max(pa.length, pb.length);
+      const p = new Array(len).fill(false);
+      pa.forEach(function (v, i) { p[i] = !!v; });
+      pb.forEach(function (v, i) { if (v) p[i] = true; });
+      if (len) out.plan[s] = p;
+    });
+    return out;
+  }
   function normalizeState(st) {
-    const out = { version: 2, subjects: {} };
+    const out = { version: 2, subjects: {}, final: normalizeFinal(st && st[FINAL_FIELD]) };
     SUBJECTS.forEach(function (s) {
       const x = (st && st.subjects && st.subjects[s]) || {};
       out.subjects[s] = {
@@ -642,7 +695,7 @@
   }
   function mergeStates(local, remote) {
     const L = normalizeState(local), R = normalizeState(remote);
-    const out = { version: 2, subjects: {} };
+    const out = { version: 2, subjects: {}, final: null };
     let changed = false;
     SUBJECTS.forEach(function (s) {
       const a = L.subjects[s], b = R.subjects[s];
@@ -653,6 +706,9 @@
       out.subjects[s] = { progress: progress, lastPracticeAt: lastPracticeAt, wrong: wrong, done: done };
       if (JSON.stringify(out.subjects[s]) !== JSON.stringify(a)) changed = true;
     });
+    const fin = mergeFinal(L[FINAL_FIELD], R[FINAL_FIELD]);
+    out[FINAL_FIELD] = fin;
+    if (JSON.stringify(fin) !== JSON.stringify(L[FINAL_FIELD])) changed = true;
     return { state: out, changed: changed };
   }
 
@@ -680,6 +736,7 @@
           SUBJECTS.forEach(function (s) {
             if (s !== 'chinese' && extra[s] && typeof extra[s] === 'object') st.subjects[s] = extra[s];
           });
+          if (extra[FINAL_FIELD] && typeof extra[FINAL_FIELD] === 'object') st[FINAL_FIELD] = extra[FINAL_FIELD];
         }
         st.subjects[r.subject] = doc;
       }
@@ -705,6 +762,9 @@
     SUBJECTS.forEach(function (s) {
       if (DB_SUBJECTS.indexOf(s) < 0) extra[s] = subjects[s] || {};
     });
+    if (snapshot && snapshot[FINAL_FIELD] && typeof snapshot[FINAL_FIELD] === 'object') {
+      extra[FINAL_FIELD] = snapshot[FINAL_FIELD];
+    }
     const rows = DB_SUBJECTS.map(function (s) {
       const doc = Object.assign({}, subjects[s] || {});
       if (s === 'chinese') {
