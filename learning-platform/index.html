@@ -100,6 +100,18 @@ footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:28px;line-heigh
 .drgrid .ovcard:hover{transform:translateY(-2px);border-color:var(--p2)}
 .drgrid .ovcard .feat{font-size:13px;font-weight:700;color:var(--ink);margin:5px 0}
 .drgrid .ovcard .note{font-size:11.5px;color:var(--sub);line-height:1.55;margin-top:4px}
+.examgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+.examcard{display:flex;flex-direction:column;text-decoration:none;color:inherit;background:linear-gradient(180deg,#f3fbf8,#fff 46%);border:1.5px solid #d7f0e5;border-radius:18px;padding:16px 15px;box-shadow:0 6px 18px rgba(11,125,107,.08);transition:.16s}
+.examcard:hover{transform:translateY(-2px);border-color:#74d3b8;box-shadow:0 10px 24px rgba(11,125,107,.14)}
+.examcard .ex-ic{font-size:24px;line-height:1}
+.examcard .ex-name{font-size:14.5px;font-weight:800;color:#0b6b5b;margin-top:6px}
+.examcard .ex-note{font-size:12px;color:var(--sub);line-height:1.6;margin-top:5px;flex:1}
+.examcard .ex-go{font-size:12.5px;font-weight:800;color:#0b7d6b;margin-top:9px}
+.hero-cta{margin-top:14px;position:relative;z-index:1}
+.hero-cta a{display:inline-block;background:#fff;color:#0984e3;font-weight:800;font-size:14px;padding:9px 16px;border-radius:12px;text-decoration:none;box-shadow:0 6px 16px rgba(0,0,0,.12);transition:.15s}
+.hero-cta a:hover{transform:translateY(-1px)}
+@media(max-width:860px){.examgrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.examgrid{grid-template-columns:1fr}}
 @media(max-width:860px){.drgrid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.drgrid{grid-template-columns:1fr}}
 
@@ -168,6 +180,7 @@ footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:28px;line-heigh
     <h1>🚀 五年级速成宝典</h1>
     <p>语数英科四科，一个入口。想学哪科点哪科，进度各自独立保存。</p>
     <div class="hint">👇 请选择要学习的科目：📖 语文 / 📐 数学 / 🔤 英语（建议：先闯关测漏洞 → 只攻错题 → 睡前翻速记卡和口诀）</div>
+    <div class="hero-cta"><a href="final.html">🏁 期末冲刺专题 → 考点地图 · 必背清单 · 模拟卷</a></div>
   </header>
 
 <section class="searchbox" id="searchbox">
@@ -278,6 +291,37 @@ footer{text-align:center;color:#a8a8bb;font-size:12px;margin-top:28px;line-heigh
       <span class="go">进入科学 →</span>
     </a>
   </div>
+
+  <section class="overview examsec">
+    <h2>🏁 期末冲刺 · 对照课本文库重新梳理</h2>
+    <div class="sub">根据 IMA 知识库里的课本 PDF + 平台题库整理：每科都有「单元考点地图 → 必背必考清单 → 期末模拟卷（随机组卷、自动批改）→ 本页错题 → 考前 7 天计划」。</div>
+    <div class="examgrid">
+      <a class="examcard" href="final.html?subject=chinese">
+        <div class="ex-ic">📖</div>
+        <div class="ex-name">语文 · 期末冲刺</div>
+        <div class="ex-note">人教 2024 版 8 个单元 · 古诗默写 · 作者与课文 · 说明方法 · 阅读考点</div>
+        <div class="ex-go">开始复习 →</div>
+      </a>
+      <a class="examcard" href="final.html?subject=math">
+        <div class="ex-ic">📐</div>
+        <div class="ex-name">数学 · 期末冲刺</div>
+        <div class="ex-note">北师大版五上 8 个单元 · 面积公式 · 小数乘法 · 倍数因数 · 鸡兔同笼</div>
+        <div class="ex-go">开始复习 →</div>
+      </a>
+      <a class="examcard" href="final.html?subject=english">
+        <div class="ex-ic">🔤</div>
+        <div class="ex-name">英语 · 期末冲刺</div>
+        <div class="ex-note">沪教牛津版 8 个单元 · be going to / will · 节日 · 环保 · 音乐感受</div>
+        <div class="ex-go">开始复习 →</div>
+      </a>
+      <a class="examcard" href="final.html?subject=science">
+        <div class="ex-ic">🔬</div>
+        <div class="ex-name">科学 · 期末冲刺</div>
+        <div class="ex-note">12 个单元核心概念 · 实验控制变量 · 热与宇宙 · 模拟自测</div>
+        <div class="ex-go">开始复习 →</div>
+      </a>
+    </div>
+  </section>
 
   <section class="overview">
     <h2>🧩 专项练习 · 每科都有新玩法</h2>
