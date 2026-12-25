@@ -1,0 +1,78 @@
+name: 自动部署到 CloudBase（唯一生产入口）
+
+# 架构：GitHub 只做「代码仓库 + CI/CD 触发器」，CloudBase 静态托管是唯一生产前端。
+# push 到 main 且改动 learning-platform/** 时：自检 → 发布静态托管 → 线上冒烟检查。
+# GitHub Pages 上的学习平台页面只会自动跳转到 CloudBase（见各页 <head> 内的跳转守卫）。
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'learning-platform/**'
+      - '.github/workflows/deploy-cloudbase.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-cloudbase-production
+  cancel-in-progress: false
+
+env:
+  TCB_DEFAULT_ENV: wonderful-planarian-d4b4568c9394
+  SITE_BASE: https://wonderful-planarian-d4b4568c9394-1341934034.tcloudbaseapp.com/learning-platform
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 拉取代码
+        uses: actions/checkout@v4
+
+      - name: 准备 Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 部署前自检（四科页面 / 数据 / 检索库 / 云同步齐全）
+        run: node .github/scripts/check-sync.js
+
+      - name: 安装 CloudBase CLI
+        run: npm install -g @cloudbase/cli@latest
+
+      - name: 登录 CloudBase
+        env:
+          TCB_SECRET_ID: ${{ secrets.CLOUDBASE_SECRET_ID }}
+          TCB_SECRET_KEY: ${{ secrets.CLOUDBASE_SECRET_KEY }}
+        run: |
+          if [ -z "$TCB_SECRET_ID" ] || [ -z "$TCB_SECRET_KEY" ]; then
+            echo "::error::缺少仓库 Secrets：CLOUDBASE_SECRET_ID / CLOUDBASE_SECRET_KEY（Settings → Secrets and variables → Actions）"
+            exit 1
+          fi
+          tcb login --apiKeyId "$TCB_SECRET_ID" --apiKey "$TCB_SECRET_KEY"
+
+      - name: 发布到 CloudBase 静态托管
+        env:
+          TCB_ENV_ID: ${{ secrets.CLOUDBASE_ENV_ID }}
+        run: |
+          ENV_ID="${TCB_ENV_ID:-$TCB_DEFAULT_ENV}"
+          echo "部署到环境：$ENV_ID"
+          # 本地目录 learning-platform → 云端路径 learning-platform/（覆盖同名文件，不触碰其他路径）
+          tcb hosting deploy ./learning-platform learning-platform \
+            -e "$ENV_ID" \
+            --ignore ".github/**,README.md" \
+            --retry-count 3 --retry-interval 2000
+
+      - name: 线上冒烟检查
+        run: |
+          set -e
+          V="${GITHUB_SHA::8}"
+          for f in index.html chinese.html math.html english.html science.html drill.js cloud-sync.js; do
+            code=$(curl -s -o /tmp/smoke.out -w '%{http_code}' "$SITE_BASE/$f?v=$V")
+            echo "$f -> HTTP $code"
+            [ "$code" = "200" ] || { echo "::error::$f 线上返回 $code"; exit 1; }
+          done
+          curl -s "$SITE_BASE/index.html?v=$V" | grep -q 'drgrid' || { echo "::error::首页缺少专项练习导读区"; exit 1; }
+          curl -s "$SITE_BASE/math.html?v=$V" | grep -q 'drill.js' || { echo "::error::数学页未引用 drill.js"; exit 1; }
+          echo "✅ 线上冒烟检查通过"
